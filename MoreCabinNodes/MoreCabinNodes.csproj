@@ -9,26 +9,73 @@
     <RootNamespace>StarCraftCore</RootNamespace>
   </PropertyGroup>
 
+  <!-- DLLs are referenced from where they are installed: the API from the Thunderstore Mod Manager profile, the rest from the game.
+       Override on the command line, e.g. `dotnet build -p:ThunderstoreProfile=MyProfile` or `-p:InscryptionDir=D:\Games\Inscryption` -->
+  <PropertyGroup>
+    <ThunderstoreProfile Condition="'$(ThunderstoreProfile)' == ''">Default</ThunderstoreProfile>
+    <ThunderstoreProfileDir>$(APPDATA)\Thunderstore Mod Manager\DataFolder\Inscryption\profiles\$(ThunderstoreProfile)</ThunderstoreProfileDir>
+    <InscryptionDir Condition="'$(InscryptionDir)' == ''">$(Registry:HKEY_CURRENT_USER\Software\Valve\Steam@SteamPath)\steamapps\common\Inscryption</InscryptionDir>
+    <InscryptionManagedDir>$(InscryptionDir)\Inscryption_Data\Managed</InscryptionManagedDir>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.0" PrivateAssets="all" ExcludeAssets="contentFiles" />
     <PackageReference Include="BepInEx.Core" Version="5.*" />
     <PackageReference Include="BepInEx.PluginInfoProps" Version="1.*" />
     <PackageReference Include="UnityEngine.Modules" Version="2019.4.24" IncludeAssets="compile" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(TargetFramework.TrimEnd(`0123456789`))' == 'net'">
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.2" PrivateAssets="all" />
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp" Publicize="true" Private="false">
+      <HintPath>$(InscryptionManagedDir)\Assembly-CSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="InscryptionAPI" Private="false">
+      <HintPath>$(ThunderstoreProfileDir)\BepInEx\plugins\API_dev-API\InscryptionAPI.dll</HintPath>
+    </Reference>
+    <Reference Include="Sirenix.Serialization" Private="false">
+      <HintPath>$(InscryptionManagedDir)\Sirenix.Serialization.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
+  <!-- Every successful build:
+       1. Creates bin\<Configuration>\netstandard2.0\Thunderstore. Zip the contents of that folder to upload the mod.
+       2. Copies the mod to the Thunderstore Mod Manager profile. The game is closed first because it locks the DLL.
+       3. Starts Inscryption with that profile.
+       Use `-p:LaunchInscryption=false` to skip 3, or `-p:DeployToThunderstore=false` to skip 2 and 3. -->
+  <PropertyGroup>
+    <DeployToThunderstore Condition="'$(DeployToThunderstore)' == ''">true</DeployToThunderstore>
+    <LaunchInscryption Condition="'$(LaunchInscryption)' == ''">true</LaunchInscryption>
+    <PluginDeployDir>$(ThunderstoreProfileDir)\BepInEx\plugins\JamesGames-$(MSBuildProjectName)</PluginDeployDir>
+    <SteamExe>$(Registry:HKEY_CURRENT_USER\Software\Valve\Steam@SteamExe)</SteamExe>
+    <InscryptionSteamAppId>1092790</InscryptionSteamAppId>
+  </PropertyGroup>
+
   <ItemGroup>
-    <Reference Include="Assembly-CSharp">
-      <HintPath>lib\Assembly-CSharp.dll</HintPath>
-    </Reference>
-    <Reference Include="InscryptionAPI">
-      <HintPath>..\..\InscryptionAPI\InscryptionAPI\bin\Debug\InscryptionAPI.dll</HintPath>
-    </Reference>
-    <Reference Include="Sirenix.Serialization">
-      <HintPath>lib\Sirenix.Serialization.dll</HintPath>
-    </Reference>
+    <ModDeployFiles Include="$(TargetPath);README.md;manifest.json;icon.png" />
+    <ModDeployFiles Include="CHANGELOG.md" Condition="Exists('CHANGELOG.md')" />
   </ItemGroup>
+
+  <Target Name="PackageForThunderstore" AfterTargets="Build">
+    <PropertyGroup>
+      <ThunderstorePackageDir>$(MSBuildProjectDirectory)\$(OutputPath)Thunderstore</ThunderstorePackageDir>
+    </PropertyGroup>
+    <RemoveDir Directories="$(ThunderstorePackageDir)" />
+    <Copy SourceFiles="@(ModDeployFiles)" DestinationFolder="$(ThunderstorePackageDir)" />
+    <Message Importance="high" Text="$(MSBuildProjectName) package created in $(ThunderstorePackageDir)" />
+  </Target>
+
+  <Target Name="DeployToThunderstore" AfterTargets="PackageForThunderstore" Condition="'$(DeployToThunderstore)' == 'true'">
+    <Exec Command="taskkill /IM Inscryption.exe /F" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" StandardOutputImportance="low" StandardErrorImportance="low" />
+    <Copy SourceFiles="@(ModDeployFiles)" DestinationFolder="$(PluginDeployDir)" Retries="5" RetryDelayMilliseconds="500" />
+    <Message Importance="high" Text="$(MSBuildProjectName) deployed to $(PluginDeployDir)" />
+  </Target>
+
+  <Target Name="LaunchInscryption" AfterTargets="DeployToThunderstore" Condition="'$(DeployToThunderstore)' == 'true' And '$(LaunchInscryption)' == 'true'">
+    <Warning Condition="!Exists('$(SteamExe)')" Text="Could not find Steam, so Inscryption was not started" />
+    <!-- Same launch Thunderstore performs: run through Steam with Doorstop pointed at the profile's BepInEx.
+         Start-Process is used because the build would otherwise not finish until Steam closes, if Steam was not already running. -->
+    <Exec Condition="Exists('$(SteamExe)')" Command="powershell -NoProfile -Command &quot;Start-Process -FilePath '$(SteamExe)' -ArgumentList '-applaunch $(InscryptionSteamAppId) --doorstop-enabled true --doorstop-target-assembly \&quot;$(ThunderstoreProfileDir)\BepInEx\core\BepInEx.Preloader.dll\&quot;'&quot;" />
+    <Message Condition="Exists('$(SteamExe)')" Importance="high" Text="Launching Inscryption with Thunderstore profile '$(ThunderstoreProfile)'" />
+  </Target>
 </Project>
