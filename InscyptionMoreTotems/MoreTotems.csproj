@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <Description>Adds more custom totem bottoms to Inscryption</Description>
+    <Description>Adds more custom totem pieces to Inscryption</Description>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <IsPackable>false</IsPackable>
@@ -10,11 +10,13 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
-  <!-- The game's DLLs are referenced from where it is installed, and InscryptionAPI from the Thunderstore profile.
+  <!-- The game's DLLs are referenced from where it is installed, and InscryptionAPI from the profile the mod is built for.
+       Custom totem bottoms are not in any released API, only in builds of the feature/TribeRulebook branch of github.com/JamesVeug/InscryptionAPI,
+       so the profile is bin\PlayTest unless another is given. It is a local folder laid out like a Thunderstore profile, with such an API.
        Override on the command line, e.g. `dotnet build -p:ThunderstoreProfile=MyProfile` or `-p:InscryptionDir=D:\Games\Inscryption` -->
   <PropertyGroup>
-    <ThunderstoreProfile Condition="'$(ThunderstoreProfile)' == ''">Default</ThunderstoreProfile>
-    <ThunderstoreProfileDir>$(APPDATA)\Thunderstore Mod Manager\DataFolder\Inscryption\profiles\$(ThunderstoreProfile)</ThunderstoreProfileDir>
+    <ThunderstoreProfileDir Condition="'$(ThunderstoreProfile)' == ''">$(MSBuildProjectDirectory)\bin\PlayTest</ThunderstoreProfileDir>
+    <ThunderstoreProfileDir Condition="'$(ThunderstoreProfile)' != ''">$(APPDATA)\Thunderstore Mod Manager\DataFolder\Inscryption\profiles\$(ThunderstoreProfile)</ThunderstoreProfileDir>
     <InscryptionDir Condition="'$(InscryptionDir)' == ''">$(Registry:HKEY_CURRENT_USER\Software\Valve\Steam@SteamPath)\steamapps\common\Inscryption</InscryptionDir>
     <InscryptionManagedDir>$(InscryptionDir)\Inscryption_Data\Managed</InscryptionManagedDir>
     <InscryptionApiDll>$(ThunderstoreProfileDir)\BepInEx\plugins\API_dev-API\InscryptionAPI.dll</InscryptionApiDll>
@@ -45,11 +47,16 @@
   <ItemGroup>
     <None Remove="totembottom_doublesigil" />
     <EmbeddedResource Include="totembottom_doublesigil" />
+    <EmbeddedResource Include="Art\doublesigil_bottom.png" />
   </ItemGroup>
+
+  <Target Name="CheckApi" BeforeTargets="ResolveAssemblyReferences" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Condition="!Exists('$(InscryptionApiDll)')" Text="InscryptionAPI not found: $(InscryptionApiDll)" />
+  </Target>
 
   <!-- Every successful build:
        1. Creates bin\<Configuration>\netstandard2.0\Thunderstore. Zip the contents of that folder to upload the mod.
-       2. Copies the mod to the Thunderstore Mod Manager profile. The game is closed first because it locks the DLL.
+       2. Copies the mod to the profile. The game is closed first because it locks the DLL.
        3. Starts Inscryption with that profile.
        Use `-p:LaunchInscryption=false` to skip 3, or `-p:DeployToThunderstore=false` to skip 2 and 3. -->
   <PropertyGroup>
@@ -89,6 +96,6 @@
     <!-- Same launch Thunderstore performs: run through Steam with Doorstop pointed at the profile's BepInEx.
          Start-Process is used because the build would otherwise not finish until Steam closes, if Steam was not already running. -->
     <Exec Condition="Exists('$(SteamExe)')" Command="powershell -NoProfile -Command &quot;Start-Process -FilePath '$(SteamExe)' -ArgumentList '-applaunch $(InscryptionSteamAppId) --doorstop-enabled true --doorstop-target-assembly \&quot;$(ThunderstoreProfileDir)\BepInEx\core\BepInEx.Preloader.dll\&quot;'&quot;" />
-    <Message Condition="Exists('$(SteamExe)')" Importance="high" Text="Launching Inscryption with Thunderstore profile '$(ThunderstoreProfile)'" />
+    <Message Condition="Exists('$(SteamExe)')" Importance="high" Text="Launching Inscryption with $(ThunderstoreProfileDir)" />
   </Target>
 </Project>
