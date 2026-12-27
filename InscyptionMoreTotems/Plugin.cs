@@ -14,7 +14,7 @@ namespace MoreTotems
     {
 	    public const string PluginGuid = "jamesgames.inscryption.moretotems";
 	    public const string PluginName = "More Totems";
-	    public const string PluginVersion = "0.1.0.0";
+	    public const string PluginVersion = "0.1.0";
 
 	    public static string PluginDirectory;
 	    public static ManualLogSource Log;
