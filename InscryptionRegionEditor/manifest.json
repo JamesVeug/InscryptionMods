@@ -1,0 +1,11 @@
+{
+    "name": "InscryptionRegionEditor",
+    "version_number": "0.1.0",
+    "website_url": "https://github.com/JamesVeug/InscryptionMods",
+    "description": "Make and edit regions inside the game. Saves them as JSONLoader files, so players do not need the editor",
+    "dependencies": [
+        "BepInEx-BepInExPack_Inscryption-5.4.1902",
+        "API_dev-API-2.24.1",
+        "MADH95Mods-JSONCardLoader-2.8.0"
+    ]
+}

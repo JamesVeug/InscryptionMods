@@ -1,0 +1,363 @@
+{
+	"name": "Kettle Reef",
+	"tier": 0,
+	"addToPool": true,
+	"terrainCards": [
+		"BaitBucket",
+		"Boulder"
+	],
+	"encounters": [
+		"Submerge",
+		"Reptiles",
+		"AntsAndTurtles",
+		"Skinks",
+		"BirdFlock"
+	],
+	"likelyCards": [
+		"SquidBell",
+		"SquidCards",
+		"SquidMirror",
+		"Otter",
+		"Kingfisher",
+		"Snapper",
+		"Bullfrog",
+		"Tadpole",
+		"MudTurtle",
+		"Amoeba",
+		"Beaver"
+	],
+	"dominantTribes": [
+		"Reptile",
+		"Bird"
+	],
+	"bossPrepEncounter": "Submerge",
+	"boardLightColor": "#B4DCC8",
+	"cardsLightColor": "#7CC8CC",
+	"mapAlbedo": "Kettle Reef_map.png",
+	"mapEmission": "Kettle Reef_glow.png",
+	"mapEmissionColor": "#0E3436",
+	"atmosphere": {
+		"fogEnabled": false,
+		"fogProfile": "",
+		"fogAlpha": 0,
+		"dustParticlesDisabled": false,
+		"silenceCabinAmbience": true
+	},
+	"mapParticles": [
+		"MapSnowParticles",
+		"FireflyParticles"
+	],
+	"ambientLoopId": "boss_angler_ambient",
+	"consumableItems": [
+		"FishHook",
+		"TerrainBottle",
+		"SquirrelBottle",
+		"Hourglass"
+	],
+	"bosses": [
+		"AnglerBoss"
+	],
+	"assetBundles": [],
+	"flatProps": [
+		{
+			"name": "kelp",
+			"texture": "kelp.png"
+		},
+		{
+			"name": "coral_red",
+			"texture": "coral_red.png"
+		},
+		{
+			"name": "coral_blue",
+			"texture": "coral_blue.png"
+		},
+		{
+			"name": "coral_pipes",
+			"texture": "coral_pipes.png"
+		},
+		{
+			"name": "anemone",
+			"texture": "anemone.png"
+		},
+		{
+			"name": "parasol_jelly",
+			"texture": "parasol_jelly.png"
+		},
+		{
+			"name": "kettle_house",
+			"texture": "kettle_house.png"
+		},
+		{
+			"name": "boot_tower",
+			"texture": "boot_tower.png"
+		},
+		{
+			"name": "bathtub_cafe",
+			"texture": "bathtub_cafe.png"
+		},
+		{
+			"name": "gramophone",
+			"texture": "gramophone.png"
+		},
+		{
+			"name": "teacup_light",
+			"texture": "teacup_light.png"
+		}
+	],
+	"fillerScenery": [
+		{
+			"minScale": {
+				"x": 0.4,
+				"y": 0.4
+			},
+			"maxScale": {
+				"x": 0.85,
+				"y": 0.85
+			},
+			"prefabNames": [
+				"Kettle Reef/kelp",
+				"Kettle Reef/kelp",
+				"Kettle Reef/kelp",
+				"Kettle Reef/coral_red",
+				"Kettle Reef/coral_blue"
+			],
+			"radius": 0.075,
+			"perlinNoiseHeight": true,
+			"baseEulers": {
+				"z": 0,
+				"x": 30,
+				"y": 0
+			}
+		}
+	],
+	"scarceScenery": [
+		{
+			"minDensity": 0,
+			"minInstances": 2,
+			"maxInstances": 3,
+			"minScale": {
+				"x": 0.84,
+				"y": 0.84
+			},
+			"maxScale": {
+				"x": 0.98,
+				"y": 0.98
+			},
+			"prefabNames": [
+				"Kettle Reef/kettle_house"
+			],
+			"radius": 0.14,
+			"perlinNoiseHeight": false,
+			"baseEulers": {
+				"z": 0,
+				"x": 30,
+				"y": 0
+			}
+		},
+		{
+			"minDensity": 0,
+			"minInstances": 2,
+			"maxInstances": 3,
+			"minScale": {
+				"x": 1,
+				"y": 1
+			},
+			"maxScale": {
+				"x": 1.2,
+				"y": 1.2
+			},
+			"prefabNames": [
+				"Kettle Reef/boot_tower"
+			],
+			"radius": 0.13,
+			"perlinNoiseHeight": false,
+			"baseEulers": {
+				"z": 0,
+				"x": 30,
+				"y": 0
+			}
+		},
+		{
+			"minDensity": 0,
+			"minInstances": 2,
+			"maxInstances": 2,
+			"minScale": {
+				"x": 0.66,
+				"y": 0.66
+			},
+			"maxScale": {
+				"x": 0.76,
+				"y": 0.76
+			},
+			"prefabNames": [
+				"Kettle Reef/bathtub_cafe"
+			],
+			"radius": 0.16,
+			"perlinNoiseHeight": false,
+			"baseEulers": {
+				"z": 0,
+				"x": 30,
+				"y": 0
+			}
+		},
+		{
+			"minDensity": 0,
+			"minInstances": 2,
+			"maxInstances": 2,
+			"minScale": {
+				"x": 0.75,
+				"y": 0.75
+			},
+			"maxScale": {
+				"x": 0.88,
+				"y": 0.88
+			},
+			"prefabNames": [
+				"Kettle Reef/gramophone"
+			],
+			"radius": 0.11,
+			"perlinNoiseHeight": false,
+			"baseEulers": {
+				"z": 0,
+				"x": 30,
+				"y": 0
+			}
+		},
+		{
+			"minDensity": 0,
+			"minInstances": 2,
+			"maxInstances": 3,
+			"minScale": {
+				"x": 1.05,
+				"y": 1.05
+			},
+			"maxScale": {
+				"x": 1.25,
+				"y": 1.25
+			},
+			"prefabNames": [
+				"Kettle Reef/teacup_light"
+			],
+			"radius": 0.11,
+			"perlinNoiseHeight": false,
+			"baseEulers": {
+				"z": 0,
+				"x": 30,
+				"y": 0
+			}
+		},
+		{
+			"minDensity": 0,
+			"minInstances": 5,
+			"maxInstances": 7,
+			"minScale": {
+				"x": 0.7,
+				"y": 0.7
+			},
+			"maxScale": {
+				"x": 1,
+				"y": 1
+			},
+			"prefabNames": [
+				"Kettle Reef/parasol_jelly"
+			],
+			"radius": 0.09,
+			"perlinNoiseHeight": false,
+			"baseEulers": {
+				"z": 0,
+				"x": 30,
+				"y": 0
+			}
+		},
+		{
+			"minDensity": 0,
+			"minInstances": 1,
+			"maxInstances": 2,
+			"minScale": {
+				"x": 1.1,
+				"y": 1.1
+			},
+			"maxScale": {
+				"x": 1.4,
+				"y": 1.4
+			},
+			"prefabNames": [
+				"TreasureChest"
+			],
+			"radius": 0.08,
+			"perlinNoiseHeight": false,
+			"baseEulers": {
+				"z": 0,
+				"x": 270,
+				"y": 180
+			}
+		},
+		{
+			"minDensity": 0,
+			"minInstances": 8,
+			"maxInstances": 11,
+			"minScale": {
+				"x": 0.45,
+				"y": 0.45
+			},
+			"maxScale": {
+				"x": 0.65,
+				"y": 0.65
+			},
+			"prefabNames": [
+				"Kettle Reef/coral_pipes"
+			],
+			"radius": 0.07,
+			"perlinNoiseHeight": false,
+			"baseEulers": {
+				"z": 0,
+				"x": 30,
+				"y": 0
+			}
+		},
+		{
+			"minDensity": 0,
+			"minInstances": 8,
+			"maxInstances": 11,
+			"minScale": {
+				"x": 0.38,
+				"y": 0.38
+			},
+			"maxScale": {
+				"x": 0.55,
+				"y": 0.55
+			},
+			"prefabNames": [
+				"Kettle Reef/anemone"
+			],
+			"radius": 0.07,
+			"perlinNoiseHeight": false,
+			"baseEulers": {
+				"z": 0,
+				"x": 30,
+				"y": 0
+			}
+		}
+	],
+	"predefinedScenery": [],
+	"dialogueEvent": {
+		"eventName": "Kettle Reef",
+		"mainLines": ["Cold water closed over your head. You held your breath... and found that you did not need it.",
+			"Lamplight burned behind the portholes of a copper kettle. Something inside drew its curtains.",
+			"You had sunk into... [c:bR]Kettle Reef.[c:]"
+		],
+		"repeatLines": [["Bubbles drifted past your face. Each one whistled, faintly.",
+				"The townsfolk had put the kettle on. They were not expecting company.",
+				"You had returned to... [c:bR]Kettle Reef.[c:]"
+			],
+			["An old boot leaned in the current. A light went out on its third floor.",
+				"Somewhere below, a gramophone played. You knew the tune. You wished that you did not.",
+				"You drifted down to... [c:bR]Kettle Reef.[c:]"
+			],
+			["A row of stools stood in a bathtub. One of them was still warm.",
+				"Far above, a hook broke the surface... and began its slow descent.",
+				"You had come again to... [c:bR]Kettle Reef.[c:]"
+			]
+		]
+	}
+}
