@@ -1,14 +1,11 @@
 ﻿using DiskCardGame;
 using InscryptionAPI.Card;
-using InscryptionAPI.Totems;
 using UnityEngine;
 
 namespace MoreTotems;
 
 public class DoubleSigilEffect : TotemBottomEffect
 {
-	public static TotemEffect ID;
-	
 	public class DoubleSigilEffectParameters : TotemBottomData.EffectParameters
 	{
 		public Ability ability2;
@@ -16,24 +13,10 @@ public class DoubleSigilEffect : TotemBottomEffect
 
 	public override List<TotemBottomData> GetAllOptions(int randomSeed)
 	{
-		List<CustomTotemBottom> customTotemBottoms = TotemManager.RunStateCustomTotems.TotemBottoms;
-		Plugin.Log.LogInfo("[DoubleSigilEffect] customTotemBottoms: " + customTotemBottoms.Count + " " + string.Join(", ", customTotemBottoms));
-		
 		HashSet<Ability> existingAbilities = new HashSet<Ability>();
-		foreach (CustomTotemBottom customTotemBottom in customTotemBottoms)
+		foreach (TotemBottomData bottom in TotemBottoms.InRun)
 		{
-			if (!existingAbilities.Contains(customTotemBottom.EffectParameters.ability))
-			{
-				existingAbilities.Add(customTotemBottom.EffectParameters.ability);
-			}
-			
-			if (customTotemBottom.EffectID == ID && customTotemBottom.EffectParameters is DoubleSigilEffectParameters doubleSigilEffectParameters)
-			{
-				if (!existingAbilities.Contains(doubleSigilEffectParameters.ability2))
-				{
-					existingAbilities.Add(doubleSigilEffectParameters.ability2);
-				}
-			}
+			existingAbilities.UnionWith(bottom.effect == EffectID ? GetSigils(bottom.effectParams) : new List<Ability> { bottom.effectParams.ability });
 		}
 		Plugin.Log.LogInfo("[DoubleSigilEffect] existingAbilities: " + existingAbilities.Count + " " + string.Join(", ", existingAbilities));
 
@@ -55,7 +38,7 @@ public class DoubleSigilEffect : TotemBottomEffect
 			Ability b = fullAbilities[i+1].ability;
 
 			TotemBottomData data = ScriptableObject.CreateInstance<TotemBottomData>();
-			data.effect = ID;
+			data.effect = EffectID;
 
 			DoubleSigilEffectParameters effectParams = new DoubleSigilEffectParameters()
 			{
@@ -73,13 +56,12 @@ public class DoubleSigilEffect : TotemBottomEffect
 		return bottoms;
 	}
 
-	public override void ModifyCardWithTotem(TotemBottomData totemData, CardModificationInfo mod)
+	public override List<Ability> GetSigils(TotemBottomData.EffectParameters parameters)
 	{
-		DoubleSigilEffectParameters parameters = (DoubleSigilEffectParameters)totemData.effectParams;
-		mod.abilities = new List<Ability>()
+		return new List<Ability>()
 		{
 			parameters.ability,
-			parameters.ability2,
+			((DoubleSigilEffectParameters)parameters).ability2,
 		};
 	}
 }

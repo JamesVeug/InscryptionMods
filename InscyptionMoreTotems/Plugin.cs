@@ -4,7 +4,6 @@ using DiskCardGame;
 using HarmonyLib;
 using InscryptionAPI.Card;
 using InscryptionAPI.Helpers;
-using InscryptionAPI.Totems;
 using UnityEngine;
 
 namespace MoreTotems
@@ -28,24 +27,27 @@ namespace MoreTotems
 
             new Harmony(PluginGuid).PatchAll();
             CustomTotemBottoms();
+            CustomTotemTops();
+            CustomChallenges();
+            TotemRulebookPages.AddSections();
 
             Logger.LogInfo($"Loaded {PluginName}!");	        
         }
 
         private void CustomTotemBottoms()
         {
-	       byte[] resourceBytes = TextureHelper.GetResourceBytes("totembottom_doublesigil", typeof(Plugin).Assembly);
-	       if (!AssetBundleHelper.TryGet(resourceBytes, "TotemBottomDoubleSigil", out GameObject go))
-	       {
-		       Logger.LogError("Could not load asset bundle!");
-		       return;
-	       }
-	       
-	       TotemManager.CustomTotemBottom doubleSigil = TotemManager.NewBottomPiece<DoubleSigilTrigger, DoubleSigilEffect>(PluginGuid, "Double Sigil",
-			       "Gives the drawn card two sigils", go)
-		       .SetCompositeTotemPieceType(typeof(DoubleSigilComponentPiece));
-	       doubleSigil.Icon = TextureHelper.GetImageAsTexture("doublesigil_bottom.png", typeof(Plugin).Assembly); // The rulebook page needs one
-	       DoubleSigilEffect.ID = doubleSigil.EffectID;
+	        DoubleSigil.Add();
+        }
+
+        private void CustomTotemTops()
+        {
+	        BloodTop.Add();
+	        BonesTop.Add();
+        }
+
+        private void CustomChallenges()
+        {
+	        DoubleSigilChallenge.Add();
         }
     }
 }

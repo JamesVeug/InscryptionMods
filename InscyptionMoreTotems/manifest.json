@@ -1,11 +1,10 @@
 {
     "name": "MoreTotems",
     "version_number": "0.1.0",
-    "website_url": "",
-    "description": "Adds more custom totem pieces to modify the game",
+    "website_url": "https://github.com/JamesVeug/InscryptionMods",
+    "description": "Adds more custom totem pieces",
     "dependencies": [
         "BepInEx-BepInExPack_Inscryption-5.4.1902",
-        "API_dev-API-2.5.0",
-        "MADH95Mods-JSONCardLoader-2.1.0"
+        "API_dev-API-2.24.1"
     ]
 }
