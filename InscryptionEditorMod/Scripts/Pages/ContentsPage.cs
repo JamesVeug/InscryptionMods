@@ -17,13 +17,11 @@ namespace InscryptionEditorMod.Pages
 
         public override void Build(PageContent content)
         {
-            content.Note("What do you want to make?");
+            content.Note("What do you want to make? Point at one to read what it is for.");
             foreach (EditorType type in EditorSession.Types)
             {
-                content.Heading(type.Title);
-                content.Note(type.Description);
-                content.Button(type.IsOpen && type != EditorSession.Types[0] || type.IsOpen && type.Document.HasUnsavedChanges
-                    ? $"Continue with {type.Document.Name}" : $"Open {type.Title.ToLowerInvariant()}", () => EditorController.Instance.Select(type));
+                bool started = type.IsOpen && (type != EditorSession.Types[0] || type.Document.HasUnsavedChanges);
+                content.Button(started ? $"{type.Title}: {type.Document.Name}" : type.Title, () => EditorController.Instance.Select(type), type.Description);
             }
 
             content.Heading("Your mod");
