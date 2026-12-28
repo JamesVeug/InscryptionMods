@@ -20,7 +20,7 @@ namespace InscryptionEditorMod.StarterDecks.Pages
             AddResults(content);
 
             content.Heading("Your deck");
-            content.Value("Deck", GetDeckOptions().Find(a => a.Id == Setup.Deck)?.Label ?? Setup.Deck, "This one, or another starter deck to compare it with in the same battle", ShowDecks);
+            content.Value("Deck", GetDeckOptions().Find(a => a.Id == Setup.Deck)?.Label ?? Setup.Deck, "This one, or another starter deck to compare it with in the same battle", ShowStarterDecks);
             content.Choice("The game adds", NewRun.AddedNames, Document.RunsGivenUp, a => Document.RunsGivenUp = a, NewRun.AddedHint);
             content.Note("With the items of a new run: a squirrel in a bottle, pliers and a fish hook.");
 
@@ -63,7 +63,7 @@ namespace InscryptionEditorMod.StarterDecks.Pages
 
         private static List<PickerOption> GetDeckOptions() => Session.EditorSession.Current.GetTestDecks();
 
-        private void ShowDecks()
+        private void ShowStarterDecks()
         {
             Book.Show(new Picker
             {
