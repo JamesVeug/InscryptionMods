@@ -62,7 +62,7 @@ Plays a battle with the card as it is now, saved or not. No candle is lost, and 
 A card with the icon and the card back lie on the table, both large and as small as in the game.
 
 - **Tribe**: name, and whether it is offered in a choice between tribes and as a totem top. You can always change the name. The id is what cards know the tribe by, so it stays once the tribe is saved.
-- **Pictures** and **Draw**: draw the icon and the card back, or use your own PNG. The icon is 109x149 with a see-through background, the card back 125x190. Without a card back, one is made from the icon.
+- **Pictures** and **Draw**: draw the icon and the card back, or use your own PNG. The icon is 109x149 with a see-through background, the card back 125x190. The frame on the Draw page is where the game has its animals: up to 88 wide, because the edge of the card cuts off more. Without a card back, one is made from the icon.
 - **Cards**: which of your own cards have the tribe. They change when you save it. You can also pick the tribe for a card on its Kind page in **Cards**.
 - **Try it**: a choice that offers the tribe, or a battle with its totem and a deck of cards that have it. Cards of the game can have the tribe only in the test.
 

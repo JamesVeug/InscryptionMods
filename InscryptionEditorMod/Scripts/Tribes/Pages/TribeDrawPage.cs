@@ -31,13 +31,14 @@ namespace InscryptionEditorMod.Tribes.Pages
             {
                 Hint = "Lies on every card of the tribe",
                 Folder = () => TribeStorage.Folder,
-                Note = () => "Large and simple shapes work best: in the game it is small and behind the portrait."
+                Note = GetIconNote,
+                DrawBelow = DrawIconArea
             };
             Back = new DrawSlot("back", "Card back", TribeDocument.BackSize, () => Document.Back, a => Document.SetBack(a))
             {
                 Hint = "Stands for the tribe in a choice between tribes",
                 Folder = () => TribeStorage.Folder,
-                Note = () => Document.Back == null ? "Until you draw one, the game makes it from the icon. \"From the icon\" starts with that one." : null
+                Note = () => Document.Back == null ? "Until you draw one, it is made from the icon. \"From the icon\" starts with that one." : null
             };
             Slots = new[] { Icon, Back };
         }
@@ -48,6 +49,20 @@ namespace InscryptionEditorMod.Tribes.Pages
             {
                 yield return new PageButton("From the icon", UseIcon, "Starts again with an empty back that has the icon on it");
             }
+        }
+
+        private string GetIconNote()
+        {
+            return Document.IsIconTooWide
+                ? $"Wider than any icon of the game ({TribeDocument.IconArea.width} pixels): the edge of the card cuts it off, and it covers the pattern on the card back."
+                : "The frame is where the game has its animals. Large and simple shapes work best: on a card it is small and behind the portrait.";
+        }
+
+        private static void DrawIconArea(PageSurface board, Rect canvas)
+        {
+            RectInt area = TribeDocument.IconArea;
+            float pixel = canvas.width / TribeDocument.IconSize.x;
+            board.Frame(new Rect(canvas.x + area.x * pixel, canvas.y + area.y * pixel, area.width * pixel, area.height * pixel), PageSurface.Line, pixel);
         }
 
         private void UseIcon()

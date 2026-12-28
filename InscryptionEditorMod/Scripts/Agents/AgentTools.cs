@@ -95,7 +95,7 @@ namespace InscryptionEditorMod.Agents
                 "{\"type\":\"object\",\"required\":[\"values\"],\"properties\":{\"values\":{\"type\":\"object\",\"description\":\"For a region {\\\"boardLightColor\\\":\\\"#FFE08AFF\\\",\\\"bosses\\\":[\\\"AnglerBoss\\\"]}, for a card {\\\"baseAttack\\\":2,\\\"abilities\\\":[\\\"Flying\\\"]}, for a tribe {\\\"appearInTribeChoices\\\":true,\\\"cards\\\":[\\\"MyMod_Crab\\\"]}, the user's own cards that have it\"}}}", false, Set);
             Add("picture", "Sets a picture from a PNG or JPG. A region has the slots map (the scroll, 1024 x 1024 is best) and glow (black does not glow). " +
                            "A card has portrait (black ink on transparent, 114 x 94, or exactly 125 x 190 to cover the whole card), emission (its glow, in the same sizes), alt, altEmission, tailLost, title, pixel (Act 2, 41 x 28) and decal (added on top of the others, 125 x 190). " +
-                           "A tribe has icon (109 x 149) and back (the card back in a choice, 125 x 190; without one it is made from the icon). While it is open, saving that file again also changes it here.",
+                           "A tribe has icon (109 x 149) and back (the card back in a choice, 125 x 190; without one it is made from the icon). Keep an icon between x 18 and 105 and y 4 and 145, where the animals of the game are, and not wider than 88: the edge of the card cuts off more. While it is open, saving that file again also changes it here.",
                 "{\"type\":\"object\",\"properties\":{\"slot\":{\"type\":\"string\",\"description\":\"map, portrait or icon if left out\"},\"path\":{\"type\":\"string\",\"description\":\"Full path\"}," +
                 "\"remove\":{\"type\":\"boolean\",\"description\":\"Card: take the picture off\"}," +
                 "\"fromIcon\":{\"type\":\"boolean\",\"description\":\"Back of a tribe: the one that is made from the icon, to draw on it\"}," +
@@ -105,7 +105,7 @@ namespace InscryptionEditorMod.Agents
                 ["name"] = "draw",
                 ["description"] = "Draws in a picture on the Draw page, pixel by pixel, like the mouse does. [0,0] is the pixel at the top left. Each stroke is one undo step. " +
                                   "Without strokes it only opens the picture. The answer has its size; look at the drawing with a screenshot.",
-                ["inputSchema"] = "{\"type\":\"object\",\"properties\":{\"picture\":{\"type\":\"string\",\"description\":\"A card has portrait (black ink) and emission (white glow), a tribe icon and back. Left out: the one that is on the page\"}," +
+                ["inputSchema"] = "{\"type\":\"object\",\"properties\":{\"picture\":{\"type\":\"string\",\"description\":\"A card has portrait (black ink) and emission (white glow), a tribe icon (keep it between x 18 and 105, y 4 and 145) and back. Left out: the one that is on the page\"}," +
                     "\"strokes\":{\"type\":\"array\",\"description\":\"What a stroke leaves out stays as in the one before\",\"items\":{\"type\":\"object\",\"required\":[\"points\"],\"properties\":{" +
                     "\"tool\":{\"type\":\"string\",\"enum\":[\"pencil\",\"eraser\",\"fill\",\"replace\"],\"description\":\"fill: an area of one color. replace: that color everywhere. pencil if left out\"}," +
                     "\"points\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"integer\"}},\"description\":\"[[x,y],[x,y]]: a line through these. One point is a dot, and all that fill and replace need\"}," +

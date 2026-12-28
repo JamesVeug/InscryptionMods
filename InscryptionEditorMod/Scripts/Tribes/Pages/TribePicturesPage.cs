@@ -28,6 +28,11 @@ namespace InscryptionEditorMod.Tribes.Pages
             content.Button("Draw it here...", () => drawPage.Open(drawPage.Icon.Id), "Pixel by pixel, or go on with an image of your own");
             content.Note($"Lies on every card of the tribe, behind the name and the portrait. PNG with a transparent background, {TribeDocument.IconSize.x} x {TribeDocument.IconSize.y} pixels.");
 
+            if (Document.IsIconTooWide)
+            {
+                content.Note($"This one is wider than any icon of the game ({TribeDocument.IconArea.width} pixels), so the edge of the card cuts it off.");
+            }
+
             content.Heading("Card back");
             content.Value("Picture", Document.Back == null && string.IsNullOrEmpty(Document.Info.choiceCardBackTexture) ? "Made from the icon" : EditorPicture.Describe(Document.Back, Document.Info.choiceCardBackTexture),
                 "Pick a picture", () => ShowFiles(drawPage.Back));

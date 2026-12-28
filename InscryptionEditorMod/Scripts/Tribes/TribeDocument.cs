@@ -27,6 +27,9 @@ namespace InscryptionEditorMod.Tribes
         public static readonly Vector2Int IconSize = new Vector2Int(109, 149);
         public static readonly Vector2Int BackSize = new Vector2Int(125, 190);
 
+        /// <summary>Where the animals of the game are on their icons, from the upper left corner. Left of it is the edge of the card, which covers and cuts off what is there.</summary>
+        public static readonly RectInt IconArea = new RectInt(18, 4, 88, 142);
+
         private Texture2D backFromIcon;
         private EditorPicture backIcon;
 
@@ -41,7 +44,10 @@ namespace InscryptionEditorMod.Tribes
         /// <summary>What lies on every card of the tribe, or null.</summary>
         public EditorPicture Icon { get; private set; }
 
-        /// <summary>The back of the card that stands for the tribe in a choice. Null for one that JSONLoader makes from the icon.</summary>
+        /// <summary>It does not fit on a card and on the back as those of the game do.</summary>
+        public bool IsIconTooWide => Icon != null && TribeBack.GetInk(Icon.Texture).width > IconArea.width;
+
+        /// <summary>The back of the card that stands for the tribe in a choice. Null for one that is made from the icon, also after another icon.</summary>
         public EditorPicture Back { get; private set; }
 
         /// <summary>The player's own cards that have the tribe. Their files change when the tribe is saved.</summary>
@@ -117,6 +123,11 @@ namespace InscryptionEditorMod.Tribes
                 Icon = LoadPicture(tribes[0].tribeIcon),
                 Back = LoadPicture(tribes[0].choiceCardBackTexture)
             };
+            if (document.Back != null && document.Icon != null && TribeBack.IsSame(document.Back.Texture, document.GetBackFromIcon()))
+            {
+                document.Back = null;
+                document.Info.choiceCardBackTexture = null;
+            }
             document.UpdateCards();
             return document;
         }
@@ -277,15 +288,14 @@ namespace InscryptionEditorMod.Tribes
         public Texture GetShownBack() => Back != null ? Back.Texture : GetBackFromIcon();
 
         /// <summary>
-        /// The back that JSONLoader makes when the file has none.
+        /// The back that is saved when there is no other.
         /// </summary>
         public Texture2D GetBackFromIcon()
         {
             if (backFromIcon == null || backIcon != Icon)
             {
                 Object.Destroy(backFromIcon);
-                backFromIcon = TribeList.CreateCardBack(Icon?.Texture);
-                backFromIcon.filterMode = FilterMode.Point;
+                backFromIcon = TribeBack.Create(Icon?.Texture);
                 backIcon = Icon;
             }
             return backFromIcon;
@@ -297,7 +307,7 @@ namespace InscryptionEditorMod.Tribes
         {
             TribeList.TribeInfo saved = WriteTo(TribeStorage.Folder);
             Info.tribeIcon = saved.tribeIcon;
-            Info.choiceCardBackTexture = saved.choiceCardBackTexture;
+            Info.choiceCardBackTexture = Back == null ? Info.choiceCardBackTexture : saved.choiceCardBackTexture;
             FilePath = TribeStorage.GetFilePath(Name);
             Source = null;
             TribeList.Register(saved, TribeStorage.Folder);
@@ -345,9 +355,24 @@ namespace InscryptionEditorMod.Tribes
             TribeList.TribeInfo info = JSONParser.ToJSON(Info).FromJson<TribeList.TribeInfo>();
             Complete(info);
             info.tribeIcon = WritePicture(folder, "icon", Icon) ?? info.tribeIcon;
-            info.choiceCardBackTexture = WritePicture(folder, "back", Back) ?? info.choiceCardBackTexture;
+            info.choiceCardBackTexture = (Back == null ? WriteBackFromIcon(folder) : WritePicture(folder, "back", Back)) ?? info.choiceCardBackTexture;
             File.WriteAllText(TribeStorage.GetFilePath(folder, Name), new TribeList { tribes = new[] { info } }.ToJSON());
             return info;
+        }
+
+        /// <returns>Null for a tribe without an icon, and to keep the name of a file that is missing.</returns>
+        private string WriteBackFromIcon(string folder)
+        {
+            if (Icon == null || !string.IsNullOrEmpty(Info.choiceCardBackTexture))
+            {
+                return null;
+            }
+
+            // Not the one that is on the table, because a picture of the editor does not repeat
+            EditorPicture back = new EditorPicture(TribeBack.Create(Icon.Texture));
+            string file = WritePicture(folder, "back", back);
+            Object.Destroy(back.Texture);
+            return file;
         }
 
         private string WritePicture(string folder, string id, EditorPicture picture)
