@@ -102,6 +102,20 @@ The start screen shows cards with their picture for Act 2. A card without one is
 - **Cards**: tribes, likely cards, terrain and items.
 - **Leshy**: what he says when you arrive from another region.
 
+## Encounters
+
+What Leshy plays in the battles of the map. The table shows the plan: a column for every turn, with what can happen to each card below it.
+
+- **Encounter**: its name, and the regions that have it. Leshy picks one of the encounters of the region for each battle.
+- **Turns**: the cards of each turn. For every card: from and up to which difficulty it comes, the chance that a random card comes instead, and what replaces it when it gets harder.
+- **Random**: the cards that come by chance.
+- **Totem**: the tribe of Leshy's totem in battles where he has one, and the sigils that it never has.
+- **Rare**: cards that have to be unlocked first, and what only Act 3 uses.
+- **Preview**: how strong the encounter is at each difficulty, against what the game expects. Pick a difficulty to see what Leshy plays there. The game says how strong a card is, but not how it adds them up, so the power of an encounter is that of all its cards together.
+- **Try it**: a battle against it, saved or not, at any difficulty, with one of the 10 decks or your own, and with a totem if you like. The same seed gives the same cards as the preview.
+
+A saved encounter can also be picked on the page Fights of a region.
+
 ## Your own pictures and models
 
 Put them in `BepInEx/plugins/MyMod/Import`. The book has buttons that open the folder. Save a picture again in your paint program and it changes while you watch.
@@ -111,9 +125,9 @@ Put them in `BepInEx/plugins/MyMod/Import`. The book has buttons that open the f
 
 ## Share your mod
 
-Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Tribes`, `StarterDecks`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
+Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Tribes`, `StarterDecks`, `Encounters`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
 
-Sigils, props, cards, encounters and bosses of other mods are used by name, so add those mods to the dependencies too. A region leaves out what is missing, with a warning in the log.
+Sigils, props, cards, encounters and bosses of other mods are used by name, so add those mods to the dependencies too. A region or an encounter leaves out what is missing, with a warning in the log.
 
 ## AI agents
 

@@ -4,6 +4,7 @@ New:
 - **Regions**: make, copy and edit them next to the map they are shown on. Paint on the map and its glow, use your own pictures and AssetBundles as props, and try other random maps by seed
 - **Cards**: make, copy and edit them on the table: power, health, cost, sigils, tribes, pictures, and what a card evolves into, leaves behind or has inside
 - **Tribes**: make, copy and edit them: name, icon, card back, and whether they are in tribe choices and on totems. Give them to your cards, and try them in a choice or in a battle with their totem
+- **Encounters**: make, copy and edit what Leshy plays in each turn, with random cards, what changes at a higher difficulty, totems and regions. See what he plays at every difficulty and how strong that is, and fight it before you save it
 - Draw portraits and emissions in the game, in the usual size or over the whole card, with any color and a mirror: left and right, top and bottom, or both
 - Giant cards like The Moon, with a picture of your own
 - **Starter decks**: make, copy and edit them, with an icon that you draw, import or take from another deck. See opening hands next to those of the game's decks, and play a first battle with what the game adds to a new run

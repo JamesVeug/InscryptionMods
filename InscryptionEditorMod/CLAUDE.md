@@ -67,7 +67,9 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 
 **Tests of something else than one card:** `TestBattle` can have a title, a list of cards for the deck, a totem, and an event of the map (`Event`) that is played instead of a battle. `TestSetup.Event` says which one the player wants. An event ends when the game goes back to the map (`TestPatches`), and the result is the cards it gave.
 
-**Test battles:** `TestBench` starts a real battle in the throwaway run and loads the table again after it. `CardEditor.PrepareTest` writes the card to a temporary folder and registers that file, so a test is of what players get; `EndTest` takes it out again. Decks are in `Testing/Decks.json`, those of the player in `<mod folder>/TestDecks`.
+**Encounters:** `EncounterDocument.Preview` is a real `EncounterBlueprintData`, made by JSONLoader from the unsaved file. `EncounterPlan.Build` lets the game's own code make the turn plan of it, with the seed and stage of the test, so the preview has the cards of the test battle. `EncounterTable` lays out the plan with the `CardView`s of the cards, on the `CardStage`. `Difficulty` of the document is the number that the file means: that of the map plus what the run adds (`RunState.DifficultyModifier`), while `TestSetup.Difficulty` is without it.
+
+**Test battles:** `TestBench` starts a real battle in the throwaway run and loads the table again after it. `CardEditor.PrepareTest` writes the card to a temporary folder and registers that file, so a test is of what players get; `EndTest` takes it out again. `TestSetup.ApplyLuck` sets the seed, and takes off the number of the place on the map that the game adds to it. Decks are in `Testing/Decks.json`, those of the player in `<mod folder>/TestDecks`.
 
 ## Things to know
 
@@ -100,3 +102,7 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - The game leaves a tribe out of the choices until a card of it can be found in card choices. The tribes of the region come first, so in most regions there is only one place left for others.
 - The picture of a tribe icon is 109 x 149, but the animals of the game are only 62 to 88 wide in it. What is further left than about 7 is cut off by the edge of the card (`TribeDocument.IconArea`).
 - The game shows the back of a card mirrored. A texture for it has to repeat: with `Clamp`, as `EditorPicture` has, the back is invisible (`CardView.ShowBack`).
+- An encounter has no setting to mirror it. The game picks the slots of its cards every turn, and drops the cards that do not fit.
+- The game has the power of a card (`CardInfo.PowerLevel`) and what it expects of an encounter (`5 + difficulty * 3`, give or take 4), but not how the power of an encounter is added up: that was in a tool of its Unity project. `EncounterPlan` takes the sum of all cards. By that the encounters of the three regions are 0 to 5 above it at difficulty 1, and most are 5 to 20 above it at 13 and 15.
+- In JSONLoader's encounter files an empty `difficultyReplacement` with a `difficultyReq` above 0 means that the card is left out from there on. With 0 nothing happens.
+- The regions in the file of an encounter are added to the API's copies of the regions at every sync (`EncounterData.AddToRegions`). So `RegionData.encounters` has them, but the file of the region does not.
