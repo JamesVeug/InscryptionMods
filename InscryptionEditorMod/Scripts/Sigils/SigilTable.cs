@@ -53,7 +53,7 @@ namespace InscryptionEditorMod.Sigils
             drawing = nowDrawing;
             aspect = newAspect;
             float left = -CardStage.HalfHeight * aspect;
-            CardStage.Place(card, drawing ? new Vector2(left + 1.1f, -2.9f) : new Vector2(PagePosition.x, 2f), drawing ? 0.95f : 1.6f, 4f);
+            CardStage.Place(card, drawing ? new Vector2(left + 1.1f, -2.95f) : new Vector2(PagePosition.x, 2f), drawing ? 0.85f : 1.6f, 4f);
             if (pageRoot != null)
             {
                 pageRoot.gameObject.SetActive(!drawing);
