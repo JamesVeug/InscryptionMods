@@ -55,6 +55,8 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 
 **Cards:** `CardTable` shows `Preview`, a real `CardInfo` made again at every change, in seven `CardView`s that are always there. The small ones wait until a slider rests. Styles never take back what they did to a card, so a `CardView` makes a new card object when they change. `CardDrawPage` is their Draw page. For the whole card, `CardLayers` works out what the game draws below and above a portrait (the cost lies above it, the heart below). All cards are in one folder, `Cards`, as `<prefix>_<name>_card.jldr2`.
 
+**Sigils:** the document is the JSON of the file itself (`SigilDocument.Tree`, read and written by `JsonTree`), so also fields that JSONLoader does not know survive. `SigilFields` reads the fields from JSONLoader's classes; `SigilGuide` has their names, explanations and ready-made values (`SigilPresets`), `SigilTriggers` the causes. **A new field or trigger of JSONLoader shows up by itself, but add its explanation there.** The preview is the real thing: every change writes the sigil to a temporary folder and lets JSONLoader register it again, under its own name. `RestoreSaved` puts the saved one back when the menu closes. The sandbox (`Testing/SigilSandbox`) is a test battle against nothing with a panel; its buttons (`SandboxCauses`) call the game's own code, and its log comes from `ConfigilLog` in JSONLoader. All sigils are in one folder, `Sigils`.
+
 **Drawing** (`Drawing`, for every menu): `DrawPage` draws on a `PixelCanvas`, on the `EditorBook.Board`: a page surface in the space left of the book. A menu makes a subclass that lists its pictures as `DrawSlot`s: size, where the picture is kept, what lies below and above it, ink only or not. Setting one has to be an undo step of the document. Pictures (`EditorPicture`) never change, another picture is another object, so undo can go back. `PictureFiles` is the list to import one.
 
 **Test battles:** `TestBench` starts a real battle in the throwaway run and loads the table again after it. `CardEditor.PrepareTest` writes the card to a temporary folder and registers that file, so a test is of what players get; `EndTest` takes it out again. Decks are in `Testing/Decks.json`, those of the player in `<mod folder>/TestDecks`.
@@ -73,6 +75,9 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - The face of a giant card, and of any card with a moving portrait, is a `RenderTexture` that a camera of its own draws all the time, not a `Texture2D`.
 - The hidden abilities `GiantMoon` and `GiantShip` stop the battle without the moving portrait of that card. `CardRules` takes them off together.
 - Pictures are loaded again when another program saves their file. Write them with `EditorPicture.Save`, which remembers what the editor wrote itself. Otherwise every save makes the card "not saved" again and undo has no effect.
+- A sigil is known by its GUID and its English name, in cards as `<GUID>_<name>`. JSONLoader splits at the last `_` or `.`, so a name can have neither. Renaming a saved sigil breaks the cards that have it.
+- In a sigil file an empty `metaCategories` means the same as none: found everywhere in Act 1.
+- The rulebook makes its pages once, when a table is loaded. After a sigil is registered they have to be made again (`SigilEditor.PrepareTest`).
 - The rulebook has nothing about tribes and traits. `KindTexts` has what the game's code does with them.
 - The look of the camera (`PostProcessingProfile`) is shared by all scenes: change a copy, as `CardTable` does.
 - The name of a card file has to end in `_card`: JSONLoader takes files that end in words like `_deck`, `_item` or `_sigil` for something else.

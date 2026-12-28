@@ -12,7 +12,7 @@ Every menu is its own step, in any order, except where "Needs" says otherwise.
 | 4 | Cards | medium | 3 | done |
 | 5 | Encounters | medium | 3 | waits |
 | 6 | Starter Decks | small | 3 | waits |
-| 7 | Sigils | large | 4 (its test card) | waits |
+| 7 | Sigils | large | 4 (its test card) | done |
 | 8 | Tribes | small | 4 (its test card) | waits |
 | 9 | Bosses | largest | 5, new loader in JSONLoader | waits |
 | 10 | Regions: play its battles and boss | small | 3 | waits |
@@ -114,6 +114,7 @@ These are drafts from `InscryptionMCP\STRATEGIES.md`. **They have not been playe
 - **Edit:** name, rulebook text, icon, power level, activation cost, and a list of *when this happens → do this* built from JSONLoader's triggers and actions.
 - **Test:** a sandbox with the sigil on a test card and a button for each cause: draw, play, attack, be hit, die, sacrifice, start and end of turn, activate. A log shows which trigger ran, which condition failed and what each expression gave.
 - **JSONLoader first:** loading a sigil again must replace it; one sigil's `actionOrder` changes the order for all sigils (a bug).
+- **Done 2026-12-28.** JSONLoader has it on its branch `james/editor-sigils`.
 
 ### Bosses
 - **Edit:** candles, an encounter per phase, mask, music, table scenery, dialogue, starting cards, and what happens between phases (from a fixed list: clear the board, replace cards, add cards, change the scales).
@@ -162,7 +163,7 @@ In `E:\Git\InscryptionJSONLoader`, which still has the region work uncommitted.
 - [ ] The same for every other type.
 - [ ] Encounters: the missing difficulty and turn fields.
 - [ ] Starter decks and tribes: export in the form that loads again.
-- [ ] Sigils: `actionOrder` for one sigil only.
+- [x] Sigils: `actionOrder` for one sigil only, `Register`, and a log of what a sigil does (`ConfigilLog`).
 - [ ] New loaders: boss, dialogue, pelt, death card, boon, challenge.
 
 Masks, tribes and tracks cannot be removed through the API, so those are changed in place. Textures are found by file name across all mods and the first one wins: the editor must save every picture with the mod's prefix.

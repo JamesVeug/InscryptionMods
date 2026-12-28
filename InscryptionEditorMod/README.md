@@ -57,6 +57,21 @@ Plays a battle with the card as it is now, saved or not. No candle is lost, and 
 - Use only this card, one of 10 decks, or your own. Each deck has a version for every region and for the final boss.
 - The same seed draws the same cards, to compare two versions of a card.
 
+## Sigils
+
+A sigil is a list of *when this happens, do that*. It lies on the table on a card, next to its page of the rulebook.
+
+- **Sigil**: name, what the rulebook says, and what kind it is: a sigil, a hidden ability, or a number that changes in the game like that of the Ant.
+- **Effect**: pick when something happens, for which cards, and what the sigil does then: give cards, damage a slot, change power and health, move, attack, let the player pick a slot... Every field has ready-made choices. **( )** next to it takes any expression, like `([BaseCard.Attack] * 2)`, and there is a list of what can be in one.
+- **Use**: where it can be found, how strong it is, and what a click on it costs.
+- **Icons** and **Draw**: draw the icon, or import a PNG of 49x49. Cards of Act 2 have a small one of 17x17, or 22x10 for a sigil that you click. The card shows an icon in black.
+- **Sandbox**: a table with the card and a button for everything that can happen to it: draw, play, attack, be hit, die, be sacrificed, a turn that starts or ends, a click. Next to it stands what the sigil did, which condition was not true, and what each expression gave.
+- **Try it**: a battle with the sigil on a card, like that of a card.
+
+Any sigil of a mod that is made with JSONLoader opens as a copy with all it does. Sigils of the game, and those that a mod has in code, can't be read: they only give their name, text and icon.
+
+A saved sigil can be picked for your cards on their Sigils page.
+
 ## Regions
 
 - **Map**: the picture on the scroll, its tint and brightness, and what glows in the dark. Use the map of another region or your own PNG, or paint on the map.
@@ -75,7 +90,7 @@ Put them in `BepInEx/plugins/MyMod/Import`. The book has buttons that open the f
 
 ## Share your mod
 
-Everything is in `BepInEx/plugins/MyMod`: `Cards`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
+Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Sigils`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
 
 Sigils, props, cards, encounters and bosses of other mods are used by name, so add those mods to the dependencies too. A region leaves out what is missing, with a warning in the log.
 
