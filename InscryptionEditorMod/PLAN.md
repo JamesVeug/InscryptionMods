@@ -141,7 +141,7 @@ Suggested in this order. The first five already have a loader in JSONLoader.
 | # | Menu | Supported by | How it is tested |
 |---|---|---|---|
 | 1 | **Items** | JSONLoader | On the table in your pack: use it in a battle against dummies, as often as you like |
-| 2 | **Talking Cards** | JSONLoader | The card in the hand; buttons for each line, face and event |
+| 2 | **Talking Cards** (done, as two pages of Cards) | JSONLoader | The card in the hand; buttons for each line, face and event |
 | 3 | **Masks** | JSONLoader | Leshy puts it on, across the table; turn it around |
 | 4 | **Music** (gramophone tracks) | JSONLoader | Play, loop point, volume; hear it under a battle |
 | 5 | **Translations** | JSONLoader | Switch the language and see the text on card, rulebook and dialogue; list what is missing |

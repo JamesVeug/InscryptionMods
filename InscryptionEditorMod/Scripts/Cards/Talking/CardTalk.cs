@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using DiskCardGame;
 using InscryptionAPI.TalkingCards.Animation;
 using InscryptionAPI.TalkingCards.Create;
@@ -31,6 +32,9 @@ namespace InscryptionEditorMod.Cards.Talking
         private readonly List<EmotionImages> emotions;
 
         private readonly FaceInfo info;
+
+        /// <summary>What tells a text editor how to check the file. JSONLoader does not know it, so it is kept here.</summary>
+        private string schema;
 
         public string CardName { get; set; }
 
@@ -63,7 +67,7 @@ namespace InscryptionEditorMod.Cards.Talking
 
         #region Copies
 
-        public CardTalk Copy() => new CardTalk(ToData(), new Dictionary<string, EditorPicture>(pictures), Voice);
+        public CardTalk Copy() => new CardTalk(ToData(), new Dictionary<string, EditorPicture>(pictures), Voice) { schema = schema };
 
         // Pairs of images are never changed, only replaced
         private static EmotionImages Copy(EmotionImages a) => new EmotionImages(a.emotion, a.faceSprite, a.eyeSprites, a.mouthSprites, a.emissionSprite, a.emissionSprites);
@@ -98,7 +102,8 @@ namespace InscryptionEditorMod.Cards.Talking
             TalkingJSONData data = TalkingJSONData.FromFile(path);
             string directory = Path.GetDirectoryName(path);
 
-            CardTalk talk = new CardTalk(data, new Dictionary<string, EditorPicture>(), null);
+            Match schema = Regex.Match(File.ReadAllText(path), "\"\\$schema\"\\s*:\\s*\"[^\"]*\"");
+            CardTalk talk = new CardTalk(data, new Dictionary<string, EditorPicture>(), null) { schema = schema.Success ? schema.Value : null };
             foreach (string name in talk.GetNames())
             {
                 string file = FindFile(name, directory);
@@ -181,7 +186,9 @@ namespace InscryptionEditorMod.Cards.Talking
             {
                 saved.pictures[file.Value] = pictures[file.Key];
             }
-            File.WriteAllText(path, saved.ToData().ToJSON());
+
+            string json = saved.ToData().ToJSON();
+            File.WriteAllText(path, schema == null ? json : json.Insert(json.IndexOf('{') + 1, $"\n\t{schema},"));
             return saved;
         }
 

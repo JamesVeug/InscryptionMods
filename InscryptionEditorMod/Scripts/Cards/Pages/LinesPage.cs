@@ -22,7 +22,7 @@ namespace InscryptionEditorMod.Cards.Pages
 
         private CardTalk Talk => Document.Talk;
 
-        public override string Title => "Talking: the lines";
+        public override string Title => "Lines";
         public override string Tab => "Lines";
 
         public LinesPage(CardTable table)

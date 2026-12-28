@@ -223,7 +223,7 @@ namespace InscryptionEditorMod.Cards.Pages
                     TalkPart[] below = GetPartsBelow(part);
                     for (int i = 0; i < below.Length; i++)
                     {
-                        DrawPart(board, rect, emotion, below[i], i);
+                        DrawPart(board, rect, emotion, below[i], i + 1); // 0 is the paper
                     }
                 };
             }

@@ -25,7 +25,7 @@ namespace InscryptionEditorMod.Cards.Pages
 
         private CardTalk Talk => Document.Talk;
 
-        public override string Title => "Talking: the face";
+        public override string Title => "Face";
         public override string Tab => "Face";
 
         /// <summary>The emotion that is on the page. Undo can take it away.</summary>
@@ -67,6 +67,10 @@ namespace InscryptionEditorMod.Cards.Pages
             if (!Document.ShowsFace)
             {
                 content.Note("A giant card can't talk. Make it a usual card again on the Kind page, or take its face off below.");
+            }
+            else if (Document.Info.temple == nameof(CardTemple.Tech))
+            {
+                content.Note("A card of P03 gets a face for the screens of Act 3. For Act 1 and Kaycee's Mod, pick another scrybe on the Kind page.");
             }
 
             content.Heading("Emotion");

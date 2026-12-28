@@ -64,13 +64,14 @@ namespace InscryptionEditorMod.Editing
         /// </summary>
         private static Texture2D Draw(Texture texture, int width, int height, Rect rect, string name)
         {
-            RenderTexture target = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32);
+            // Only the wanted part is drawn, because reading a part of what is drawn takes it from the wrong end
+            RenderTexture target = RenderTexture.GetTemporary((int)rect.width, (int)rect.height, 0, RenderTextureFormat.ARGB32);
             RenderTexture previous = RenderTexture.active;
-            Graphics.Blit(texture, target);
+            Graphics.Blit(texture, target, new Vector2(rect.width / width, rect.height / height), new Vector2(rect.x / width, rect.y / height));
             RenderTexture.active = target;
 
             Texture2D copy = new Texture2D((int)rect.width, (int)rect.height, TextureFormat.RGBA32, false) { name = name, filterMode = FilterMode.Point };
-            copy.ReadPixels(rect, 0, 0);
+            copy.ReadPixels(new Rect(0f, 0f, copy.width, copy.height), 0, 0);
             copy.Apply();
             RenderTexture.active = previous;
             RenderTexture.ReleaseTemporary(target);

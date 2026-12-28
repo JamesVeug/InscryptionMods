@@ -295,7 +295,8 @@ namespace InscryptionEditorMod.Cards
         private void ShowOthers()
         {
             CardInfo card = document.Preview;
-            withSigil.Show(card, document.Pictures[CardPictureSlot.Emission] == null ? "no emission" : null, a => a.forceEmissivePortrait = true);
+            bool glows = document.ShowsFace ? document.Talk.HasOwn(CardTalk.Neutral, TalkPart.EmissionOpen) : document.Pictures[CardPictureSlot.Emission] != null;
+            withSigil.Show(card, glows ? null : "no emission", a => a.forceEmissivePortrait = true);
 
             EditorPicture tailLost = document.Pictures[CardPictureSlot.TailLost];
             withoutTail.Show(card, GetMissingSigil(Ability.TailOnHit) ?? (tailLost == null ? "same portrait" : null), a => a.portraitOverride = tailLost?.Sprite);
