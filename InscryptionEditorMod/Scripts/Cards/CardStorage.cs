@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Editing;
 using JSONLoader.Data.TalkingCards;
@@ -76,12 +75,7 @@ namespace InscryptionEditorMod.Cards
         /// <summary>
         /// The mod's prefix, and only letters and numbers after it: other cards and files refer to a card by this name.
         /// </summary>
-        public static string ToValidName(string text, string prefix)
-        {
-            string name = new string(text.Where(a => a < 128 && (char.IsLetterOrDigit(a) || a == '_')).ToArray());
-            string start = prefix + "_";
-            return name.StartsWith(start, StringComparison.OrdinalIgnoreCase) ? start + name.Substring(start.Length) : start + name;
-        }
+        public static string ToValidName(string text, string prefix) => Names.WithPrefix(text, prefix);
 
         /// <returns>What is wrong with the name, or null if a new card can have it.</returns>
         public static string CheckNewName(string cardName, string prefix)

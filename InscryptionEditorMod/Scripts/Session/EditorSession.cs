@@ -5,6 +5,7 @@ using InscryptionAPI.Saves;
 using InscryptionEditorMod.Cards;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Regions;
+using InscryptionEditorMod.StarterDecks;
 using InscryptionEditorMod.Testing;
 using InscryptionEditorMod.Tribes;
 using UnityEngine;
@@ -60,7 +61,7 @@ namespace InscryptionEditorMod.Session
             TestBench.Reset();
             returnScene = SceneLoader.ActiveSceneName;
             Active = true;
-            Types = new List<EditorType> { new RegionEditor(), new CardEditor(), new TribeEditor() };
+            Types = new List<EditorType> { new RegionEditor(), new CardEditor(), new TribeEditor(), new StarterDeckEditor() };
             Types[0].CreateNew();
             LoadTable();
         }

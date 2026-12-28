@@ -6,6 +6,7 @@ using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Regions;
 using InscryptionEditorMod.Regions.Pages;
 using InscryptionEditorMod.Session;
+using InscryptionEditorMod.StarterDecks;
 using InscryptionEditorMod.Testing;
 
 namespace InscryptionEditorMod.Agents
@@ -35,6 +36,7 @@ namespace InscryptionEditorMod.Agents
             ["particles"] = () => ToOptions(LookPage.GetParticles(EditorSession.Active ? RegionEditor.Instance.Document.Name : null)),
             ["fog"] = () => ToOptions(LookPage.GetFogProfiles()),
             ["sounds"] = () => ToOptions(LookPage.GetLoops()),
+            ["starterDecks"] = StarterDeckStorage.GetOptions,
             ["testDecks"] = TestDecks.GetOptions,
             ["testOpponents"] = TestOpponents.GetOptions
         };

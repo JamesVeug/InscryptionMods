@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Text.RegularExpressions;
 using DiskCardGame;
@@ -24,6 +25,16 @@ namespace InscryptionEditorMod.Editing
         /// "BirdFlock" and "PineTree_1" become "Bird Flock" and "Pine Tree 1".
         /// </summary>
         public static string Spaced(string id) => Regex.Replace(id.Replace('_', ' '), "(?<=[a-z])(?=[A-Z])", " ");
+
+        /// <summary>
+        /// The prefix, and only letters and numbers after it: a name for something that other files and the save refer to.
+        /// </summary>
+        public static string WithPrefix(string text, string prefix)
+        {
+            string name = new string(text.Where(a => a < 128 && (char.IsLetterOrDigit(a) || a == '_')).ToArray());
+            string start = prefix + "_";
+            return name.StartsWith(start, StringComparison.OrdinalIgnoreCase) ? start + name.Substring(start.Length) : start + name;
+        }
 
         public static string OfProp(string prop) => Spaced(prop.Substring(prop.LastIndexOf('/') + 1));
 

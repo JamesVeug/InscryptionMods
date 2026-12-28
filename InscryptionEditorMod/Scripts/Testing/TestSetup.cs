@@ -25,6 +25,7 @@ namespace InscryptionEditorMod.Testing
         public const string OnlyThisCard = "";
 
         public const int MaxStage = 4;
+        public const int MaxSeed = 99999;
 
         // Cards of an encounter stay away above 20, and the game adds 1 when no challenge is on
         public const int MaxDifficulty = 19;
@@ -44,10 +45,26 @@ namespace InscryptionEditorMod.Testing
         /// <summary>Start with everything the card costs.</summary>
         public bool GiveCost = true;
 
-        public int Seed = Random.Range(0, 100000);
+        /// <summary>Leshy has a totem, which only an encounter that is tried can have.</summary>
+        public bool LeshysTotem;
+
+        public int Seed = GetRandomSeed();
 
         /// <summary>What is played instead of a battle, for a menu that has that. Null for a battle.</summary>
         public string Event;
+
+        public static int GetRandomSeed() => Random.Range(0, MaxSeed + 1);
+
+        /// <summary>
+        /// Gives the throwaway run the stage and the seed. The game adds the number of the place on the map to the seed. That is
+        /// another one each time the table loads, so it is taken off: the same seed has to give the same battle.
+        /// </summary>
+        public void ApplyLuck()
+        {
+            RunState.Run.regionTier = Stage - 1;
+            AscensionSaveData.Data.currentRunSeed = Seed;
+            SaveManager.SaveFile.randomSeed = -RunState.Run.currentNodeId;
+        }
 
         public void SetStage(int stage)
         {
@@ -57,10 +74,11 @@ namespace InscryptionEditorMod.Testing
     }
 
     /// <summary>
-    /// What a menu puts into the battle.
+    /// What a menu puts into the battle: a card, a deck or an encounter.
     /// </summary>
     public class TestBattle
     {
+        /// <summary>Null if a deck or an encounter is tried.</summary>
         public CardInfo Card;
 
         /// <summary>What the card grows into.</summary>
@@ -69,10 +87,19 @@ namespace InscryptionEditorMod.Testing
         /// <summary>What is tried, if that is not the card.</summary>
         public string Title;
 
-        /// <summary>Everything that goes in the deck, if that is more than the card.</summary>
+        /// <summary>Everything that is added to the deck, if that is more than the card.</summary>
         public List<CardInfo> Cards;
 
-        /// <summary>Instead of the totem of the deck.</summary>
+        /// <summary>All the cards of the player, to try that deck.</summary>
+        public DeckInfo Deck;
+
+        /// <summary>What is in the pack with <see cref="Deck"/>.</summary>
+        public List<string> Items;
+
+        /// <summary>What Leshy plays, to try that encounter.</summary>
+        public EncounterBlueprintData Encounter;
+
+        /// <summary>The player's totem, instead of the one of the deck.</summary>
         public TotemDefinition Totem;
 
         /// <summary>An event of the map to play instead of a battle.</summary>

@@ -5,7 +5,6 @@ using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Session;
 using InscryptionEditorMod.Testing;
-using Random = UnityEngine.Random;
 
 namespace InscryptionEditorMod.Pages
 {
@@ -14,13 +13,14 @@ namespace InscryptionEditorMod.Pages
     /// </summary>
     public class TryPage : BookPage
     {
-        private const int MaxSeed = 99999;
-
         private static readonly string[] PlaceNames = { "In your opening hand", "On your side", "On Leshy's side", "On your side, evolved" };
 
         protected TestSetup Setup => Document.Test;
 
         public override string Title => "Try it";
+
+        /// <summary>One card is tried, not a whole deck.</summary>
+        protected virtual bool TriesCard => true;
 
         public override void Build(PageContent content)
         {
@@ -42,15 +42,9 @@ namespace InscryptionEditorMod.Pages
             }
             AddOpponent(content);
 
-            content.Heading("Your deck");
-            content.Value("Deck", TestDecks.GetLabel(TestBench.GetDeck(Document)), only == null ? "The card is added to it" : "To play against the card", ShowDecks);
-            AddStage(content);
-
+            AddDeck(content, only == null ? "The card is added to it" : "To play against the card");
             AddLuck(content);
-
-            content.Space();
-            content.Button("Start the battle", Play, "It does not have to be saved");
-            AddStopNote(content);
+            AddStart(content);
         }
 
         protected void AddOpponent(PageContent content)
@@ -60,6 +54,13 @@ namespace InscryptionEditorMod.Pages
             {
                 content.Slider("Difficulty", () => Setup.Difficulty, a => Setup.Difficulty = (int)a, 0f, TestSetup.MaxDifficulty, 1f, null, "The stage below sets it to what the game has there");
             }
+        }
+
+        protected void AddDeck(PageContent content, string hint)
+        {
+            content.Heading("Your deck");
+            content.Value("Deck", TestDecks.GetLabel(TestBench.GetDeck(Document)), hint, ShowDecks);
+            AddStage(content);
         }
 
         protected void AddStage(PageContent content)
@@ -73,9 +74,16 @@ namespace InscryptionEditorMod.Pages
             content.TextField("Seed", () => Setup.Seed.ToString(), SetSeed, "The same seed draws the same cards");
             content.Button("Random seed", () =>
             {
-                Setup.Seed = Random.Range(0, MaxSeed + 1);
+                Setup.Seed = TestSetup.GetRandomSeed();
                 Book.Rebuild();
             });
+        }
+
+        protected void AddStart(PageContent content)
+        {
+            content.Space();
+            content.Button("Start the battle", Play, "It does not have to be saved");
+            AddStopNote(content);
         }
 
         protected static void AddStopNote(PageContent content)
@@ -88,11 +96,14 @@ namespace InscryptionEditorMod.Pages
         /// </summary>
         protected void AddResult(PageContent content)
         {
-            TestResult result = TestBench.Result;
-            if (result == null || TestBench.Setup != Setup)
+            if (TestBench.Result != null && TestBench.Setup == Setup)
             {
-                return;
+                AddResult(content, TestBench.Result);
             }
+        }
+
+        protected void AddResult(PageContent content, TestResult result)
+        {
             if (result.Event != null)
             {
                 content.Heading(result.Outcome == TestOutcome.Done ? "You chose" : "Stopped");
@@ -105,7 +116,7 @@ namespace InscryptionEditorMod.Pages
             content.Value("Deck", result.Deck);
             content.Value("Turns", result.Turns.ToString());
             content.Value("Damage", $"{result.DamageDealt} dealt, {result.DamageTaken} taken");
-            if (Document.OnlyTestPlace == null)
+            if (Document.OnlyTestPlace == null && TriesCard)
             {
                 content.Value("Card played", result.TimesPlayed == 1 ? "once" : $"{result.TimesPlayed} times");
             }
@@ -158,13 +169,13 @@ namespace InscryptionEditorMod.Pages
 
         private void SetSeed(string text)
         {
-            if (int.TryParse(text, out int seed) && seed >= 0 && seed <= MaxSeed)
+            if (int.TryParse(text, out int seed) && seed >= 0 && seed <= TestSetup.MaxSeed)
             {
                 Setup.Seed = seed;
             }
             else
             {
-                Book.Notify($"The seed has to be a number up to {MaxSeed}");
+                Book.Notify($"The seed has to be a number up to {TestSetup.MaxSeed}");
             }
         }
     }

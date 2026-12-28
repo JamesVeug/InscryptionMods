@@ -6,6 +6,7 @@ New:
 - **Tribes**: make, copy and edit them: name, icon, card back, and whether they are in tribe choices and on totems. Give them to your cards, and try them in a choice or in a battle with their totem
 - Draw portraits and emissions in the game, in the usual size or over the whole card, with any color and a mirror: left and right, top and bottom, or both
 - Giant cards like The Moon, with a picture of your own
+- **Starter decks**: make, copy and edit them, with an icon that you draw, import or take from another deck. See opening hands next to those of the game's decks, and play a first battle with what the game adds to a new run
 - What sigils, tribes and traits do is shown where you pick them. Sigils can be limited to those of the game or of mods
 - Talking cards: a face with moving eyes and mouth, emotions, a voice, and lines for every moment the game has. The card on the table says them, and an existing talking card opens with all of it
 - Try a card in a battle before you save it: in your hand, on the board, on Leshy's side or evolved, against dummies or any encounter

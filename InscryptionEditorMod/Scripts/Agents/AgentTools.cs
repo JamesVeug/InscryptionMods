@@ -26,7 +26,7 @@ namespace InscryptionEditorMod.Agents
 
         private const string NoArguments = "{\"type\":\"object\",\"properties\":{}}";
         private const string Discard = "\"discard\":{\"type\":\"boolean\",\"description\":\"Lose changes that are not saved\"}";
-        private const string Type = "\"type\":{\"type\":\"string\",\"enum\":[\"region\",\"card\",\"tribe\"],\"description\":\"The menu. Left out: the one that is open\"}";
+        private const string Type = "\"type\":{\"type\":\"string\",\"enum\":[\"region\",\"card\",\"tribe\",\"starterDeck\"],\"description\":\"The menu. Left out: the one that is open\"}";
 
         private static MonoBehaviour runner;
 
@@ -79,26 +79,27 @@ namespace InscryptionEditorMod.Agents
                 ["inputSchema"] = "{\"type\":\"object\",\"properties\":{" + Type + "}}",
                 ["handler"] = (Func<string, Task<string>>)Open
             });
-            Add("status", "What is open in the editor: the menu, the region or card, whether it is saved and where, the page of the book, and how the last test battle went.", NoArguments, true, _ => GetStatus());
+            Add("status", "What is open in the editor: the menu, the region, card or starter deck, whether it is saved and where, the page of the book, and how the last test battle went.", NoArguments, true, _ => GetStatus());
             Add("list", "The names that can be used, from the game and the installed mods. Use these names in editor_set.",
                 "{\"type\":\"object\",\"required\":[\"what\"],\"properties\":{\"what\":{\"type\":\"string\",\"enum\":[" + string.Join(",", AgentCatalogs.Names.Select(a => $"\"{a}\"")) + "]}," +
                 "\"search\":{\"type\":\"string\",\"description\":\"Only names with this in it\"},\"limit\":{\"type\":\"integer\",\"description\":\"Default 100\"}}}", true, List);
-            Add("load", "Opens a region or a card. One of the user's own is opened to continue with; any other becomes a copy with a new name, and the original stays as it is.",
+            Add("load", "Opens a region, a card or a starter deck. One of the user's own is opened to continue with; any other becomes a copy with a new name, and the original stays as it is.",
                 "{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\"}," + Type + ",\"as\":{\"type\":\"string\",\"description\":\"Make a copy with this name\"}," + Discard + "}}", false, Load);
-            Add("new", "Starts a new region (from the Forest), a new card or a new tribe.",
+            Add("new", "Starts a new region (from the Forest), a new card, a new tribe or a new starter deck (without cards).",
                 "{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\"}," + Type + "," + Discard + "}}", false, New);
             Add("get", "What is open as it is now, as in its .jldr2 file.",
                 "{\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Only these fields\"}}}", true,
                 arguments => Current.Tools.Get(arguments.Has("fields") ? arguments.Texts("fields") : null));
             Add("set", "Changes fields of what is open, in the form editor_get gives them. Only the fields you send change; a list replaces the old list. " +
                        "A prop entry of a region without minScale and maxScale gets the usual size of that prop. The answer names everything the game does not know. One call is one undo step.",
-                "{\"type\":\"object\",\"required\":[\"values\"],\"properties\":{\"values\":{\"type\":\"object\",\"description\":\"For a region {\\\"boardLightColor\\\":\\\"#FFE08AFF\\\",\\\"bosses\\\":[\\\"AnglerBoss\\\"]}, for a card {\\\"baseAttack\\\":2,\\\"abilities\\\":[\\\"Flying\\\"]}, for a tribe {\\\"appearInTribeChoices\\\":true,\\\"cards\\\":[\\\"MyMod_Crab\\\"]}, the user's own cards that have it. talk makes a card talk: true, false, or any of {\\\"emotions\\\":[\\\"Anger\\\"],\\\"voice\\\":\\\"kobold_voice\\\",\\\"pitch\\\":1,\\\"blinkRate\\\":1.5,\\\"dialogueEvents\\\":[{\\\"eventName\\\":\\\"OnDrawn\\\",\\\"mainLines\\\":[\\\"[e:Anger]Again?\\\"],\\\"repeatLines\\\":[[\\\"Hm.\\\"]]}]}. A voice is female1_voice, kobold_voice, cat_voice or the full path of a sound\"}}}", false, Set);
+                "{\"type\":\"object\",\"required\":[\"values\"],\"properties\":{\"values\":{\"type\":\"object\",\"description\":\"For a region {\\\"boardLightColor\\\":\\\"#FFE08AFF\\\",\\\"bosses\\\":[\\\"AnglerBoss\\\"]}, for a card {\\\"baseAttack\\\":2,\\\"abilities\\\":[\\\"Flying\\\"]}, for a tribe {\\\"appearInTribeChoices\\\":true,\\\"cards\\\":[\\\"MyMod_Crab\\\"]}, the user's own cards that have it, for a starter deck {\\\"cards\\\":[\\\"Stoat\\\",\\\"Wolf\\\"]}. talk makes a card talk: true, false, or any of {\\\"emotions\\\":[\\\"Anger\\\"],\\\"voice\\\":\\\"kobold_voice\\\",\\\"pitch\\\":1,\\\"blinkRate\\\":1.5,\\\"dialogueEvents\\\":[{\\\"eventName\\\":\\\"OnDrawn\\\",\\\"mainLines\\\":[\\\"[e:Anger]Again?\\\"],\\\"repeatLines\\\":[[\\\"Hm.\\\"]]}]}. A voice is female1_voice, kobold_voice, cat_voice or the full path of a sound\"}}}", false, Set);
             Add("picture", "Sets a picture from a PNG or JPG. A region has the slots map (the scroll, 1024 x 1024 is best) and glow (black does not glow). " +
                            "A card has portrait (black ink on transparent, 114 x 94, or exactly 125 x 190 to cover the whole card), emission (its glow, in the same sizes), alt, altEmission, tailLost, title, pixel (Act 2, 41 x 28) and decal (added on top of the others, 125 x 190). " +
                            "A card that talks also has face, eyesOpen, eyesClosed, mouthOpen, mouthClosed, emissionOpen and emissionClosed (114 x 94, shown in their own colors over each other), and the same for another emotion, like anger.mouthOpen. " +
-                           "A tribe has icon (109 x 149) and back (the card back in a choice, 125 x 190; without one it is made from the icon). Keep an icon between x 18 and 105 and y 4 and 145, where the animals of the game are, and not wider than 88: the edge of the card cuts off more. While it is open, saving that file again also changes it here.",
+                           "A tribe has icon (109 x 149) and back (the card back in a choice, 125 x 190; without one it is made from the icon). Keep an icon between x 18 and 105 and y 4 and 145, where the animals of the game are, and not wider than 88: the edge of the card cuts off more. " +
+                           "A starter deck has icon (35 x 44, only its shape counts). While it is open, saving that file again also changes it here.",
                 "{\"type\":\"object\",\"properties\":{\"slot\":{\"type\":\"string\",\"description\":\"map, portrait or icon if left out\"},\"path\":{\"type\":\"string\",\"description\":\"Full path\"}," +
-                "\"remove\":{\"type\":\"boolean\",\"description\":\"Card: take the picture off\"}," +
+                "\"remove\":{\"type\":\"boolean\",\"description\":\"Take the picture off. Not for a region\"}," +
                 "\"fromIcon\":{\"type\":\"boolean\",\"description\":\"Back of a tribe: the one that is made from the icon, to draw on it\"}," +
                 "\"tint\":{\"type\":\"string\",\"description\":\"Region: #RRGGBB\"},\"brightness\":{\"type\":\"number\",\"description\":\"Region: 0 to 2, 1 is as it is\"}}}", false, SetPicture);
             addTool(new Dictionary<string, object>
@@ -106,7 +107,7 @@ namespace InscryptionEditorMod.Agents
                 ["name"] = "draw",
                 ["description"] = "Draws in a picture on the Draw page, pixel by pixel, like the mouse does. [0,0] is the pixel at the top left. Each stroke is one undo step. " +
                                   "Without strokes it only opens the picture. The answer has its size; look at the drawing with a screenshot.",
-                ["inputSchema"] = "{\"type\":\"object\",\"properties\":{\"picture\":{\"type\":\"string\",\"description\":\"A card has portrait (black ink) and emission (white glow), one that talks also the parts of its face, like eyesOpen or anger.eyesOpen, a tribe icon (keep it between x 18 and 105, y 4 and 145) and back. Left out: the one that is on the page\"}," +
+                ["inputSchema"] = "{\"type\":\"object\",\"properties\":{\"picture\":{\"type\":\"string\",\"description\":\"A card has portrait (black ink) and emission (white glow), one that talks also the parts of its face, like eyesOpen or anger.eyesOpen, a tribe icon (keep it between x 18 and 105, y 4 and 145) and back, a starter deck icon (black). Left out: the one that is on the page\"}," +
                     "\"strokes\":{\"type\":\"array\",\"description\":\"What a stroke leaves out stays as in the one before\",\"items\":{\"type\":\"object\",\"required\":[\"points\"],\"properties\":{" +
                     "\"tool\":{\"type\":\"string\",\"enum\":[\"pencil\",\"eraser\",\"fill\",\"replace\"],\"description\":\"fill: an area of one color. replace: that color everywhere. pencil if left out\"}," +
                     "\"points\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"integer\"}},\"description\":\"[[x,y],[x,y]]: a line through these. One point is a dot, and all that fill and replace need\"}," +
@@ -119,11 +120,11 @@ namespace InscryptionEditorMod.Agents
             Add("import", "Adds the user's own prop to the region: a PNG that stands up on the map, or an AssetBundle made with Unity 2019.4. The answer has the names for scarceScenery and fillerScenery.",
                 "{\"type\":\"object\",\"required\":[\"path\"],\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"Full path\"}}}", false, Import);
             Add("view", "What the table and the book show: a page of the book, or the table without the book. For a region also another random map (seed) and further along the path.",
-                "{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"string\",\"description\":\"The word on its tab: Region, Map, Paint, Look, Props, Import, Fights, Cards, Leshy; or Card, Stats, Sigils, Kind, Pictures, Draw, Face, Lines, Changes, Try it, Decks; or Tribe, Pictures, Draw, Cards, Try it\"}," +
+                "{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"string\",\"description\":\"The word on its tab: Region, Map, Paint, Look, Props, Import, Fights, Cards, Leshy; or Card, Stats, Sigils, Kind, Pictures, Draw, Face, Lines, Changes, Try it, Decks; or Tribe, Pictures, Draw, Cards, Try it; or Deck, Cards, Icon, Draw, Hands, Try it\"}," +
                 "\"emotion\":{\"type\":\"string\",\"description\":\"A card that talks, page Face: the face to show\"},\"eyesClosed\":{\"type\":\"boolean\"},\"mouthOpen\":{\"type\":\"boolean\"}," +
                 "\"event\":{\"type\":\"string\",\"description\":\"A card that talks, page Lines: the moment to show, like OnDrawn\"}," +
                 "\"bookPage\":{\"type\":\"integer\",\"description\":\"From 1, for pages that are longer than the book\"},\"book\":{\"type\":\"boolean\",\"description\":\"false puts the book away\"}," +
-                "\"seed\":{\"type\":\"integer\",\"description\":\"0 to 99999. The same seed gives the same map\"},\"randomSeed\":{\"type\":\"boolean\"}," +
+                "\"seed\":{\"type\":\"integer\",\"description\":\"0 to 99999. The same seed gives the same map, or the same opening hands\"},\"randomSeed\":{\"type\":\"boolean\"}," +
                 "\"progress\":{\"type\":\"number\",\"description\":\"0 is the start of the path, 1 the boss\"}}}", false, View);
             addTool(new Dictionary<string, object>
             {
@@ -136,13 +137,14 @@ namespace InscryptionEditorMod.Agents
             Add("undo", "Takes back the last change.", NoArguments, false, _ => Undo());
             Add("save", "Writes what is open to the user's mod folder in BepInEx/plugins, where JSONLoader loads it without the editor. The answer has the folder.", NoArguments, false, _ => Save());
             Add("close", "Leaves the editor, back to the Kaycee's Mod menu.", "{\"type\":\"object\",\"properties\":{" + Discard + "}}", false, Close);
-            Add("test", "Plays a battle with the card that is open, also if it is not saved. A tribe gets a totem and a deck of cards that have it, or a choice between tribes (event). Play it with battle_status and the other battle tools; at the end the editor comes back and editor_status has the result. What you leave out stays as in the last test.",
-                "{\"type\":\"object\",\"properties\":{\"deck\":{\"type\":\"string\",\"description\":\"From editor_list testDecks. Empty: only this card\"},\"stage\":{\"type\":\"integer\",\"description\":\"1 to 4: the deck as it is in region 1, 2, 3 or at the final boss\"}," +
+            Add("test", "Plays a battle with the card or the starter deck that is open, also if it is not saved. A tribe gets a totem and a deck of cards that have it, or a choice between tribes (event). Play it with battle_status and the other battle tools; at the end the editor comes back and editor_status has the result. What you leave out stays as in the last test.",
+                "{\"type\":\"object\",\"properties\":{\"deck\":{\"type\":\"string\",\"description\":\"From editor_list testDecks. Empty: only this card. For a starter deck: one from starterDecks to compare, empty for this one\"},\"stage\":{\"type\":\"integer\",\"description\":\"1 to 4: the deck as it is in region 1, 2, 3 or at the final boss\"}," +
                 "\"against\":{\"type\":\"string\",\"description\":\"From editor_list testOpponents: dummies, or an encounter\"},\"difficulty\":{\"type\":\"integer\",\"description\":\"0 to 19, for an encounter. Set by the stage if left out\"}," +
                 "\"place\":{\"type\":\"string\",\"enum\":[" + string.Join(",", Enum.GetNames(typeof(TestPlace)).Select(a => $"\"{a}\"")) + "],\"description\":\"Where the card starts\"}," +
                 "\"giveCost\":{\"type\":\"boolean\",\"description\":\"Start with the squirrels, bones, energy and gems it costs\"},\"seed\":{\"type\":\"integer\",\"description\":\"The same seed draws the same cards\"}," +
                 "\"event\":{\"type\":\"string\",\"enum\":[\"battle\",\"choice\"],\"description\":\"Tribe: choice offers it in a choice between tribes. Play that with the node tools\"}," +
-                "\"sigil\":{\"type\":\"string\",\"description\":\"Tribe: what the totem gives\"},\"cards\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Tribe: cards of the game that have it in the test, next to the user's own\"}}}", false, Test);
+                "\"sigil\":{\"type\":\"string\",\"description\":\"Tribe: what the totem gives\"},\"cards\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Tribe: cards of the game that have it in the test, next to the user's own\"}," +
+                "\"runsGivenUp\":{\"type\":\"integer\",\"description\":\"Starter deck, 0 to 2: with 0 the game adds two hare pelts to it, then an Opossum with a pelt or a Ring Worm\"}}}", false, Test);
             Add("test_stop", "Ends the test battle and goes back to the editor.", NoArguments, false, _ => StopTest());
             Add("test_run", "Test aid, only for a test copy of the game with its own save: puts the run in progress at the start of a region, to see it as players do. The editor has to be closed.",
                 "{\"type\":\"object\",\"required\":[\"region\"],\"properties\":{\"region\":{\"type\":\"string\"}}}", false, TestRun);
@@ -291,7 +293,7 @@ namespace InscryptionEditorMod.Agents
             if (arguments.Has("deck"))
             {
                 string deck = arguments.Text("deck");
-                setup.Deck = TestDecks.GetOptions().Exists(a => a.Id == deck) ? deck : throw new ArgumentException($"There is no deck {deck}. editor_list testDecks has the names");
+                setup.Deck = type.GetTestDecks().Exists(a => a.Id == deck) ? deck : throw new ArgumentException($"There is no deck {deck}. editor_list testDecks has the names");
             }
             if (arguments.Has("against"))
             {

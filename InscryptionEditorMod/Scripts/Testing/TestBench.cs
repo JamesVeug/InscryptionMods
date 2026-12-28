@@ -35,7 +35,7 @@ namespace InscryptionEditorMod.Testing
         /// <summary>How the last battle went, or null.</summary>
         public static TestResult Result { get; private set; }
 
-        /// <summary>The names of the cards that are tried.</summary>
+        /// <summary>The names of the cards that are tried. Empty for a deck or an encounter.</summary>
         private static List<string> cardNames;
 
         /// <summary>How many cards the deck has before an event. Null for a battle.</summary>
@@ -44,7 +44,10 @@ namespace InscryptionEditorMod.Testing
         /// <summary>Where it starts.</summary>
         private static TestPlace place;
 
-        public static bool AgainstDummies => Playing && TestOpponents.IsDummy(Setup.Opponent);
+        /// <summary>The menu brought the encounter, so <see cref="TestSetup.Opponent"/> does not count.</summary>
+        private static bool ownEncounter;
+
+        public static bool AgainstDummies => Playing && !ownEncounter && TestOpponents.IsDummy(Setup.Opponent);
 
         public static void Reset()
         {
@@ -66,11 +69,20 @@ namespace InscryptionEditorMod.Testing
             {
                 battle = editorType.PrepareTest(Setup);
                 Playing = true;
-                if (battle.Cards != null && Setup.Deck == TestSetup.OnlyThisCard)
+                ownEncounter = battle.Encounter != null;
+                if (ownEncounter)
+                {
+                    Result.Opponent = battle.Title;
+                }
+                if (battle.Deck != null)
+                {
+                    Result.Deck = battle.Title;
+                }
+                else if (battle.Cards != null && Setup.Deck == TestSetup.OnlyThisCard)
                 {
                     Result.Deck = "Only cards to try";
                 }
-                cardNames = (battle.Cards ?? new List<CardInfo> { battle.Card }).Select(a => a.name).ToList();
+                cardNames = (battle.Cards ?? new List<CardInfo> { battle.Card }).Where(a => a != null).Select(a => a.name).ToList();
                 node = PrepareRun(battle);
                 deckSize = battle.Event == null ? (int?)null : RunState.Run.playerDeck.Cards.Count;
             }
@@ -139,10 +151,41 @@ namespace InscryptionEditorMod.Testing
         private static CardBattleNodeData PrepareRun(TestBattle battle)
         {
             RunState run = RunState.Run;
-            run.regionTier = Setup.Stage - 1;
-            AscensionSaveData.Data.currentRunSeed = Setup.Seed;
-            SaveManager.SaveFile.randomSeed = 0;
+            Setup.ApplyLuck();
+            run.consumables.Clear();
+            SaveManager.SaveFile.RiggedDraws.Clear();
+            if (battle.Deck != null)
+            {
+                run.playerDeck = battle.Deck;
+                run.totems = new List<TotemDefinition>();
+                run.consumables.AddRange(battle.Items);
+            }
+            else
+            {
+                AddDeck(run, battle);
+            }
 
+            if (battle.Encounter != null)
+            {
+                // The game adds the boulders and trees itself, as in a run
+                CardBattleNodeData node = Setup.LeshysTotem ? new TotemBattleNodeData() : new CardBattleNodeData();
+                node.blueprint = battle.Encounter;
+                node.difficulty = Setup.Difficulty;
+                return node;
+            }
+            return new CardBattleNodeData
+            {
+                blueprint = TestOpponents.GetBlueprint(Setup.Opponent),
+                difficulty = Setup.Difficulty,
+                PredefinedStartConditions = new List<EncounterData.StartCondition> { GetStartCondition(battle) }
+            };
+        }
+
+        /// <summary>
+        /// A test deck with what is tried in it.
+        /// </summary>
+        private static void AddDeck(RunState run, TestBattle battle)
+        {
             string deckName = GetDeck(type.Document);
             TestDeck deck = deckName == TestSetup.OnlyThisCard ? null : TestDecks.Get(deckName);
             run.playerDeck = new DeckInfo();
@@ -164,20 +207,11 @@ namespace InscryptionEditorMod.Testing
                 run.totems = new List<TotemDefinition> { battle.Totem };
             }
 
-            run.consumables.Clear();
             run.consumables.AddRange(TestDecks.GetItems(deck, Setup.Stage));
-            SaveManager.SaveFile.RiggedDraws.Clear();
             if (place == TestPlace.OpeningHand)
             {
                 SaveManager.SaveFile.RiggedDraws.Add(battle.Card.name);
             }
-
-            return new CardBattleNodeData
-            {
-                blueprint = TestOpponents.GetBlueprint(Setup.Opponent),
-                difficulty = Setup.Difficulty,
-                PredefinedStartConditions = new List<EncounterData.StartCondition> { GetStartCondition(battle) }
-            };
         }
 
         private static EncounterData.StartCondition GetStartCondition(TestBattle battle)
@@ -189,6 +223,10 @@ namespace InscryptionEditorMod.Testing
 
             CardInfo[] board = TestOpponents.GetBoard(Setup.Opponent);
             Array.Copy(board, start.cardsInOpponentSlots, board.Length);
+            if (battle.Card == null)
+            {
+                return start;
+            }
 
             switch (place)
             {

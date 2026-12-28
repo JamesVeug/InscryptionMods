@@ -96,6 +96,9 @@ namespace InscryptionEditorMod.Editing
         /// <summary>Whether it can be tried in a battle.</summary>
         public virtual bool HasTest => false;
 
+        /// <summary>The decks to play a test battle with.</summary>
+        public virtual List<PickerOption> GetTestDecks() => TestDecks.GetOptions();
+
         /// <summary>
         /// Puts the unsaved version in the game and says what the battle needs for it.
         /// </summary>
