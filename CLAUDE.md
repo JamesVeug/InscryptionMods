@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Independent BepInEx 5 mods for *Inscryption*, one per folder. Each has its own `.csproj`, `Plugin.cs`, `README.md` and Thunderstore `manifest.json`. There is no solution file and no shared code. `Assets/` has source art, and `SillyMasks` is a mod without code. `InscryptionJSONExporter` is empty: it is part of JSONLoader now.
 
-**`InscyptionMoreTotems` and `InscryptionRegionEditor` have their own `CLAUDE.md`. Read it before changing those mods.**
+**`InscyptionMoreTotems` and `InscryptionEditorMod` have their own `CLAUDE.md`. Read it before changing those mods.**
 
 ## Build
 
@@ -32,14 +32,14 @@ There are no tests and no linter. A change is checked in the game.
 |---|---|
 | `E:\Git\InscryptionMCP` | Starts a test copy of the game with its own save and plays it. Tools from Git Bash: `scripts/mcp.sh <tool> '<json>'`. Read its `README.md` first |
 | `E:\Git\InscryptionMCP\Decompiled\Assembly-CSharp` | The game's code, one file per type. Copyrighted: read it, never copy it into this repository |
-| `E:\Git\InscryptionAPI` | The API's source. Mods build against the released DLL in the profile |
-| `E:\Git\InscryptionJSONLoader` | James's fork of JSONLoader. The region editor needs its branch `james/regions_extended` |
+| `E:\Git\InscryptionAPI` | The API's source. Mods build against the released DLL in the profile. Fixes of the game that any mod could need go here |
+| `E:\Git\InscryptionJSONLoader` | James's fork of JSONLoader. The editor needs its branch `james/extended`. Only for what JSONLoader files need: fixes of the game itself go in the API |
 | `E:\Git\InscryptionStarCraftMods` | James's StarCraft mods. `InscyptionZergMod` has the region Char |
 
 ## Testing in the game
 
 - **Never test on the player's real save or in the `Default` profile.** InscryptionMCP keeps its own save in `Run\Save_P<instance>`. That only works if BepInEx loads: when `Run\BepInEx_P<instance>\LogOutput.log` does not appear within about 20 seconds, close the game.
-- To test a build without deploying it, point `INSCRYPTION_PROFILE_PATH` at a folder that has a `BepInEx` with `core`, `config`, `patchers` and `monomod` of the current profile, and the mods. Without `patchers` and `monomod` the game hangs or modded content silently goes missing. `InscryptionRegionEditor/scripts/test_game.sh` does all of this.
+- To test a build without deploying it, point `INSCRYPTION_PROFILE_PATH` at a folder that has a `BepInEx` with `core`, `config`, `patchers` and `monomod` of the current profile, and the mods. Without `patchers` and `monomod` the game hangs or modded content silently goes missing. `InscryptionEditorMod/scripts/test_game.sh` does all of this.
 - Unity's own errors are in `%UserProfile%\AppData\LocalLow\Daniel Mullins Games\Inscryption\Player.log`, not in the BepInEx log.
 - One copy of the game at a time: it can take 3.6 GB.
 

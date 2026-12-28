@@ -1,0 +1,475 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using DiskCardGame;
+using InscryptionAPI.Regions;
+using InscryptionEditorMod.Book;
+using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Session;
+using InscryptionEditorMod.Testing;
+using UnityEngine;
+
+namespace InscryptionEditorMod.Agents
+{
+    /// <summary>
+    /// The editor for AI agents, as tools of InscryptionMCP. They change the same document as the book does, so everything they do is on the table to see.
+    /// </summary>
+    internal static class AgentTools
+    {
+        private const string MenuScene = "Ascension_Configure";
+        private const float OpenTimeout = 25f;
+        private const int DefaultLimit = 100;
+
+        private const string NoArguments = "{\"type\":\"object\",\"properties\":{}}";
+        private const string Discard = "\"discard\":{\"type\":\"boolean\",\"description\":\"Lose changes that are not saved\"}";
+        private const string Type = "\"type\":{\"type\":\"string\",\"enum\":[\"region\",\"card\"],\"description\":\"The menu. Left out: the one that is open\"}";
+
+        private static MonoBehaviour runner;
+
+        private static EditorController Editor
+        {
+            get
+            {
+                if (TestBench.Playing)
+                {
+                    throw new InvalidOperationException("A test battle is being played. editor_test_stop ends it");
+                }
+                return IsReady ? EditorController.Instance : throw new InvalidOperationException("The editor is not open. Use editor_open first");
+            }
+        }
+
+        private static bool IsReady => EditorSession.Active && EditorController.Instance != null && EditorController.Instance.Ready;
+
+        /// <summary>The menu that is open, with something in it.</summary>
+        private static EditorType Current
+        {
+            get
+            {
+                _ = Editor;
+                return EditorSession.Current ?? throw new InvalidOperationException("Nothing is open yet. Use editor_load or editor_new with a type");
+            }
+        }
+
+        private static EditorDocument Document => Current.Document;
+
+        public static void Register(MonoBehaviour plugin, Action<IDictionary<string, object>> addTool)
+        {
+            runner = plugin;
+
+            void Add(string name, string description, string schema, bool readOnly, Func<AgentArguments, object> run)
+            {
+                addTool(new Dictionary<string, object>
+                {
+                    ["name"] = name,
+                    ["description"] = description,
+                    ["inputSchema"] = schema,
+                    ["readOnly"] = readOnly,
+                    ["handler"] = (Func<string, string>)(json => AgentJson.Write(run(new AgentArguments(json))))
+                });
+            }
+
+            addTool(new Dictionary<string, object>
+            {
+                ["name"] = "open",
+                ["description"] = "Opens the editor from the Kaycee's Mod menu and waits until it can be used. Real runs and the save are not touched.",
+                ["inputSchema"] = "{\"type\":\"object\",\"properties\":{" + Type + "}}",
+                ["handler"] = (Func<string, Task<string>>)Open
+            });
+            Add("status", "What is open in the editor: the menu, the region or card, whether it is saved and where, the page of the book, and how the last test battle went.", NoArguments, true, _ => GetStatus());
+            Add("list", "The names that can be used, from the game and the installed mods. Use these names in editor_set.",
+                "{\"type\":\"object\",\"required\":[\"what\"],\"properties\":{\"what\":{\"type\":\"string\",\"enum\":[" + string.Join(",", AgentCatalogs.Names.Select(a => $"\"{a}\"")) + "]}," +
+                "\"search\":{\"type\":\"string\",\"description\":\"Only names with this in it\"},\"limit\":{\"type\":\"integer\",\"description\":\"Default 100\"}}}", true, List);
+            Add("load", "Opens a region or a card. One of the user's own is opened to continue with; any other becomes a copy with a new name, and the original stays as it is.",
+                "{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\"}," + Type + ",\"as\":{\"type\":\"string\",\"description\":\"Make a copy with this name\"}," + Discard + "}}", false, Load);
+            Add("new", "Starts a new region (from the Forest) or a new card.",
+                "{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\"}," + Type + "," + Discard + "}}", false, New);
+            Add("get", "What is open as it is now, as in its .jldr2 file.",
+                "{\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Only these fields\"}}}", true,
+                arguments => Current.Tools.Get(arguments.Has("fields") ? arguments.Texts("fields") : null));
+            Add("set", "Changes fields of what is open, in the form editor_get gives them. Only the fields you send change; a list replaces the old list. " +
+                       "A prop entry of a region without minScale and maxScale gets the usual size of that prop. The answer names everything the game does not know. One call is one undo step.",
+                "{\"type\":\"object\",\"required\":[\"values\"],\"properties\":{\"values\":{\"type\":\"object\",\"description\":\"For a region {\\\"boardLightColor\\\":\\\"#FFE08AFF\\\",\\\"bosses\\\":[\\\"AnglerBoss\\\"]}, for a card {\\\"baseAttack\\\":2,\\\"abilities\\\":[\\\"Flying\\\"]}\"}}}", false, Set);
+            Add("picture", "Sets a picture from a PNG or JPG. A region has the slots map (the scroll, 1024 x 1024 is best) and glow (black does not glow). " +
+                           "A card has portrait (black ink on transparent, 114 x 94, or exactly 125 x 190 to cover the whole card), emission (its glow, in the same sizes), alt, altEmission, tailLost, title, pixel (Act 2, 41 x 28) and decal (added on top of the others, 125 x 190). While it is open, saving that file again also changes it here.",
+                "{\"type\":\"object\",\"properties\":{\"slot\":{\"type\":\"string\",\"description\":\"map or portrait if left out\"},\"path\":{\"type\":\"string\",\"description\":\"Full path\"}," +
+                "\"remove\":{\"type\":\"boolean\",\"description\":\"Card: take the picture off\"}," +
+                "\"tint\":{\"type\":\"string\",\"description\":\"Region: #RRGGBB\"},\"brightness\":{\"type\":\"number\",\"description\":\"Region: 0 to 2, 1 is as it is\"}}}", false, SetPicture);
+            Add("import", "Adds the user's own prop to the region: a PNG that stands up on the map, or an AssetBundle made with Unity 2019.4. The answer has the names for scarceScenery and fillerScenery.",
+                "{\"type\":\"object\",\"required\":[\"path\"],\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"Full path\"}}}", false, Import);
+            Add("view", "What the table and the book show: a page of the book, or the table without the book. For a region also another random map (seed) and further along the path.",
+                "{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"string\",\"description\":\"The word on its tab: Region, Map, Paint, Look, Props, Import, Fights, Cards, Leshy; or Card, Stats, Sigils, Kind, Pictures, Draw, Changes, Try it, Decks\"}," +
+                "\"bookPage\":{\"type\":\"integer\",\"description\":\"From 1, for pages that are longer than the book\"},\"book\":{\"type\":\"boolean\",\"description\":\"false puts the book away\"}," +
+                "\"seed\":{\"type\":\"integer\",\"description\":\"0 to 99999. The same seed gives the same map\"},\"randomSeed\":{\"type\":\"boolean\"}," +
+                "\"progress\":{\"type\":\"number\",\"description\":\"0 is the start of the path, 1 the boss\"}}}", false, View);
+            Add("undo", "Takes back the last change.", NoArguments, false, _ => Undo());
+            Add("save", "Writes what is open to the user's mod folder in BepInEx/plugins, where JSONLoader loads it without the editor. The answer has the folder.", NoArguments, false, _ => Save());
+            Add("close", "Leaves the editor, back to the Kaycee's Mod menu.", "{\"type\":\"object\",\"properties\":{" + Discard + "}}", false, Close);
+            Add("test", "Plays a battle with the card that is open, also if it is not saved. Play it with battle_status and the other battle tools; at the end the editor comes back and editor_status has the result. What you leave out stays as in the last test.",
+                "{\"type\":\"object\",\"properties\":{\"deck\":{\"type\":\"string\",\"description\":\"From editor_list testDecks. Empty: only this card\"},\"stage\":{\"type\":\"integer\",\"description\":\"1 to 4: the deck as it is in region 1, 2, 3 or at the final boss\"}," +
+                "\"against\":{\"type\":\"string\",\"description\":\"From editor_list testOpponents: dummies, or an encounter\"},\"difficulty\":{\"type\":\"integer\",\"description\":\"0 to 19, for an encounter. Set by the stage if left out\"}," +
+                "\"place\":{\"type\":\"string\",\"enum\":[" + string.Join(",", Enum.GetNames(typeof(TestPlace)).Select(a => $"\"{a}\"")) + "],\"description\":\"Where the card starts\"}," +
+                "\"giveCost\":{\"type\":\"boolean\",\"description\":\"Start with the squirrels, bones, energy and gems it costs\"},\"seed\":{\"type\":\"integer\",\"description\":\"The same seed draws the same cards\"}}}", false, Test);
+            Add("test_stop", "Ends the test battle and goes back to the editor.", NoArguments, false, _ => StopTest());
+            Add("test_run", "Test aid, only for a test copy of the game with its own save: puts the run in progress at the start of a region, to see it as players do. The editor has to be closed.",
+                "{\"type\":\"object\",\"required\":[\"region\"],\"properties\":{\"region\":{\"type\":\"string\"}}}", false, TestRun);
+        }
+
+        #region Opening and closing
+
+        private static Task<string> Open(string json)
+        {
+            AgentArguments arguments = new AgentArguments(json);
+            if (!EditorSession.Active)
+            {
+                if (SceneLoader.ActiveSceneName != MenuScene)
+                {
+                    throw new InvalidOperationException("The editor opens from the Kaycee's Mod menu. Go there first (menu_open)");
+                }
+                EditorSession.Open();
+            }
+
+            EditorType type = arguments.Has("type") ? FindType(arguments) : null;
+            TaskCompletionSource<string> opened = new TaskCompletionSource<string>();
+            runner.StartCoroutine(WaitUntilReady(opened, type));
+            return opened.Task;
+        }
+
+        private static IEnumerator WaitUntilReady(TaskCompletionSource<string> opened, EditorType type)
+        {
+            float end = Time.realtimeSinceStartup + OpenTimeout;
+            while (!IsReady)
+            {
+                if (Time.realtimeSinceStartup > end)
+                {
+                    opened.SetException(new InvalidOperationException("The editor is still opening. Look at editor_status in a few seconds"));
+                    yield break;
+                }
+                yield return null;
+            }
+            if (type != null)
+            {
+                EditorController.Instance.Select(type);
+            }
+            opened.SetResult(AgentJson.Write(GetStatus()));
+        }
+
+        /// <summary>The menu that was asked for, or the one that is open.</summary>
+        private static EditorType FindType(AgentArguments arguments)
+        {
+            if (!arguments.Has("type"))
+            {
+                return EditorSession.Current ?? throw new ArgumentException("type is needed: " + string.Join(" or ", EditorSession.Types.Select(a => a.Id)));
+            }
+            string id = arguments.Text("type");
+            return EditorSession.Types.FirstOrDefault(a => a.Id == id)
+                ?? throw new ArgumentException($"There is no type {id}. The types are {string.Join(", ", EditorSession.Types.Select(a => a.Id))}");
+        }
+
+        private static object Close(AgentArguments arguments)
+        {
+            _ = Editor;
+            CheckSaved(arguments, EditorSession.GetUnsaved());
+            EditorSession.Close();
+            return new Dictionary<string, object> { ["closed"] = true };
+        }
+
+        private static object Load(AgentArguments arguments)
+        {
+            EditorController editor = Editor;
+            EditorType type = FindType(arguments);
+            string name = arguments.Text("name");
+            if (!type.GetNames().Exists(a => a.Id == name))
+            {
+                throw new ArgumentException($"There is no {type.Id} {name}. editor_list has the names");
+            }
+            string copyName = arguments.Has("as") ? CheckName(type, arguments.Text("as")) : null;
+
+            CheckSaved(arguments, type);
+            type.Open(name, copyName);
+            editor.Select(type);
+            return GetStatus();
+        }
+
+        private static object New(AgentArguments arguments)
+        {
+            EditorController editor = Editor;
+            EditorType type = FindType(arguments);
+            string name = CheckName(type, arguments.Text("name"));
+
+            CheckSaved(arguments, type);
+            type.CreateNew(name);
+            editor.Select(type);
+            return GetStatus();
+        }
+
+        private static string CheckName(EditorType type, string text)
+        {
+            string name = type.Document.ToValidName(text);
+            string problem = type.Document.CheckNewName(name);
+            return problem == null ? name : throw new ArgumentException(problem);
+        }
+
+        private static void CheckSaved(AgentArguments arguments, EditorType type)
+        {
+            CheckSaved(arguments, type.IsOpen && type.Document.HasUnsavedChanges ? new List<string> { type.Document.Name } : new List<string>());
+        }
+
+        private static void CheckSaved(AgentArguments arguments, List<string> unsaved)
+        {
+            if (unsaved.Count > 0 && !arguments.Flag("discard"))
+            {
+                throw new InvalidOperationException($"{string.Join(" and ", unsaved)} has changes that are not saved. Save first, or send discard: true to lose them");
+            }
+        }
+
+        private static object Save()
+        {
+            string name = Document.Name;
+            if (!Editor.Save())
+            {
+                throw new InvalidOperationException("Could not save. The reason is in the log");
+            }
+
+            string directory = Path.GetDirectoryName(Document.FilePath);
+            return new Dictionary<string, object>
+            {
+                ["saved"] = name,
+                ["file"] = Document.FilePath,
+                ["folder"] = directory,
+                ["files"] = Directory.GetFiles(directory, name + "*").Select(Path.GetFileName).ToList()
+            };
+        }
+
+        #endregion
+
+        #region Testing
+
+        private static object Test(AgentArguments arguments)
+        {
+            _ = Editor;
+            EditorType type = Current;
+            if (!type.HasTest)
+            {
+                throw new InvalidOperationException($"{type.Title} can't be tested yet");
+            }
+
+            TestSetup setup = type.Document.Test;
+            if (arguments.Has("deck"))
+            {
+                string deck = arguments.Text("deck");
+                setup.Deck = TestDecks.GetOptions().Exists(a => a.Id == deck) ? deck : throw new ArgumentException($"There is no deck {deck}. editor_list testDecks has the names");
+            }
+            if (arguments.Has("against"))
+            {
+                string opponent = arguments.Text("against");
+                setup.Opponent = TestOpponents.GetOptions().Exists(a => a.Id == opponent) ? opponent : throw new ArgumentException($"There is no opponent {opponent}. editor_list testOpponents has the names");
+            }
+            if (arguments.Has("stage"))
+            {
+                setup.SetStage((int)arguments.Number("stage"));
+            }
+            if (arguments.Has("difficulty"))
+            {
+                setup.Difficulty = Mathf.Clamp((int)arguments.Number("difficulty"), 0, TestSetup.MaxDifficulty);
+            }
+            if (arguments.Has("place"))
+            {
+                setup.Place = Enum.TryParse(arguments.Text("place"), true, out TestPlace place) ? place : throw new ArgumentException("place has to be " + string.Join(", ", Enum.GetNames(typeof(TestPlace))));
+            }
+            if (arguments.Has("giveCost"))
+            {
+                setup.GiveCost = arguments.Flag("giveCost");
+            }
+            if (arguments.Has("seed"))
+            {
+                setup.Seed = (int)arguments.Number("seed");
+            }
+
+            TestBench.Start(type);
+            return GetStatus();
+        }
+
+        private static object StopTest()
+        {
+            if (!TestBench.Playing)
+            {
+                throw new InvalidOperationException("No test battle is being played");
+            }
+            TestBench.Stop();
+            return GetStatus();
+        }
+
+        /// <summary>
+        /// This changes the run in the save, so it refuses to work on the player's own.
+        /// </summary>
+        private static object TestRun(AgentArguments arguments)
+        {
+            string ownSave = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "SaveFile.gwsave"));
+            if (EditorStorage.IsSameFile(SaveManager.SaveFilePath, ownSave))
+            {
+                throw new InvalidOperationException("This is the player's own save. Only a test copy of the game with its own save can do this");
+            }
+            if (EditorSession.Active)
+            {
+                throw new InvalidOperationException("Close the editor first");
+            }
+            if (!SaveFile.IsAscension || AscensionSaveData.Data.currentRun == null)
+            {
+                throw new InvalidOperationException("There is no run in progress. Start one first (run_start)");
+            }
+
+            string region = arguments.Text("region");
+            int index = RegionManager.AllRegionsCopy.FindIndex(a => a.name == region);
+            if (index < 0)
+            {
+                throw new ArgumentException($"There is no region {region}. editor_list has the names");
+            }
+
+            RunState.Run.regionOrder[RunState.Run.regionTier] = index;
+            RunState.Run.map = null;
+            LoadingScreenManager.LoadScene("Part1_Cabin");
+            return new Dictionary<string, object> { ["region"] = region };
+        }
+
+        #endregion
+
+        #region Reading
+
+        private static object GetStatus()
+        {
+            if (TestBench.Playing)
+            {
+                return new Dictionary<string, object> { ["open"] = true, ["testing"] = TestBench.Setup };
+            }
+            if (!IsReady)
+            {
+                return new Dictionary<string, object> { ["open"] = false, ["opening"] = EditorSession.Active };
+            }
+
+            Dictionary<string, object> status = new Dictionary<string, object>
+            {
+                ["open"] = true,
+                ["type"] = EditorSession.Current?.Id,
+                ["page"] = EditorController.Instance.Book.CurrentPage.Tab,
+                ["importFolder"] = EditorStorage.ImportFolder
+            };
+            if (EditorSession.Current != null)
+            {
+                EditorDocument document = EditorSession.Document;
+                status["name"] = document.Name;
+                status["copyOf"] = document.Source;
+                status["file"] = document.FilePath;
+                status["unsavedChanges"] = document.HasUnsavedChanges;
+                EditorSession.Current.Tools.AddStatus(status);
+            }
+            if (TestBench.Result != null)
+            {
+                status["lastTest"] = TestBench.Result;
+            }
+            return status;
+        }
+
+        private static object List(AgentArguments arguments)
+        {
+            string search = arguments.Has("search") ? arguments.Text("search") : string.Empty;
+            List<PickerOption> found = AgentCatalogs.Get(arguments.Text("what"))
+                .FindAll(a => Contains(a.Id, search) || Contains(a.Label, search) || Contains(a.Hint, search) || Contains(a.Details, search));
+            int limit = arguments.Has("limit") ? (int)arguments.Number("limit") : DefaultLimit;
+            return new Dictionary<string, object>
+            {
+                ["total"] = found.Count,
+                ["names"] = found.Take(limit).Select(ToEntry).ToList()
+            };
+        }
+
+        /// <summary>The name to use, and what the book says about it if that is more than the name.</summary>
+        private static object ToEntry(PickerOption option)
+        {
+            Dictionary<string, object> entry = new Dictionary<string, object> { ["name"] = option.Id };
+            void AddText(string key, string text)
+            {
+                if (!string.IsNullOrEmpty(text) && text != option.Id)
+                {
+                    entry[key] = text;
+                }
+            }
+            AddText("title", option.Label);
+            AddText("note", option.Hint);
+            AddText("text", option.Details);
+            return entry.Count == 1 ? option.Id : (object)entry;
+        }
+
+        private static bool Contains(string text, string search) => text != null && text.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
+
+        #endregion
+
+        #region Changing
+
+        private static object Set(AgentArguments arguments)
+        {
+            Dictionary<string, object> sent = arguments.Object("values");
+            Dictionary<string, object> unknown = Current.Tools.Set(sent);
+            Editor.Book.Rebuild();
+            return new Dictionary<string, object>
+            {
+                ["name"] = Document.Name,
+                ["changed"] = sent.Keys.ToList(),
+                ["unknownNames"] = unknown
+            };
+        }
+
+        private static object SetPicture(AgentArguments arguments)
+        {
+            string picture = Current.Tools.SetPicture(arguments);
+            Editor.Book.Rebuild();
+            return new Dictionary<string, object> { ["picture"] = picture };
+        }
+
+        private static object Import(AgentArguments arguments)
+        {
+            List<string> props = Current.Tools.Import(DocumentTools.CheckFile(arguments.Text("path")));
+            Editor.Book.Rebuild();
+            return new Dictionary<string, object> { ["props"] = props };
+        }
+
+        private static object Undo()
+        {
+            if (!Document.CanUndo)
+            {
+                throw new InvalidOperationException("Nothing to undo");
+            }
+            Document.Undo();
+            Editor.Book.Rebuild();
+            return GetStatus();
+        }
+
+        private static object View(AgentArguments arguments)
+        {
+            EditorBook book = Editor.Book;
+            if (arguments.Has("page"))
+            {
+                string title = arguments.Text("page");
+                BookPage page = book.Pages.FirstOrDefault(a => string.Equals(a.Tab, title, StringComparison.OrdinalIgnoreCase))
+                    ?? book.Pages.FirstOrDefault(a => a.Tab.StartsWith(title, StringComparison.OrdinalIgnoreCase))
+                    ?? throw new ArgumentException($"There is no page {title}. The pages are {string.Join(", ", book.Pages.Select(a => a.Tab))}");
+                book.Turn(page);
+            }
+            if (arguments.Has("bookPage"))
+            {
+                book.CurrentPage.PageIndex = Mathf.Max(0, (int)arguments.Number("bookPage") - 1);
+            }
+            if (arguments.Has("book"))
+            {
+                book.Open = arguments.Flag("book");
+            }
+            EditorSession.Current?.Tools.View(arguments);
+            book.Rebuild();
+            return GetStatus();
+        }
+
+        #endregion
+    }
+}

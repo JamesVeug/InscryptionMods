@@ -1,0 +1,174 @@
+using System;
+using DiskCardGame;
+using InscryptionEditorMod.Book;
+using TMPro;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace InscryptionEditorMod.Cards
+{
+    /// <summary>
+    /// One card on the table, with a caption below it.
+    /// </summary>
+    public class CardView
+    {
+        private const string CardPrefab = "Prefabs/Cards/SelectableCard";
+        private const float CaptionSize = 2.4f;
+
+        // Three lines, for where the cards are close together
+        private const float CaptionHeight = 0.78f;
+
+        // Half the height of a card, and a little space
+        private const float CaptionTop = -0.98f;
+
+        // Smaller cards do not get smaller letters than this
+        private const float MinCaptionScale = 0.8f;
+
+        private const float CardHeight = 1.9f;
+
+        // Less than this is the edge of a glow
+        private const float MinGlow = 0.2f;
+
+        // The animations of a card can set its position and size back, so those are on an object around it
+        private readonly Transform holder;
+        private readonly TextMeshPro caption;
+        private readonly string title;
+
+        private Card card;
+        private string styles;
+
+        /// <summary>It is made of another object, over the whole side of the board. Here it is as high as any card, but wider.</summary>
+        public bool IsGiant { get; private set; }
+
+        /// <summary>What the card looks like now, without the light on the table. Null before it is shown.</summary>
+        public Texture Picture => card == null ? null : card.StatsLayer.Material.mainTexture;
+
+        /// <param name="title">Null for no caption.</param>
+        public CardView(Transform root, string title)
+        {
+            this.title = title;
+            holder = new GameObject("Card View").transform;
+            holder.SetParent(root, false);
+            if (title != null)
+            {
+                caption = AddCaption();
+            }
+        }
+
+        private TextMeshPro AddCaption()
+        {
+            TextMeshPro text = new GameObject("Caption").AddComponent<TextMeshPro>();
+            text.transform.SetParent(holder, false);
+            text.transform.localPosition = new Vector3(0f, CaptionTop, 0f);
+            text.rectTransform.pivot = new Vector2(0.5f, 1f);
+            text.font = EditorBook.FindFont();
+            text.alignment = TextAlignmentOptions.Top;
+            text.color = new Color(0.9f, 0.68f, 0.42f);
+            text.enableWordWrapping = true;
+            text.enableAutoSizing = true;
+            return text;
+        }
+
+        /// <param name="width">How far it is to the next card, for the caption.</param>
+        public void Place(Vector3 position, float scale, float width)
+        {
+            holder.localPosition = position;
+            holder.localScale = Vector3.one * scale;
+            if (caption != null)
+            {
+                float captionScale = Mathf.Max(scale, MinCaptionScale) / scale;
+                caption.rectTransform.sizeDelta = new Vector2(width / scale * 0.95f, CaptionHeight * captionScale);
+                caption.fontSizeMax = CaptionSize * captionScale;
+                caption.fontSizeMin = caption.fontSizeMax * 0.5f;
+            }
+        }
+
+        /// <param name="remark">A second line for the caption.</param>
+        /// <param name="adjust">Changes how it is drawn, before its styles do.</param>
+        public void Show(CardInfo info, string remark = null, Action<CardRenderInfo> adjust = null)
+        {
+            // Most styles never take back what they did to a card, so other styles need a new one
+            string newStyles = string.Join(",", info.appearanceBehaviour);
+            bool giant = info.HasTrait(Trait.Giant);
+            if (card == null || styles != newStyles || IsGiant != giant)
+            {
+                IsGiant = giant;
+                Spawn();
+                styles = newStyles;
+            }
+
+            card.ClearAppearanceBehaviours();
+            CardRenderInfo renderInfo = card.RenderInfo;
+            renderInfo.forceEmissivePortrait = false;
+            renderInfo.portraitOverride = null;
+            renderInfo.hidePortrait = false;
+            adjust?.Invoke(renderInfo);
+            card.SetInfo(info);
+
+            if (caption != null)
+            {
+                caption.text = string.IsNullOrEmpty(remark) ? title : $"{title}\n<size=85%><alpha=#B0>{remark}";
+            }
+        }
+
+        /// <summary>
+        /// The color that the card has where the ray hits it, without the light on the table. Null if it does not hit the card.
+        /// </summary>
+        public Color32? GetColor(Ray ray)
+        {
+            if (card == null)
+            {
+                return null;
+            }
+
+            Transform face = card.StatsLayer.transform;
+            new Plane(face.forward, face.position).Raycast(ray, out float distance);
+            Vector2 place = (Vector2)face.InverseTransformPoint(ray.GetPoint(distance)) + new Vector2(0.5f, 0.5f);
+            if (distance <= 0f || !new Rect(0f, 0f, 1f, 1f).Contains(place))
+            {
+                return null;
+            }
+
+            Material material = card.StatsLayer.Material;
+            Color glow = CardDisplayer3D.EmissionEnabledForCard(card.RenderInfo, null) ? GetColor(material.GetTexture("_EmissionMap"), place) : Color.black;
+            Color color = glow.maxColorComponent > MinGlow ? glow : GetColor(material.mainTexture, place);
+            color.a = 1f;
+            return color;
+        }
+
+        private static Color GetColor(Texture texture, Vector2 place)
+        {
+            // The picture of a card that moves is still in the graphics card
+            Texture2D picture = texture as Texture2D ?? RenderTextureSnapshotter.CopyRenderTexture((RenderTexture)texture, FilterMode.Point);
+            Color color = picture.GetPixel((int)(place.x * picture.width), (int)(place.y * picture.height));
+            if (picture != texture)
+            {
+                Object.Destroy(picture);
+            }
+            return color;
+        }
+
+        private void Spawn()
+        {
+            if (card != null)
+            {
+                // Destroying waits for the end of the frame
+                card.gameObject.SetActive(false);
+                Object.Destroy(card.gameObject);
+            }
+
+            GameObject prefab = IsGiant ? Singleton<CardSpawner>.Instance.GiantPlayableCardPrefab : ResourceBank.Get<GameObject>(CardPrefab);
+            card = Object.Instantiate(prefab, holder).GetComponent<Card>();
+            card.transform.localPosition = Vector3.zero;
+            card.transform.localRotation = Quaternion.identity;
+
+            // The middle of a giant card is not where its object is, because it covers the slots next to it
+            Transform face = card.StatsLayer.transform;
+            float scale = CardHeight * holder.lossyScale.y / face.lossyScale.y;
+            card.transform.localScale *= scale;
+            card.transform.localPosition = -holder.InverseTransformPoint(face.position);
+            card.SetFaceDown(false, true);
+            card.SetEnabled(false);
+        }
+    }
+}

@@ -1,6 +1,6 @@
 ---
 name: region-create
-description: Create a new Inscryption region (map) from a theme or idea - design it, draw its map and props, choose light, fog, fights, cards and Leshy's lines, and build it in the region editor. Use when the user asks for a new or themed region, map or biome.
+description: Create a new Inscryption region (map) from a theme or idea - design it, draw its map and props, choose light, fog, fights, cards and Leshy's lines, and build it in the editor. Use when the user asks for a new or themed region, map or biome.
 ---
 
 # Create a region
@@ -20,10 +20,10 @@ Write down one line for each, then start. Ask the user only for what the theme l
 | Cards | 1 to 3 tribes, likely cards, terrain, items |
 | Leshy | 2 to 4 short lines for the first visit, 2 or more later visits |
 
-Names of cards, encounters and so on come from `region_editor_list`, never from memory.
+Names of cards, encounters and so on come from `editor_list`, never from memory.
 
 ```bash
-$T call region_editor_new '{"name":"Sunken Reef"}'
+$T call editor_new '{"type":"region","name":"Sunken Reef"}'
 ```
 
 ## 2. Draw the map
@@ -37,29 +37,29 @@ A PNG of 1024x1024, made with Python and Pillow.
 - A glow is a second picture of the same size: black where nothing glows.
 
 ```bash
-$T call region_editor_picture '{"path":"C:/full/path/map.png"}'
-$T call region_editor_picture '{"path":"C:/full/path/glow.png","glow":true}'
+$T call editor_picture '{"path":"C:/full/path/map.png"}'
+$T call editor_picture '{"path":"C:/full/path/glow.png","slot":"glow"}'
 ```
 
 After that, saving the same file again changes the map in the game within a second.
 
 ## 3. Make the props
 
-- The game has 35 (`region_editor_list '{"what":"props"}'`): trees, cliffs, mountains, ferns, a palm tree, a treasure chest. Use them where they fit.
+- The game has 35 (`editor_list '{"what":"props"}'`): trees, cliffs, mountains, ferns, a palm tree, a treasure chest. Use them where they fit.
 - Your own are PNGs with a see-through background, cropped to the drawing, 256 to 512 pixels high. They stand up on the map and lean back a little. Bold shapes and a dark outline read best; they are about 100 pixels high on the screen.
 
 ```bash
-$T call region_editor_import '{"path":"C:/full/path/coral.png"}'     # answers with the prop's name: "Sunken Reef/coral"
+$T call editor_import '{"path":"C:/full/path/coral.png"}'     # answers with the prop's name: "Sunken Reef/coral"
 ```
 
 **Draw everything yourself.** Do not download pictures, and do not trace or copy official art of a brand: a fan theme gets original drawings.
 
 ## 4. Put it together
 
-Send it all with `region_editor_set` (skill `region-edit` has the fields). Leave out `minScale` and `maxScale` for the first try: each prop then gets a size that fits.
+Send it all with `editor_set` (skill `region-edit` has the fields). Leave out `minScale` and `maxScale` for the first try: each prop then gets a size that fits.
 
 ```bash
-$T call region_editor_set '{"region":{
+$T call editor_set '{"values":{
   "boardLightColor":"#7FD8FF","cardsLightColor":"#5FA8D0",
   "scarceScenery":[{"prefabNames":["Sunken Reef/coral"],"minInstances":6,"maxInstances":10,"radius":0.12}],
   "fillerScenery":[{"prefabNames":["Fern_1"],"radius":0.09}],

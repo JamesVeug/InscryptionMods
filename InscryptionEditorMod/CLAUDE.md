@@ -1,0 +1,80 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+An editor inside *Inscryption*, with a menu for each type of thing: **Regions** and **Cards** so far. `PLAN.md` has the other menus; **start one only when James asks for it.** It opens from the menu of Kaycee's Mod only; James decided on 2026-12-28 to leave the main menu alone for now. It saves JSONLoader files, so players need JSONLoader but not this mod.
+
+## JSONLoader
+
+The editor needs JSONLoader 2.8.0, which is not released: it is the branch `james/extended` of the fork `E:\Git\InscryptionJSONLoader`. The csproj references its Release build. Build it first:
+
+```
+cd E:\Git\InscryptionJSONLoader && dotnet build JSONLoader.csproj -c Release
+```
+
+**Everything a saved file needs at play time belongs in that fork, never in the editor**: `V2Code/Region` (applying a region, props and lists of mods that are not installed, own pictures and AssetBundles) and `V2Code/CardLoading.cs` (`Register` adds or replaces a card, `FromCard` makes the file of a card). **Fixes of the game itself go in the API**, not there: the branch `james/game_fixes` of `E:\Git\InscryptionAPI` has those for giant cards, too many props, cards with content of mods that are not installed, and the list of modded tribes (their icons). Until it is released, test with `INSCRYPTION_API=<checkout of that branch> scripts/test_game.sh start`. A new field also goes in its `README.md`, `CHANGELOG.md` and schema. Its files have CRLF line endings, some with a BOM.
+
+It also needs API 2.25.0, not released either: with 2.24.1 in the profile it does not compile, because `TribeManager.AllModdedTribes` is new.
+
+While the `Default` profile has an older JSONLoader, BepInEx does not load the editor there. So do not check it with a plain `dotnet build`.
+
+## Run it
+
+Git Bash, in this folder:
+
+```
+scripts/test_game.sh start [mod...]        # builds both, starts a test copy of the game with its own save (about 30 s)
+scripts/test_game.sh call <tool> [json]    # a tool of the editor or of InscryptionMCP
+scripts/test_game.sh shot picture.png
+scripts/test_game.sh stop
+```
+
+- Mods are folder names in the profile. `JamesGames-StarCraftCore JamesGames-ZergMod` give the region Char.
+- `call` answers slowly for `test_end_battle` and `battle_end_turn` when they end a test battle: InscryptionMCP waits for a map that does not come. Go on after a few seconds and read `editor_status`.
+- The skills in `.claude/skills` explain the tools for regions. `mod_list` has them with their arguments.
+- **No tool touches the paint brush, the Draw page, the lists and the sliders.** Check changes to those by hand.
+- The harness hides what Leshy says. For "Hear it", set `Show = true` under `[Dialogue]` in `Run\BepInEx_P6\config\a.inscryption.control.cfg` of InscryptionMCP.
+
+## Architecture
+
+```
+AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> EditorBook
+                                                               |
+                      BookPage / AgentTools -> EditorType.Document -> what is on the table
+```
+
+- **`EditorType`** is one menu: its pages, its agent tools, what it shows on the table and how it is tested. `RegionEditor` and `CardEditor` are listed in `EditorSession.Types`. Each keeps its document open while another menu is used. **Only the folder of a type knows its classes:** `Book`, `Editing` and `Pages` never name a region or card class. The exceptions are `EditorSession.Types`, the lists for agents, and `TestBench`, which uses `MapPreview` for the table of a battle.
+- **`EditorDocument`** is what is being edited, in JSONLoader's own class for the file. Names of mods that are not installed stay in it, so opening and saving loses nothing. Every change goes through `Change(refresh, ...)`, or `RememberInfo` and `Changed`: that is what makes undo work and redraws the table. `Refresh` says which part, because showing everything is too slow for a slider.
+- **`EditorSession`** makes a throwaway Kaycee's Mod run in memory, only to have a table. `SessionPatches` keeps the game and the API from saving, and achievements from unlocking, while it is open; closing loads the real save again. After a change here, compare the hashes of the `.gwsave` files before and after.
+- **`EditorBook`** draws a `BookPage` with its own camera, far below the table. A page only lists rows in `Build(PageContent)`; the book splits them over sheets, and `Rebuild()` draws them again. Choices use a `Picker`.
+- **`AgentTools`** has the tools for agents, on the same document; `DocumentTools` is the part that differs per type. InscryptionMCP finds `Plugin.RegisterControlTools` by name, so there is no reference to it.
+
+**Regions:** `Preview` is a real `RegionData` that the run is patched to use. `MapPreview` lets the game draw it with `PaperGameMap`, without the animations. The path and the props come from `MapPreview.Seed`. `PaintCanvas` is one picture (map or glow): the base picture with tint and brightness, and the paint on top. They become one PNG on saving.
+
+**Cards:** `CardTable` shows `Preview`, a real `CardInfo` made again at every change, in seven `CardView`s that are always there. The small ones wait until a slider rests. Styles never take back what they did to a card, so a `CardView` makes a new card object when they change. Pictures (`CardPicture`) never change, another picture is another object, so undo can go back. `DrawPage` draws on a `PixelCanvas`, on the `EditorBook.Board`: a page surface in the space left of the book. For the whole card, `CardLayers` works out what the game draws below and above a portrait (the cost lies above it, the heart below). All cards are in one folder, `Cards`, as `<prefix>_<name>_card.jldr2`.
+
+**Test battles:** `TestBench` starts a real battle in the throwaway run and loads the table again after it. `CardEditor.PrepareTest` writes the card to a temporary folder and registers that file, so a test is of what players get; `EndTest` takes it out again. Decks are in `Testing/Decks.json`, those of the player in `<mod folder>/TestDecks`.
+
+## Things to know
+
+- **The fonts are plain on purpose.** James asked for legible text over the look of the game (Liberation Sans).
+- Saving never overwrites something of the game or of a mod: those open as a copy with a new name.
+- Props differ a hundredfold in size. A new prop gets the values of a region that uses it (`PropCatalog.CopyUsualValues`), otherwise a size measured from its model.
+- Unity loads an AssetBundle only once. One that an installed mod has loaded cannot be imported.
+- The game says a region's lines only on arriving from another region, so not in the first one of a run.
+- The API ignores `tier`.
+- The game shows a portrait as black ink (only alpha counts), an emission in its colors, as light on top: white becomes a little green and dark colors hardly show.
+- A portrait over the whole card is 127 x 220: the 125 x 190 of the card, an edge of 1 because it lies half a pixel to the side, and 28 empty lines at the top, because the middle of a portrait is 14 above that of the card (`CardShape.CopyWhole`). It needs no style; `FullCardPortrait` stretches a normal portrait.
+- A giant card needs three things together: the trait `Giant` (another prefab, `CardSpawner.GiantPlayableCardPrefab`), the hidden ability `GiantCard` (takes Leshy's four slots, so it has to start in his first) and the style `GiantAnimatedPortrait` (the wide face). `CardRules` adds and removes them together. The game draws no portrait on it; `GiantCardEmissionAspectFix` in the API does, from the branch `james/game_fixes`.
+- The face of a giant card, and of any card with a moving portrait, is a `RenderTexture` that a camera of its own draws all the time, not a `Texture2D`.
+- The hidden abilities `GiantMoon` and `GiantShip` stop the battle without the moving portrait of that card. `CardRules` takes them off together.
+- Pictures are loaded again when another program saves their file. Write them with `CardPicture.Save`, which remembers what the editor wrote itself. Otherwise every save makes the card "not saved" again and undo has no effect.
+- The rulebook has nothing about tribes and traits. `KindTexts` has what the game's code does with them.
+- The look of the camera (`PostProcessingProfile`) is shared by all scenes: change a copy, as `CardTable` does.
+- The name of a card file has to end in `_card`: JSONLoader takes files that end in words like `_deck`, `_item` or `_sigil` for something else.
+- Refreshing a card must not send translations to JSONLoader, because it keeps every one it gets. `CardDocument.UpdatePreview` only passes the English text.
+- The strength of the 10 test decks was never tuned by playing.
+- The game throws on a card with a sigil, hidden ability, style or special number of a mod that is not installed. `UnregisteredCardContent` in the API (branch `james/game_fixes`) leaves those off, for players and for the table. With an older API the table and battles still throw. The document keeps the names.
+- The battery and the gems in a battle come from the API, not from the test bench.

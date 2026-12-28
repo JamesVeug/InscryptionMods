@@ -1,6 +1,6 @@
 ---
 name: region-edit
-description: Change an Inscryption region (map) that is open in the region editor - its props and their random values, map picture, light, fog, particles, sound, bosses, encounters, cards, items or Leshy's lines. Use when the user wants something about a region different.
+description: Change an Inscryption region (map) that is open in the editor - its props and their random values, map picture, light, fog, particles, sound, bosses, encounters, cards, items or Leshy's lines. Use when the user wants something about a region different.
 ---
 
 # Edit a region
@@ -9,12 +9,12 @@ Open it first (skill `region-open`). `T` is the script from there.
 
 ## The loop
 
-1. `region_editor_get '{"fields":["scarceScenery"]}'`: read what you are going to change.
-2. `region_editor_list '{"what":"props","search":"tree"}'`: names that exist. Lists: regions, props, particles, fog, sounds, encounters, bosses, cards, terrain, tribes, items.
-3. `region_editor_set '{"region":{...}}'`: only the fields you change.
-4. Read `unknownNames` in the answer. Then look: `region_editor_view '{"book":false}'` and `$T shot`.
+1. `editor_get '{"fields":["scarceScenery"]}'`: read what you are going to change.
+2. `editor_list '{"what":"props","search":"tree"}'`: names that exist. Lists: regions, props, particles, fog, sounds, encounters, bosses, cards, terrain, tribes, items.
+3. `editor_set '{"values":{...}}'`: only the fields you change.
+4. Read `unknownNames` in the answer. Then look: `editor_view '{"book":false}'` and `$T shot`.
 
-**A list replaces the whole old list.** To add one boss, send all of them. `region_editor_undo` takes back one call.
+**A list replaces the whole old list.** To add one boss, send all of them. `editor_undo` takes back one call.
 
 For long JSON, write it to a file and send `"$(cat change.json)"`.
 
@@ -45,9 +45,9 @@ For long JSON, write it to a file and send `"$(cat change.json)"`.
 ## Pictures and own props
 
 ```bash
-$T call region_editor_picture '{"path":"C:/full/path/map.png"}'                 # the map. "glow":true for the glow
-$T call region_editor_picture '{"tint":"#C0E0FF","brightness":1.2}'             # only change how it looks
-$T call region_editor_import '{"path":"C:/full/path/rock.png"}'                 # a prop: PNG, or an AssetBundle of Unity 2019.4
+$T call editor_picture '{"path":"C:/full/path/map.png"}'                 # the map. "slot":"glow" for the glow
+$T call editor_picture '{"tint":"#C0E0FF","brightness":1.2}'             # only change how it looks
+$T call editor_import '{"path":"C:/full/path/rock.png"}'                 # a prop: PNG, or an AssetBundle of Unity 2019.4
 ```
 
 - What part of the map picture is visible is in the skill `region-create`, step 2.

@@ -1,0 +1,102 @@
+[
+  {
+    "name": "Average",
+    "description": "What a run without luck looks like. Good to start with",
+    "stages": [
+      {"add": ["Stoat", "Bullfrog", "Wolf"]},
+      {"add": ["Opossum", "Sparrow", "Elk"]},
+      {"add": ["Grizzly", "Adder", "Raven"]},
+      {"add": ["Mantis"], "change": [{"card": "Wolf", "sigils": [], "attack": 2, "health": 0}]}
+    ]
+  },
+  {
+    "name": "One True God",
+    "description": "One card that wins by itself, in a small deck",
+    "stages": [
+      {"add": ["MantisGod", "RingWorm", "RingWorm"]},
+      {"add": ["Bloodhound"], "remove": ["RingWorm", "RingWorm"], "change": [{"card": "MantisGod", "sigils": ["SplitStrike"], "attack": 0, "health": 0}]},
+      {"add": ["Alpha", "DireWolf"], "totemTribe": "Insect", "totemSigil": "Flying"},
+      {"add": [], "change": [{"card": "MantisGod", "sigils": ["DoubleStrike"], "attack": 1, "health": 2}]}
+    ]
+  },
+  {
+    "name": "Beasts",
+    "description": "Large and expensive, fed by goats",
+    "stages": [
+      {"add": ["Goat", "Moose", "Mole"]},
+      {"add": ["Grizzly", "DireWolf"], "remove": ["Mole"]},
+      {"add": ["Goat", "Shark"], "change": [{"card": "Moose", "sigils": ["Flying"], "attack": 0, "health": 0}]},
+      {"add": ["Urayuli"], "change": [{"card": "Grizzly", "sigils": [], "attack": 4, "health": 6}]}
+    ]
+  },
+  {
+    "name": "Lasting altar",
+    "description": "A cat that is worth three sacrifices, every turn",
+    "stages": [
+      {"add": ["Stoat", "Bullfrog", "Cat"]},
+      {"add": ["Raven", "Elk"], "change": [{"card": "Cat", "sigils": ["TripleBlood"], "attack": 0, "health": 0}]},
+      {"add": ["Bull", "Grizzly", "Magpie"]},
+      {"add": ["Urayuli"], "change": [{"card": "Raven", "sigils": [], "attack": 2, "health": 0}]}
+    ]
+  },
+  {
+    "name": "Ants",
+    "description": "Each ant makes the others stronger",
+    "stages": [
+      {"add": ["AntQueen", "AntFlying", "Skunk"]},
+      {"add": ["Ant", "Ant", "Beehive"]},
+      {"add": ["AntQueen", "Amalgam"], "totemTribe": "Insect", "totemSigil": "Flying"},
+      {"add": ["AntFlying", "AntFlying"], "change": [{"card": "Ant", "sigils": [], "attack": 0, "health": 4}]}
+    ]
+  },
+  {
+    "name": "Bones",
+    "description": "Cards that die for the ones that cost bones",
+    "stages": [
+      {"add": ["Raccoon", "DireWolfCub", "Coyote"]},
+      {"add": ["Goat", "Vulture"], "change": [{"card": "Goat", "sigils": ["QuadrupleBones"], "attack": 0, "health": 0}]},
+      {"add": ["Rattler", "Bat", "Alpha"]},
+      {"add": ["RatKing", "Vulture"]}
+    ]
+  },
+  {
+    "name": "Flock",
+    "description": "Attacks over everything",
+    "stages": [
+      {"add": ["Kingfisher", "Kingfisher", "Sparrow"]},
+      {"add": ["Raven", "RavenEgg"]},
+      {"add": ["Vulture", "Bat"], "totemTribe": "Bird", "totemSigil": "BuffNeighbours"},
+      {"add": ["Mothman_Stage1"], "change": [{"card": "Raven", "sigils": [], "attack": 2, "health": 0}]}
+    ]
+  },
+  {
+    "name": "Touch of Death",
+    "description": "Kills whatever it hits",
+    "stages": [
+      {"add": ["Adder", "Skink", "Bullfrog"]},
+      {"add": ["Pronghorn", "Grizzly"], "change": [{"card": "Pronghorn", "sigils": ["Deathtouch"], "attack": 0, "health": 0}]},
+      {"add": ["Snelk", "Raven"], "totemTribe": "Reptile", "totemSigil": "Deathtouch"},
+      {"add": ["MantisGod"], "change": [{"card": "MantisGod", "sigils": ["Deathtouch"], "attack": 0, "health": 0}]}
+    ]
+  },
+  {
+    "name": "Pack",
+    "description": "Wolves next to an alpha",
+    "stages": [
+      {"add": ["Wolf", "WolfCub", "Coyote"]},
+      {"add": ["Alpha", "DireWolfCub"]},
+      {"add": ["DireWolf", "Bloodhound"], "totemTribe": "Canine", "totemSigil": "BuffNeighbours"},
+      {"add": ["Alpha"], "change": [{"card": "DireWolf", "sigils": [], "attack": 2, "health": 0}]}
+    ]
+  },
+  {
+    "name": "Endless loop",
+    "description": "A goat and an Ouroboros that always come back",
+    "stages": [
+      {"add": ["Goat", "RedHart", "Mole"]},
+      {"add": ["Cockroach"], "remove": ["Mole"], "change": [{"card": "Goat", "sigils": ["DrawCopyOnDeath"], "attack": 0, "health": 0}]},
+      {"add": ["Ouroboros", "Raven"]},
+      {"add": [], "change": [{"card": "Ouroboros", "sigils": [], "attack": 6, "health": 6}]}
+    ]
+  }
+]

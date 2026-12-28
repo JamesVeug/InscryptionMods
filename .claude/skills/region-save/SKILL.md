@@ -1,6 +1,6 @@
 ---
 name: region-save
-description: Save an Inscryption region (map) from the region editor, test it in a real run, and put it in this repository as a mod that can be uploaded to Thunderstore. Use when a region is finished, or the user wants to keep, test, export or share one.
+description: Save an Inscryption region (map) from the editor, test it in a real run, and put it in this repository as a mod that can be uploaded to Thunderstore. Use when a region is finished, or the user wants to keep, test, export or share one.
 ---
 
 # Save a region
@@ -10,7 +10,7 @@ description: Save an Inscryption region (map) from the region editor, test it in
 ## 1. Save
 
 ```bash
-$T call region_editor_save      # answers with the folder and its files
+$T call editor_save      # answers with the folder and its files
 ```
 
 The folder has everything the region needs: `<name>_region.jldr2`, its pictures and its AssetBundles. **It is in the test copy of the game, which gets deleted.** Step 3 is what keeps it.
@@ -20,11 +20,11 @@ The folder has everything the region needs: `<name>_region.jldr2`, its pictures 
 Restart, so that JSONLoader loads it from the file:
 
 ```bash
-$T call region_editor_close
+$T call editor_close
 $T start                                                      # with the mods the region uses
 grep "JSONLoader" /e/Git/InscryptionMCP/Run/BepInEx_P6/LogOutput.log | grep -i "warning\|error"
 $T call run_start '{"deck":"Vanilla","deck_thought":"Test of a region","on_existing":"abandon"}'
-$T call region_editor_test_run '{"region":"Sunken Reef"}'     # the run goes on in that region. Only works in a test copy
+$T call editor_test_run '{"region":"Sunken Reef"}'     # the run goes on in that region. Only works in a test copy
 $T shot "$SCRATCHPAD/run.png"
 $T call test_event '{"event":"battle"}'                       # from the map, when it is unrolled (game_wait)
 ```
@@ -56,4 +56,4 @@ One folder per mod, without code, laid out like `SillyMasks`:
 
 Commit only when the user asks.
 
-To change it later, copy `Data/<name>` back into the folder that `$T regions` prints, and go on with `region-open`.
+To change it later, copy `Data/<name>` back into the folder that `$T folder` prints, under `Regions`, and go on with `region-open`.

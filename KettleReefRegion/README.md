@@ -13,4 +13,4 @@ It can appear in any run, like the regions of the game. It uses only cards, figh
 
 Needs [JSONLoader](https://thunderstore.io/c/inscryption/p/MADH95Mods/JSONCardLoader/) 2.8.0 or later.
 
-Made with the Region Editor. The scripts that drew the pictures are in `Art`: `python props.py` and `python map.py`, with Pillow and numpy.
+Made with the Editor mod. The scripts that drew the pictures are in `Art`: `python props.py` and `python map.py`, with Pillow and numpy.
