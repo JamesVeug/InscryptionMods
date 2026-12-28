@@ -59,7 +59,7 @@ Plays a battle with the card as it is now, saved or not. No candle is lost, and 
 
 ## Sigils
 
-A sigil is a list of *when this happens, do that*. It lies on the table on a card, with its page of the rulebook. Next to it you see how it looks when a card gets it from the sacrificial stones or a totem, and after the Mycologists have put two cards together.
+A sigil is a list of *when this happens, do that*. It lies on the table on a card, with its page of the rulebook. Next to it you see how it looks when a card gets it from the sacrificial stones or a totem.
 
 - **Sigil**: name, what the rulebook says, and what kind it is: a sigil, a hidden ability, or a number that changes in the game like that of the Ant.
 - **Effect**: pick when something happens, for which cards, and what the sigil does then: give cards, damage a slot, change power and health, move, attack, let the player pick a slot... Every field has ready-made choices. **( )** next to it takes any expression, like `([BaseCard.Attack] * 2)`, and there is a list of what can be in one.

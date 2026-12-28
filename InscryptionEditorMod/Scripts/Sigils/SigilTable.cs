@@ -19,12 +19,10 @@ namespace InscryptionEditorMod.Sigils
         private static readonly Vector3 PagePosition = new Vector3(-4.1f, -3.95f, CardStage.Distance);
         private static readonly Color PaperColor = new Color(0.62f, 0.5f, 0.34f);
 
-        // The card is a little larger than the ones next to it
-        private static readonly Vector2 CardPosition = new Vector2(-6.85f, 2.1f);
+        // The three cards are above the whole width of the page
+        private static readonly Vector2 CardPosition = new Vector2(-6.6f, 2.1f);
+        private const float CardGap = 2.5f;
         private const float CardScale = 1.6f;
-        private const float MergedLeft = -4.9f;
-        private const float MergedGap = 1.76f;
-        private const float MergedScale = 1.25f;
         private const float DrawingGap = 1.2f;
         private const float DrawingScale = 0.85f;
 
@@ -33,9 +31,7 @@ namespace InscryptionEditorMod.Sigils
         private CardView card;
         private CardView stones;
         private CardView totem;
-        private CardView mycologists;
-        private CardView[] merged;
-        private CardModificationInfo mycologistsChange;
+        private CardView[] cards;
         private Transform pageRoot;
         private Sprite paper;
         private float aspect;
@@ -48,11 +44,7 @@ namespace InscryptionEditorMod.Sigils
             card = new CardView(stage.Root, "With this sigil");
             stones = new CardView(stage.Root, "From the stones");
             totem = new CardView(stage.Root, "From a totem");
-            mycologists = new CardView(stage.Root, "From the Mycologists");
-            merged = new[] { stones, totem, mycologists };
-
-            // Every time the game makes one it has other blood
-            mycologistsChange = null;
+            cards = new[] { card, stones, totem };
             aspect = 0f;
         }
 
@@ -74,12 +66,16 @@ namespace InscryptionEditorMod.Sigils
             drawing = nowDrawing;
             aspect = newAspect;
             float left = -CardStage.HalfHeight * aspect;
-            Vector2 drawingPosition = new Vector2(left + 1.1f, -2.95f);
-            CardStage.Place(card, drawing ? drawingPosition : CardPosition, drawing ? DrawingScale : CardScale, drawing ? DrawingGap : 2.1f);
-            for (int i = 0; i < merged.Length; i++)
+            for (int i = 0; i < cards.Length; i++)
             {
-                Vector2 position = drawing ? drawingPosition + new Vector2((i + 1) * DrawingGap, 0f) : new Vector2(MergedLeft + i * MergedGap, CardPosition.y);
-                CardStage.Place(merged[i], position, drawing ? DrawingScale : MergedScale, drawing ? DrawingGap : MergedGap);
+                if (drawing)
+                {
+                    CardStage.Place(cards[i], new Vector2(left + 1.1f + i * DrawingGap, -2.95f), DrawingScale, DrawingGap);
+                }
+                else
+                {
+                    CardStage.Place(cards[i], CardPosition + new Vector2(i * CardGap, 0f), CardScale, CardGap);
+                }
             }
             if (pageRoot != null)
             {
@@ -95,16 +91,13 @@ namespace InscryptionEditorMod.Sigils
         }
 
         /// <summary>
-        /// The three ways in which a card gets a sigil or changes during a run, made the way the game does.
-        /// Only what is an icon on the card can move to another one.
+        /// The two ways in which a card gets the sigil during a run, made the way the game does. Only what is an icon on the card can move to another one.
         /// </summary>
         private void ShowMerged(SigilDocument document)
         {
             Ability ability = SigilTestCard.FindAbility(document);
-            foreach (CardView view in merged)
-            {
-                view.Shown = ability != Ability.None;
-            }
+            stones.Shown = ability != Ability.None;
+            totem.Shown = ability != Ability.None;
             if (ability == Ability.None)
             {
                 return;
@@ -113,14 +106,6 @@ namespace InscryptionEditorMod.Sigils
             stones.Show(SigilTestCard.CreateWithout(document, new CardModificationInfo(ability) { fromCardMerge = true }));
             bool onTotems = AbilitiesUtil.GetInfo(ability).metaCategories.Contains(AbilityMetaCategory.Part1Modular);
             totem.Show(SigilTestCard.CreateWithout(document, new CardModificationInfo(ability) { fromTotem = true }), onTotems ? null : "not on random cards");
-
-            // They put two of the same card together
-            CardInfo both = SigilTestCard.Create(document);
-            mycologistsChange = mycologistsChange ?? DuplicateMergeSequencer.GetDuplicateMod(both.Attack, both.Health);
-            mycologistsChange.attackAdjustment = both.Attack;
-            mycologistsChange.healthAdjustment = both.Health;
-            both.Mods.Add(mycologistsChange);
-            mycologists.Show(both);
         }
 
         /// <summary>
