@@ -35,6 +35,9 @@ namespace InscryptionEditorMod.Sigils.Testing
         /// <summary>How many lines there have been, also those that are gone.</summary>
         public int Count { get; private set; }
 
+        /// <summary>How often the sigil has started to do something.</summary>
+        public int Triggers { get; private set; }
+
         /// <param name="card">Has the sigil. Other sigils made with JSONLoader would only be confusing.</param>
         public SandboxLog(SigilDocument document)
         {
@@ -65,6 +68,7 @@ namespace InscryptionEditorMod.Sigils.Testing
             switch (entry.Kind)
             {
                 case ConfigilLogKind.Trigger:
+                    Triggers++;
                     Add($"  When {SigilTriggers.Describe(entry.Subject)}{DescribeCard(entry.Result)}", TriggerColor);
                     break;
                 case ConfigilLogKind.ConditionFailed:

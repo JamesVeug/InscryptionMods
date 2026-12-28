@@ -277,12 +277,16 @@ namespace InscryptionEditorMod.Sigils.Testing
             {
                 ActivatedAbilityBehaviour button = card.GetComponents<JLPlugin.SigilCode.ConfigurableMain>()
                     .FirstOrDefault(a => JLPlugin.Data.SigilData.GetAbilityArguments(a.Ability).abilityBehaviour.Exists(b => b.trigger?.triggerType == SigilTriggers.Activate));
-                if (button != null)
+                if (button == null)
                 {
-                    return button.OnActivatedAbility();
+                    log.AddProblem("Nothing in this sigil starts with a click");
+                    return Nothing();
                 }
-                log.AddProblem("Nothing in this sigil starts with a click");
-                return Nothing();
+                if (!button.CanAfford())
+                {
+                    log.AddProblem($"A click costs {button.BonesCost} bones and {button.EnergyCost} energy, and you have less");
+                }
+                return button.OnActivatedAbility();
             });
         }
 

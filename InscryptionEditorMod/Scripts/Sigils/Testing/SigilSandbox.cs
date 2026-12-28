@@ -23,7 +23,7 @@ namespace InscryptionEditorMod.Sigils.Testing
         private const int Columns = 2;
 
         // More than any sigil needs for one cause
-        private const int MaxLines = 500;
+        private const int MaxTriggers = 100;
 
         // The game ends the battle at 5
         private const int MaxBalance = 5;
@@ -100,6 +100,7 @@ namespace InscryptionEditorMod.Sigils.Testing
         private IEnumerator RunSafely(SandboxCause cause)
         {
             int since = log.Count;
+            int triggers = log.Triggers;
             Stack<IEnumerator> parts = new Stack<IEnumerator>();
             parts.Push(cause.Run());
             while (parts.Count > 0)
@@ -121,7 +122,7 @@ namespace InscryptionEditorMod.Sigils.Testing
                     break;
                 }
 
-                if (log.Count - since > MaxLines)
+                if (log.Triggers - triggers > MaxTriggers)
                 {
                     log.AddProblem("The sigil keeps setting itself off, so it was stopped. This would never end in a battle. Clear the table to go on");
                     break;
@@ -185,7 +186,7 @@ namespace InscryptionEditorMod.Sigils.Testing
         {
             // Otherwise a click on a button also plays a card behind it
             Vector2 mouse = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
-            bool over = Panel.Contains(mouse);
+            bool over = Application.isFocused && Panel.Contains(mouse);
             if (over != hasMouse)
             {
                 hasMouse = over;
