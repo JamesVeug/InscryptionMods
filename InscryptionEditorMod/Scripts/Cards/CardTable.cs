@@ -2,10 +2,7 @@ using System.Linq;
 using DiskCardGame;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Drawing;
-using InscryptionEditorMod.Regions;
 using UnityEngine;
-using UnityEngine.PostProcessing;
-using Object = UnityEngine.Object;
 
 namespace InscryptionEditorMod.Cards
 {
@@ -30,25 +27,11 @@ namespace InscryptionEditorMod.Cards
     public class CardTable
     {
         private const string DefaultInside = "Opossum";
-        private const float LightIntensity = 0.75f;
 
         /// <summary>A slider changes the card every frame, so the other cards wait until it rests.</summary>
         private const float OthersDelay = 0.2f;
 
-        private static readonly Color LightColor = new Color(1f, 0.93f, 0.82f);
-
-        // Next to the book, and in the middle of the screen when it is put away
-        private static readonly Vector3 CameraPosition = new Vector3(5f, 14.6f, -7.2f);
-        private static readonly Vector3 CameraRotation = new Vector3(52.5f, 0f, 0f);
-        private const float BookOffset = 3.2f;
-
-        // From the camera. The cards lean towards it, so they can be read
-        private const float Distance = 9f;
-
-        /// <summary>From the middle of the screen to its upper edge, at that distance.</summary>
-        private const float HalfHeight = 4.68f;
-
-        private Transform root;
+        private readonly CardStage stage = new CardStage();
         private CardView large;
         private CardView withSigil;
         private CardView withoutTail;
@@ -57,9 +40,6 @@ namespace InscryptionEditorMod.Cards
         private CardView tail;
         private CardView inside;
         private CardView[] others;
-
-        private PostProcessingBehaviour cameraLook;
-        private PostProcessingProfile usualLook;
 
         private CardDocument document;
         private float? othersTime;
@@ -70,35 +50,10 @@ namespace InscryptionEditorMod.Cards
         /// <summary>The card without its portrait, for drawing on it.</summary>
         public CardLayers Layers { get; private set; }
 
-        public static void GetCamera(bool bookOpen, out Vector3 position, out Quaternion rotation)
-        {
-            position = CameraPosition - (bookOpen ? Vector3.zero : new Vector3(BookOffset, 0f, 0f));
-            rotation = Quaternion.Euler(CameraRotation);
-        }
-
         public void Create()
         {
-            MapPreview.SetVisible(false);
-            MapPreview.PlayAmbientLoop(null);
-
-            // The lamp of the cabin only lights the middle, so the cards get an even light of their own
-            ExplorableAreaManager cabin = Singleton<ExplorableAreaManager>.Instance;
-            cabin.SetHangingLightColors(cabin.MapZoneMainLightColor, Color.black);
-            Singleton<CameraEffects>.Instance.SetFogEnabled(false);
-            RemoveColorFringes();
-            Singleton<TableVisualEffectsManager>.Instance.SetFogPlaneShown(false);
-
-            root = new GameObject("Editor Cards").transform;
-            root.position = Singleton<ViewManager>.Instance.CameraParent.parent == null ? CameraPosition : Singleton<ViewManager>.Instance.CameraParent.parent.TransformPoint(CameraPosition);
-            root.rotation = Quaternion.Euler(CameraRotation);
-
-            Light light = new GameObject("Light").AddComponent<Light>();
-            light.transform.SetParent(root, false);
-            light.type = LightType.Directional;
-            light.cullingMask = cabin.hangingCardsLight.cullingMask;
-            light.color = LightColor;
-            light.intensity = LightIntensity;
-
+            stage.Create();
+            Transform root = stage.Root;
             large = new CardView(root, "This card");
             withSigil = new CardView(root, "With a sigil");
             withoutTail = new CardView(root, "Without tail");
@@ -109,46 +64,17 @@ namespace InscryptionEditorMod.Cards
             others = new[] { withSigil, evolved, withoutTail, tail, second, inside };
 
             // Behind the camera
-            Layers = new CardLayers(root, new Vector3(0f, 0f, -Distance));
+            Layers = new CardLayers(root, new Vector3(0f, 0f, -CardStage.Distance));
             Arrange();
         }
 
         public void Clear()
         {
-            Singleton<ExplorableAreaManager>.Instance.ResetHangingLightsToZoneColors(0f);
-            SetLampShown(true);
-            if (cameraLook != null)
-            {
-                cameraLook.profile = usualLook;
-            }
-            if (root != null)
-            {
-                Object.Destroy(root.gameObject);
-            }
+            stage.Clear();
             Layers?.Clear();
             Layers = null;
             document = null;
             othersTime = null;
-        }
-
-        /// <summary>
-        /// The game splits the colors at the edges of the screen, which makes the cards there hard to read.
-        /// </summary>
-        private void RemoveColorFringes()
-        {
-            // The game shares its look between scenes, so only a copy of it can be changed
-            cameraLook = Singleton<CameraEffects>.Instance.GetComponent<PostProcessingBehaviour>();
-            usualLook = cameraLook.profile;
-            cameraLook.profile = Object.Instantiate(usualLook);
-            cameraLook.profile.chromaticAberration.enabled = false;
-        }
-
-        private static void SetLampShown(bool shown)
-        {
-            foreach (Renderer part in Singleton<ExplorableAreaManager>.Instance.HangingLight.transform.parent.GetComponentsInChildren<Renderer>(true))
-            {
-                part.enabled = shown;
-            }
         }
 
         #region Places
@@ -176,30 +102,30 @@ namespace InscryptionEditorMod.Cards
         private void Arrange()
         {
             // It hangs in front of the upper half of a giant card
-            SetLampShown(!large.IsGiant);
+            CardStage.SetLampShown(!large.IsGiant);
 
             // The picture that is drawn is at the left edge of the screen, so the cards go along with that
-            float left = -HalfHeight * aspect;
+            float left = -CardStage.HalfHeight * aspect;
             switch (layout)
             {
                 case CardTableLayout.Usual when large.IsGiant:
-                    Place(large, new Vector2(-4.1f, 2.45f), 2f, 6f);
+                    CardStage.Place(large, new Vector2(-4.1f, 2.45f), 2f, 6f);
                     PlaceOthers(new Vector2(-6.8f, -1.1f), 0, 3, new Vector2(2.7f, 2.1f), 0.62f);
                     break;
                 case CardTableLayout.Below when large.IsGiant:
-                    Place(large, new Vector2(left + 1.07f, -0.72f), 0.66f, 2f);
+                    CardStage.Place(large, new Vector2(left + 1.07f, -0.72f), 0.66f, 2f);
                     PlaceOthers(new Vector2(left + 1.07f, -0.72f), 1, 4, new Vector2(2f, 2.35f), 0.66f);
                     break;
                 case CardTableLayout.Usual:
-                    Place(large, new Vector2(-5.2f, 0.95f), 1.95f, 3f);
+                    CardStage.Place(large, new Vector2(-5.2f, 0.95f), 1.95f, 3f);
                     PlaceOthers(new Vector2(-2.86f, 2.95f), 0, 2, new Vector2(1.82f, 2.65f), 1f);
                     break;
                 case CardTableLayout.Below:
-                    Place(large, new Vector2(left + 0.66f, -3f), 0.86f, 1.144f);
+                    CardStage.Place(large, new Vector2(left + 0.66f, -3f), 0.86f, 1.144f);
                     PlaceOthers(new Vector2(left + 0.66f, -3f), 1, others.Length + 1, new Vector2(1.144f, 0f), 0.86f);
                     break;
                 case CardTableLayout.Beside:
-                    Place(large, new Vector2(left + 6.68f, 3.72f), 0.76f, 1.06f);
+                    CardStage.Place(large, new Vector2(left + 6.68f, 3.72f), 0.76f, 1.06f);
                     PlaceOthers(new Vector2(left + 6.68f, 3.72f), 1, 2, new Vector2(1.06f, 2.15f), 0.76f);
                     break;
             }
@@ -211,11 +137,9 @@ namespace InscryptionEditorMod.Cards
             for (int i = 0; i < others.Length; i++)
             {
                 int place = i + skip;
-                Place(others[i], first + new Vector2(place % columns * gap.x, -(place / columns) * gap.y), scale, gap.x);
+                CardStage.Place(others[i], first + new Vector2(place % columns * gap.x, -(place / columns) * gap.y), scale, gap.x);
             }
         }
-
-        private static void Place(CardView view, Vector2 position, float scale, float width) => view.Place(new Vector3(position.x, position.y, Distance), scale, width);
 
         #endregion
 
