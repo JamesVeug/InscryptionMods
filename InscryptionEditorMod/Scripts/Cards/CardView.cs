@@ -1,6 +1,9 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using DiskCardGame;
 using InscryptionEditorMod.Book;
+using InscryptionEditorMod.Cards.Talking;
 using TMPro;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -29,6 +32,9 @@ namespace InscryptionEditorMod.Cards
         // Less than this is the edge of a glow
         private const float MinGlow = 0.2f;
 
+        /// <summary>How long the last words stay on the card before its name comes back.</summary>
+        private const float LastWordsTime = 1.2f;
+
         // The animations of a card can set its position and size back, so those are on an object around it
         private readonly Transform holder;
         private readonly TextMeshPro caption;
@@ -36,6 +42,13 @@ namespace InscryptionEditorMod.Cards
 
         private Card card;
         private string styles;
+        private GameObject portrait;
+
+        // For a card that talks
+        private Coroutine speaking;
+        private bool hasSpoken;
+        private CharacterFace posedFace;
+        private FacePose shownPose;
 
         /// <summary>It is made of another object, over the whole side of the board. Here it is as high as any card, but wider.</summary>
         public bool IsGiant { get; private set; }
@@ -90,11 +103,14 @@ namespace InscryptionEditorMod.Cards
             // Most styles never take back what they did to a card, so other styles need a new one
             string newStyles = string.Join(",", info.appearanceBehaviour);
             bool giant = info.HasTrait(Trait.Giant);
-            if (card == null || styles != newStyles || IsGiant != giant)
+
+            // Neither does the game expect a card that talks to get another face
+            if (card == null || styles != newStyles || IsGiant != giant || portrait != info.AnimatedPortrait)
             {
                 IsGiant = giant;
                 Spawn();
                 styles = newStyles;
+                portrait = info.AnimatedPortrait;
             }
 
             card.ClearAppearanceBehaviours();
@@ -104,6 +120,7 @@ namespace InscryptionEditorMod.Cards
             renderInfo.hidePortrait = false;
             adjust?.Invoke(renderInfo);
             card.SetInfo(info);
+            UpdateTalking();
 
             if (caption != null)
             {
@@ -148,8 +165,119 @@ namespace InscryptionEditorMod.Cards
             return color;
         }
 
+        #region Talking
+
+        /// <summary>The part of the card that talks. Null for a card that does not.</summary>
+        private TalkingCard Talking => card == null ? null : card.GetComponent<TalkingCard>();
+
+        /// <summary>Whether it is saying something now.</summary>
+        public bool IsSpeaking => speaking != null;
+
+        /// <summary>
+        /// Lets the card say lines one after the other, with its face and voice, as it does in the game.
+        /// </summary>
+        public void Say(IReadOnlyList<string> lines)
+        {
+            StopSpeaking();
+            if (Talking != null)
+            {
+                speaking = Talking.StartCoroutine(Speak(Talking, lines));
+            }
+        }
+
+        public void StopSpeaking()
+        {
+            if (speaking == null)
+            {
+                return;
+            }
+            TalkingCard talking = Talking;
+            talking.StopCoroutine(speaking);
+            if (talking.Text != null)
+            {
+                talking.Text.Clear();
+            }
+            EndSpeaking(talking);
+        }
+
+        private IEnumerator Speak(TalkingCard talking, IReadOnlyList<string> lines)
+        {
+            // One that has just been made has to find its face first
+            yield return new WaitUntil(() => HasStarted(talking.Face));
+            foreach (string line in lines)
+            {
+                yield return talking.PlayLine(new DialogueEvent.Line { text = line });
+            }
+            yield return new WaitForSeconds(LastWordsTime);
+            EndSpeaking(talking);
+        }
+
+        private void EndSpeaking(TalkingCard talking)
+        {
+            speaking = null;
+            hasSpoken = true;
+            posedFace = null;
+            ShowName(talking);
+        }
+
+        /// <summary>
+        /// The words are where the name was, and after them the card no longer finds that place by itself.
+        /// </summary>
+        private static void ShowName(TalkingCard talking) => (talking as PaperTalkingCard)?.ResetName();
+
+        /// <summary>
+        /// Takes over what can change without another face.
+        /// </summary>
+        private void UpdateTalking()
+        {
+            TalkingCard talking = Talking;
+            if (talking == null || talking.Face == null)
+            {
+                return;
+            }
+            CharacterFace changed = portrait.GetComponentInChildren<CharacterFace>(true);
+            talking.Face.eyes.blinkRate = changed.eyes.blinkRate;
+            talking.Face.voiceSoundPitch = changed.voiceSoundPitch;
+            if (hasSpoken && !IsSpeaking)
+            {
+                ShowName(talking);
+            }
+        }
+
+        /// <summary>
+        /// Called every frame, because a new face only listens after a moment.
+        /// </summary>
+        public void SetPose(FacePose pose)
+        {
+            CharacterFace face = Talking?.Face;
+            if (IsSpeaking || !HasStarted(face) || face == posedFace && pose.Equals(shownPose))
+            {
+                return;
+            }
+
+            posedFace = face;
+            shownPose = pose;
+            face.SetEmotion(pose.Emotion);
+            face.Eyes.SetEyesClosed(pose.EyesClosed);
+            if (pose.MouthOpen)
+            {
+                face.Mouth.OpenMouth();
+            }
+            else
+            {
+                face.Mouth.CloseMouth();
+            }
+        }
+
+        private static bool HasStarted(CharacterFace face) => face != null && face.currentEmotion != Emotion.None;
+
+        #endregion
+
         private void Spawn()
         {
+            speaking = null;
+            hasSpoken = false;
+            posedFace = null;
             if (card != null)
             {
                 // Destroying waits for the end of the frame

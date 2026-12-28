@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Editing;
+using JSONLoader.Data.TalkingCards;
 
 namespace InscryptionEditorMod.Cards
 {
@@ -13,6 +15,7 @@ namespace InscryptionEditorMod.Cards
     {
         // JSONLoader takes a file for something else if it ends in words like "_deck" or "_item", which a card can have in its name
         private const string FileSuffix = "_card.jldr2";
+        private const string TalkSuffix = "_talk.jldr2";
 
         public static string Folder => Path.Combine(Plugin.ModFolder, "Cards");
 
@@ -22,6 +25,51 @@ namespace InscryptionEditorMod.Cards
         public static string GetFilePath(string cardName) => GetFilePath(Folder, cardName);
 
         public static string GetFilePath(string folder, string cardName) => Path.Combine(folder, cardName + FileSuffix);
+
+        #region Talking cards
+
+        public static string GetTalkFilePath(string folder, string cardName) => Path.Combine(folder, cardName + TalkSuffix);
+
+        /// <summary>
+        /// The files that make a card talk. They can have any name, but the usual one comes first.
+        /// </summary>
+        public static List<string> FindTalkFiles(string folder, string cardName)
+        {
+            if (!Directory.Exists(folder))
+            {
+                return new List<string>();
+            }
+            return Directory.GetFiles(folder, "*" + TalkSuffix).Where(a => GetTalkingCard(a) == cardName)
+                .OrderByDescending(a => EditorStorage.IsSameFile(a, GetTalkFilePath(folder, cardName))).ToList();
+        }
+
+        /// <summary>
+        /// For a card without such a file. One of another card can have its usual name.
+        /// </summary>
+        public static string GetFreeTalkFilePath(string cardName)
+        {
+            string path = GetTalkFilePath(Folder, cardName);
+            for (int i = 2; File.Exists(path); i++)
+            {
+                path = GetTalkFilePath(Folder, cardName + i);
+            }
+            return path;
+        }
+
+        private static string GetTalkingCard(string path)
+        {
+            try
+            {
+                return TalkingJSONData.FromFile(path)?.cardName;
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogWarning($"Could not read {Path.GetFileName(path)}: {e.Message}");
+                return null;
+            }
+        }
+
+        #endregion
 
         public static bool IsOwnCard(string cardName) => File.Exists(GetFilePath(cardName));
 

@@ -5,10 +5,13 @@ using System.Linq;
 using DiskCardGame;
 using InscryptionAPI.Card;
 using InscryptionAPI.Helpers;
+using InscryptionAPI.TalkingCards.Animation;
+using InscryptionEditorMod.Cards.Talking;
 using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Testing;
 using JLPlugin.V2.Data;
+using JSONLoader.Data.TalkingCards;
 using TinyJson;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -25,9 +28,16 @@ namespace InscryptionEditorMod.Cards
         private const string BlankTitle = "My Card";
         private const string MovingPortraits = "Prefabs/Cards/AnimatedPortraits/";
 
+        /// <summary>The game looks up the face and the lines of a card by its name, and there can be older ones of this card.</summary>
+        private const string TalkingPreviewSuffix = " (editor)";
+
         // Sprites of a preview keep their glow by themselves, so they are only made again when a picture has changed
         private Sprite portrait;
         private Sprite altPortrait;
+        private GameObject face;
+
+        /// <summary>The talking part as it is in the file. Null if there is none.</summary>
+        private CardTalk savedTalk;
 
         public CardSerializeInfo Info { get; private set; }
 
@@ -36,11 +46,17 @@ namespace InscryptionEditorMod.Cards
 
         public CardPictures Pictures { get; private set; } = new CardPictures();
 
+        /// <summary>What it says and with what face. Null for a card that does not talk.</summary>
+        public CardTalk Talk { get; private set; }
+
         /// <summary>What the table shows. It is made from <see cref="Info"/>.</summary>
         public CardInfo Preview { get; private set; }
 
         /// <summary>The size of the card, for its pictures.</summary>
         public CardShape Shape => CardShape.Of(Info);
+
+        /// <summary>The game puts a face only on usual cards.</summary>
+        public bool ShowsFace => Talk != null && !CardRules.IsGiant(Info);
 
         // Leshy has to place it in his first slot
         public override TestPlace? OnlyTestPlace => CardRules.IsGiant(Info) ? TestPlace.LeshysBoard : (TestPlace?)null;
@@ -112,6 +128,12 @@ namespace InscryptionEditorMod.Cards
             }
             document.Pictures.Decals.AddRange(card.decals.Where(a => a != null).Select(a => new EditorPicture(Editing.Pictures.Copy(a))));
 
+            if (TalkCopy.CanCopy(card))
+            {
+                document.Talk = TalkCopy.Create(card, info);
+                return document;
+            }
+
             string moving = card.AnimatedPortrait == null ? null : MovingPortraits + card.AnimatedPortrait.name;
             if (moving != null && Resources.Load<GameObject>(moving) == card.AnimatedPortrait)
             {
@@ -145,6 +167,13 @@ namespace InscryptionEditorMod.Cards
                 document.Pictures[slot] = LoadPicture(directory, slot.GetFile(info));
             }
             document.Pictures.Decals.AddRange(info.decals.Select(a => LoadPicture(directory, a)).Where(a => a != null));
+
+            string talkPath = CardStorage.FindTalkFiles(directory, info.name).FirstOrDefault();
+            if (talkPath != null)
+            {
+                document.Talk = CardTalk.Load(talkPath);
+                document.savedTalk = document.Talk.Copy();
+            }
             return document;
         }
 
@@ -200,17 +229,19 @@ namespace InscryptionEditorMod.Cards
         public static void SetText(LocalizableField field, string text) => field.Initialize(text);
 
         /// <summary>
-        /// The pictures count as part of the values, so one undo takes back both.
+        /// The pictures and the talking part count as part of the values, so one undo takes back all of them.
         /// </summary>
         public override void RememberInfo()
         {
             string before = JSONParser.ToJSON(Info);
             CardPictures pictures = new CardPictures(Pictures);
+            CardTalk talk = Talk?.Copy();
             RememberUndo(() =>
             {
                 Info = before.FromJson<CardSerializeInfo>();
                 Complete(Info);
                 Pictures = pictures;
+                Talk = talk;
             });
         }
 
@@ -235,7 +266,85 @@ namespace InscryptionEditorMod.Cards
 
         public override string CheckNewName(string name) => CardStorage.CheckNewName(name, Info.modPrefix);
 
-        public override void SetName(string name) => Info.name = name;
+        public override void SetName(string name)
+        {
+            Info.name = name;
+            if (Talk != null)
+            {
+                Talk.CardName = name;
+            }
+        }
+
+        /// <summary>
+        /// Loads pictures again that were saved in a paint program.
+        /// </summary>
+        public bool ReloadChangedPictures()
+        {
+            bool changed = Pictures.ReloadChanged(Shape);
+            return (Talk?.ReloadChanged() ?? false) || changed;
+        }
+
+        #endregion
+
+        #region Talking
+
+        /// <summary>
+        /// Makes it a talking card. The portrait it has becomes its face, so it looks the same at first.
+        /// </summary>
+        public void StartTalking()
+        {
+            Change(Refresh.Everything, () =>
+            {
+                CardRules.RemoveMovingPortrait(Info);
+                Talk = CardTalk.Create(Name);
+                AddToFace(TalkPart.Face, CardPictureSlot.Portrait);
+                AddToFace(TalkPart.EmissionOpen, CardPictureSlot.Emission);
+                AddToFace(TalkPart.EmissionClosed, CardPictureSlot.Emission);
+            });
+        }
+
+        public void StopTalking() => Change(Refresh.Everything, () => Talk = null);
+
+        /// <param name="picture">Null for nothing in this place.</param>
+        public void SetTalkPicture(string emotion, TalkPart part, EditorPicture picture) => Change(Refresh.Everything, () => Talk.SetPicture(emotion, part, picture));
+
+        private void AddToFace(TalkPart part, CardPictureSlot slot)
+        {
+            EditorPicture picture = Pictures[slot];
+            if (picture == null)
+            {
+                return;
+            }
+
+            // The game draws a portrait as black ink, but a face in its own colors
+            PixelCanvas canvas = new PixelCanvas();
+            canvas.Load(picture.Texture, TalkPart.Size.x, TalkPart.Size.y);
+            Texture2D texture = canvas.Copy(part.Label);
+            if (!part.IsEmission)
+            {
+                texture.SetPixels32(texture.GetPixels32().Select(a => new Color32(0, 0, 0, a.a)).ToArray());
+                texture.Apply();
+            }
+            Talk.SetPicture(CardTalk.Neutral, part, new EditorPicture(texture) { Drawn = true });
+        }
+
+        /// <summary>
+        /// Puts the face on the preview, and lets it talk.
+        /// </summary>
+        private void ShowFace(bool changed)
+        {
+            if (changed || face == null)
+            {
+                Object.Destroy(face);
+                face = Talk.CreatePortrait();
+            }
+            Talk.ApplyNumbers(face.GetComponent<CharacterFace>());
+
+            Preview.name = Name + TalkingPreviewSuffix;
+            Preview.animatedPortrait = face;
+            Preview.specialAbilities.Add(GeneratePortrait.DialogueDummy);
+            Preview.appearanceBehaviour.Add(CardAppearanceBehaviour.Appearance.AnimatedPortrait);
+        }
 
         #endregion
 
@@ -279,6 +388,10 @@ namespace InscryptionEditorMod.Cards
             Preview.pixelPortrait = Pictures[CardPictureSlot.Pixel]?.Sprite ?? Preview.pixelPortrait;
             Preview.titleGraphic = Pictures[CardPictureSlot.Title]?.Texture ?? Preview.titleGraphic;
             Preview.decals = Pictures.Decals.Select(a => (Texture)a.Texture).ToList();
+            if (ShowsFace)
+            {
+                ShowFace((refresh & Refresh.Textures) != 0);
+            }
             return true;
         }
 
@@ -324,6 +437,7 @@ namespace InscryptionEditorMod.Cards
                 slot.SetFile(Info, slot.GetFile(saved));
             }
             Info.decals = saved.decals;
+            SaveTalk();
 
             FilePath = CardStorage.GetFilePath(Name);
             Source = null;
@@ -342,7 +456,15 @@ namespace InscryptionEditorMod.Cards
                 Directory.Delete(CardStorage.TestFolder, true);
             }
             WriteTo(CardStorage.TestFolder);
-            return Register(CardStorage.GetFilePath(CardStorage.TestFolder, Name));
+            Talk?.SaveTo(CardStorage.GetTalkFilePath(CardStorage.TestFolder, Name), false);
+            CardInfo card = Register(CardStorage.GetFilePath(CardStorage.TestFolder, Name));
+
+            // The first lines come first in every test
+            foreach (string id in Talk?.EventIds ?? Enumerable.Empty<string>())
+            {
+                DialogueEventsData.ResetEventRepeatCount(id);
+            }
+            return card;
         }
 
         /// <summary>
@@ -356,11 +478,49 @@ namespace InscryptionEditorMod.Cards
             }
             else
             {
+                TalkingJSONData.Unregister(Name);
                 CardSerializeInfo.Unregister(Name);
             }
         }
 
-        private static CardInfo Register(string path) => CardSerializeInfo.Register(CardSerializeInfo.FromFile(path), Path.GetDirectoryName(path));
+        /// <summary>
+        /// Puts the card of a file in the game, and makes it talk if there is a file for that next to it.
+        /// </summary>
+        private static CardInfo Register(string path)
+        {
+            string directory = Path.GetDirectoryName(path);
+            CardSerializeInfo info = CardSerializeInfo.FromFile(path);
+            TalkingJSONData.Unregister(info.GetFullName());
+            CardInfo card = CardSerializeInfo.Register(info, directory);
+
+            foreach (string talkPath in CardStorage.FindTalkFiles(directory, card.name).Take(1))
+            {
+                TalkingJSONData.Register(TalkingJSONData.FromFile(talkPath), directory);
+                CardManager.SyncCardList();
+            }
+            return card;
+        }
+
+        /// <summary>
+        /// Leaves a file alone in which nothing has changed, so what the editor does not know about stays in there.
+        /// </summary>
+        private void SaveTalk()
+        {
+            List<string> files = CardStorage.FindTalkFiles(CardStorage.Folder, Name);
+            if (Talk == null)
+            {
+                // Only what was opened or saved here
+                if (savedTalk?.CardName == Name)
+                {
+                    files.ForEach(File.Delete);
+                }
+            }
+            else if (files.Count == 0 || savedTalk == null || !Talk.IsSameAs(savedTalk))
+            {
+                Talk = Talk.SaveTo(files.FirstOrDefault() ?? CardStorage.GetFreeTalkFilePath(Name), savedTalk?.CardName == Name);
+            }
+            savedTalk = Talk?.Copy();
+        }
 
         /// <returns>What is in the file.</returns>
         private CardSerializeInfo WriteTo(string folder)

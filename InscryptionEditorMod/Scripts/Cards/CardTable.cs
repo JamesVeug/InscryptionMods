@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Linq;
 using DiskCardGame;
 using InscryptionAPI.Card;
+using InscryptionEditorMod.Cards.Talking;
 using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Regions;
 using UnityEngine;
@@ -63,12 +65,19 @@ namespace InscryptionEditorMod.Cards
 
         private CardDocument document;
         private float? othersTime;
+        private IReadOnlyList<string> nextLines;
         private CardTableLayout layout;
         private bool withLayers;
         private float aspect;
 
         /// <summary>The card without its portrait, for drawing on it.</summary>
         public CardLayers Layers { get; private set; }
+
+        /// <summary>For a card that talks.</summary>
+        public FacePose Pose { get; set; }
+
+        /// <summary>The card is saying something.</summary>
+        public bool IsSpeaking => nextLines != null || large != null && large.IsSpeaking;
 
         public static void GetCamera(bool bookOpen, out Vector3 position, out Quaternion rotation)
         {
@@ -127,7 +136,9 @@ namespace InscryptionEditorMod.Cards
             }
             Layers?.Clear();
             Layers = null;
+            large = null;
             document = null;
+            nextLines = null;
             othersTime = null;
         }
 
@@ -245,7 +256,27 @@ namespace InscryptionEditorMod.Cards
                 othersTime = null;
                 ShowOthers();
             }
+            if (nextLines != null)
+            {
+                large.Say(nextLines);
+                nextLines = null;
+            }
+            foreach (CardView view in new[] { large, withSigil, withoutTail, second })
+            {
+                view.SetPose(Pose);
+            }
             Layers.Update();
+        }
+
+        /// <summary>
+        /// Lets the card say lines one after the other. A change of its face just before this is on the table first.
+        /// </summary>
+        public void SayNext(IReadOnlyList<string> lines) => nextLines = lines;
+
+        public void StopSpeaking()
+        {
+            nextLines = null;
+            large?.StopSpeaking();
         }
 
         private void ShowLayers()

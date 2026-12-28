@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -35,6 +36,11 @@ namespace InscryptionEditorMod.Agents
         public virtual void View(AgentArguments arguments)
         {
         }
+
+        /// <summary>
+        /// Lets what is on the table say something, until it is done.
+        /// </summary>
+        public virtual IEnumerator Talk(AgentArguments arguments) => throw new InvalidOperationException("Only a card can talk");
 
         public static string CheckFile(string path) => File.Exists(path) ? path : throw new ArgumentException($"There is no file {path}");
     }
