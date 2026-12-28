@@ -10,7 +10,7 @@ Every menu is its own step, in any order, except where "Needs" says otherwise.
 | 2 | Shared foundation: the book no longer knows regions | medium | 1 | done |
 | 3 | Test bench and the 10 decks | medium | 2 | done |
 | 4 | Cards | medium | 3 | done |
-| 5 | Encounters | medium | 3 | waits |
+| 5 | Encounters | medium | 3 | done |
 | 6 | Starter Decks | small | 3 | waits |
 | 7 | Sigils | large | 4 (its test card) | waits |
 | 8 | Tribes | small | 4 (its test card) | waits |
@@ -104,6 +104,7 @@ These are drafts from `InscryptionMCP\STRATEGIES.md`. **They have not been playe
 - **Edit:** turn plan as a grid (turn × card), random replacements, difficulty range, dominant tribes, mirrored or not, which regions use it. Start from a copy of any encounter of the game.
 - **Test:** the bench with the 10 decks. Before playing, a preview of what Leshy would play at each difficulty, and the encounter's power against what the game expects (`5 + difficulty × 3`, ±4 is balanced).
 - **JSONLoader first:** per-card minimum and maximum difficulty, `turnMods` and `unlockedCardPrerequisites` are missing in the file format, so a copied encounter loses them today. Encounters also load before regions, so link them from the region's list.
+- **Done (2026-12-28).** Left out: "mirrored or not". The game has nothing like it for encounters: it picks the places of the cards itself, every turn. The game never looks at the difficulty range of a whole encounter either, only at those of its cards.
 
 ### Cards
 - **Edit:** stats, costs, sigils, tribes, traits, portrait and emission, evolution, ice cube, tail, decals.
@@ -160,7 +161,7 @@ In `E:\Git\InscryptionJSONLoader`, which still has the region work uncommitted.
 - [ ] Commit and release the region work (2.8.0): the editor depends on it already.
 - [x] `Register(data, directory)` that adds or replaces: regions and cards.
 - [ ] The same for every other type.
-- [ ] Encounters: the missing difficulty and turn fields.
+- [x] Encounters: the missing difficulty and turn fields, `Register`, and links to regions whichever loads first.
 - [ ] Starter decks and tribes: export in the form that loads again.
 - [ ] Sigils: `actionOrder` for one sigil only.
 - [ ] New loaders: boss, dialogue, pelt, death card, boon, challenge.

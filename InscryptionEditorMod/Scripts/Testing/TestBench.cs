@@ -31,13 +31,13 @@ namespace InscryptionEditorMod.Testing
         /// <summary>How the last battle went, or null.</summary>
         public static TestResult Result { get; private set; }
 
-        /// <summary>The name of the card that is tried.</summary>
+        /// <summary>The name of the card that is tried. Null if it is an encounter.</summary>
         private static string cardName;
 
         /// <summary>Where it starts.</summary>
         private static TestPlace place;
 
-        public static bool AgainstDummies => Playing && TestOpponents.IsDummy(Setup.Opponent);
+        public static bool AgainstDummies => Playing && cardName != null && TestOpponents.IsDummy(Setup.Opponent);
 
         public static void Reset()
         {
@@ -59,7 +59,11 @@ namespace InscryptionEditorMod.Testing
             {
                 battle = editorType.PrepareTest(Setup);
                 Playing = true;
-                cardName = battle.Card.name;
+                cardName = battle.Card?.name;
+                if (battle.Encounter != null)
+                {
+                    Result.Opponent = Names.Spaced(battle.Encounter.name);
+                }
                 node = PrepareRun(battle);
             }
             catch
@@ -78,7 +82,7 @@ namespace InscryptionEditorMod.Testing
             Singleton<ItemsManager>.Instance.UpdateItems(true);
 
             runner = new GameObject("Editor Test").AddComponent<TestRunner>();
-            runner.CardName = battle.Card.DisplayedNameLocalized;
+            runner.CardName = battle.Card == null ? Result.Opponent : battle.Card.DisplayedNameLocalized;
             runner.Cost = Setup.GiveCost && place == TestPlace.OpeningHand ? battle.Card : null;
             Singleton<ViewManager>.Instance.SwitchToView(View.Default);
             Singleton<GameFlowManager>.Instance.StartGameStateDirect(GameState.CardBattle, node);
@@ -126,9 +130,7 @@ namespace InscryptionEditorMod.Testing
         private static CardBattleNodeData PrepareRun(TestBattle battle)
         {
             RunState run = RunState.Run;
-            run.regionTier = Setup.Stage - 1;
-            AscensionSaveData.Data.currentRunSeed = Setup.Seed;
-            SaveManager.SaveFile.randomSeed = 0;
+            Setup.ApplyLuck();
 
             string deckName = GetDeck(type.Document);
             TestDeck deck = deckName == TestSetup.OnlyThisCard ? null : TestDecks.Get(deckName);
@@ -146,6 +148,14 @@ namespace InscryptionEditorMod.Testing
             run.consumables.Clear();
             run.consumables.AddRange(TestDecks.GetItems(deck, Setup.Stage));
             SaveManager.SaveFile.RiggedDraws.Clear();
+            if (battle.Encounter != null)
+            {
+                // The game adds the boulders and trees itself, as in a run
+                CardBattleNodeData node = Setup.Totem ? new TotemBattleNodeData() : new CardBattleNodeData();
+                node.blueprint = battle.Encounter;
+                node.difficulty = Setup.Difficulty;
+                return node;
+            }
             if (place == TestPlace.OpeningHand)
             {
                 SaveManager.SaveFile.RiggedDraws.Add(battle.Card.name);

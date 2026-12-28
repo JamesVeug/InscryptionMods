@@ -5,7 +5,6 @@ using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Session;
 using InscryptionEditorMod.Testing;
-using Random = UnityEngine.Random;
 
 namespace InscryptionEditorMod.Pages
 {
@@ -14,20 +13,15 @@ namespace InscryptionEditorMod.Pages
     /// </summary>
     public class TryPage : BookPage
     {
-        private const int MaxSeed = 99999;
-
         private static readonly string[] PlaceNames = { "In your opening hand", "On your side", "On Leshy's side", "On your side, evolved" };
 
-        private TestSetup Setup => Document.Test;
+        protected TestSetup Setup => Document.Test;
 
         public override string Title => "Try it";
 
         public override void Build(PageContent content)
         {
-            if (TestBench.Result != null && TestBench.Setup == Setup)
-            {
-                AddResult(content, TestBench.Result);
-            }
+            AddLastResult(content);
 
             content.Heading("The battle");
             TestPlace? only = Document.OnlyTestPlace;
@@ -49,21 +43,45 @@ namespace InscryptionEditorMod.Pages
                 content.Slider("Difficulty", () => Setup.Difficulty, a => Setup.Difficulty = (int)a, 0f, TestSetup.MaxDifficulty, 1f, null, "The stage below sets it to what the game has there");
             }
 
-            content.Heading("Your deck");
-            content.Value("Deck", TestDecks.GetLabel(TestBench.GetDeck(Document)), only == null ? "The card is added to it" : "To play against the card", ShowDecks);
-            content.Choice("Stage", TestDecks.StageNames, Setup.Stage - 1, a => Setup.SetStage(a + 1), "How far the deck has grown. Click for the next one");
+            AddDeck(content, only == null ? "The card is added to it" : "To play against the card");
+            AddSeed(content);
+            AddStart(content);
+        }
 
+        protected void AddDeck(PageContent content, string hint)
+        {
+            content.Heading("Your deck");
+            content.Value("Deck", TestDecks.GetLabel(TestBench.GetDeck(Document)), hint, ShowDecks);
+            content.Choice("Stage", TestDecks.StageNames, Setup.Stage - 1, a => Setup.SetStage(a + 1), "How far the deck has grown. Click for the next one");
+        }
+
+        protected void AddSeed(PageContent content)
+        {
             content.Heading("Luck");
             content.TextField("Seed", () => Setup.Seed.ToString(), SetSeed, "The same seed draws the same cards");
             content.Button("Random seed", () =>
             {
-                Setup.Seed = Random.Range(0, MaxSeed + 1);
+                Setup.Seed = TestSetup.GetRandomSeed();
                 Book.Rebuild();
             });
+        }
 
+        protected void AddStart(PageContent content)
+        {
             content.Space();
             content.Button("Start the battle", Play, "It does not have to be saved");
             content.Note($"{TestRunner.StopKey} ends the battle at any time. Nothing of it is kept: no candle is lost, and your own runs do not change.");
+        }
+
+        /// <summary>
+        /// How the last battle went, if it was with this.
+        /// </summary>
+        protected void AddLastResult(PageContent content)
+        {
+            if (TestBench.Result != null && TestBench.Setup == Setup)
+            {
+                AddResult(content, TestBench.Result);
+            }
         }
 
         private void AddResult(PageContent content, TestResult result)
@@ -125,13 +143,13 @@ namespace InscryptionEditorMod.Pages
 
         private void SetSeed(string text)
         {
-            if (int.TryParse(text, out int seed) && seed >= 0 && seed <= MaxSeed)
+            if (int.TryParse(text, out int seed) && seed >= 0 && seed <= TestSetup.MaxSeed)
             {
                 Setup.Seed = seed;
             }
             else
             {
-                Book.Notify($"The seed has to be a number up to {MaxSeed}");
+                Book.Notify($"The seed has to be a number up to {TestSetup.MaxSeed}");
             }
         }
     }

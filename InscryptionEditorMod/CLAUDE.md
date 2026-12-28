@@ -55,7 +55,9 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 
 **Cards:** `CardTable` shows `Preview`, a real `CardInfo` made again at every change, in seven `CardView`s that are always there. The small ones wait until a slider rests. Styles never take back what they did to a card, so a `CardView` makes a new card object when they change. Pictures (`CardPicture`) never change, another picture is another object, so undo can go back. `DrawPage` draws on a `PixelCanvas`, on the `EditorBook.Board`: a page surface in the space left of the book. For the whole card, `CardLayers` works out what the game draws below and above a portrait (the cost lies above it, the heart below). All cards are in one folder, `Cards`, as `<prefix>_<name>_card.jldr2`.
 
-**Test battles:** `TestBench` starts a real battle in the throwaway run and loads the table again after it. `CardEditor.PrepareTest` writes the card to a temporary folder and registers that file, so a test is of what players get; `EndTest` takes it out again. Decks are in `Testing/Decks.json`, those of the player in `<mod folder>/TestDecks`.
+**Encounters:** `EncounterDocument.Preview` is a real `EncounterBlueprintData`, made by JSONLoader from the unsaved file. `EncounterPlan.Build` lets the game's own code make the turn plan of it, with the seed and stage of the test, so the preview has the cards of the test battle. `EncounterTable` lays out the plan with the `CardView`s of the cards, on an `EmptyTable`. `Difficulty` of the document is the number that the file means: that of the map plus what the run adds (`RunState.DifficultyModifier`), while `TestSetup.Difficulty` is without it.
+
+**Test battles:** `TestBench` starts a real battle in the throwaway run and loads the table again after it. `CardEditor.PrepareTest` writes the card to a temporary folder and registers that file, so a test is of what players get; `EndTest` takes it out again. `TestSetup.ApplyLuck` sets the seed, and takes off the number of the place on the map that the game adds to it. Decks are in `Testing/Decks.json`, those of the player in `<mod folder>/TestDecks`.
 
 ## Things to know
 
@@ -78,3 +80,7 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - The strength of the 10 test decks was never tuned by playing.
 - The game throws on a card with a sigil, hidden ability, style or special number of a mod that is not installed. `UnregisteredCardContent` in the API (branch `james/game_fixes`) leaves those off, for players and for the table. With an older API the table and battles still throw. The document keeps the names.
 - The battery and the gems in a battle come from the API, not from the test bench.
+- An encounter has no setting to mirror it. The game picks the slots of its cards every turn, and drops the cards that do not fit.
+- The game has the power of a card (`CardInfo.PowerLevel`) and what it expects of an encounter (`5 + difficulty * 3`, give or take 4), but not how the power of an encounter is added up: that was in a tool of its Unity project. `EncounterPlan` takes the sum of all cards. By that the encounters of the three regions are 0 to 5 above it at difficulty 1, and most are 5 to 20 above it at 13 and 15.
+- In JSONLoader's encounter files an empty `difficultyReplacement` with a `difficultyReq` above 0 means that the card is left out from there on. With 0 nothing happens.
+- The regions in the file of an encounter are added to the API's copies of the regions at every sync (`EncounterData.AddToRegions`). So `RegionData.encounters` has them, but the file of the region does not.

@@ -25,7 +25,7 @@ namespace InscryptionEditorMod.Agents
 
         private const string NoArguments = "{\"type\":\"object\",\"properties\":{}}";
         private const string Discard = "\"discard\":{\"type\":\"boolean\",\"description\":\"Lose changes that are not saved\"}";
-        private const string Type = "\"type\":{\"type\":\"string\",\"enum\":[\"region\",\"card\"],\"description\":\"The menu. Left out: the one that is open\"}";
+        private const string Type = "\"type\":{\"type\":\"string\",\"enum\":[\"region\",\"card\",\"encounter\"],\"description\":\"The menu. Left out: the one that is open\"}";
 
         private static MonoBehaviour runner;
 
@@ -82,16 +82,17 @@ namespace InscryptionEditorMod.Agents
             Add("list", "The names that can be used, from the game and the installed mods. Use these names in editor_set.",
                 "{\"type\":\"object\",\"required\":[\"what\"],\"properties\":{\"what\":{\"type\":\"string\",\"enum\":[" + string.Join(",", AgentCatalogs.Names.Select(a => $"\"{a}\"")) + "]}," +
                 "\"search\":{\"type\":\"string\",\"description\":\"Only names with this in it\"},\"limit\":{\"type\":\"integer\",\"description\":\"Default 100\"}}}", true, List);
-            Add("load", "Opens a region or a card. One of the user's own is opened to continue with; any other becomes a copy with a new name, and the original stays as it is.",
+            Add("load", "Opens a region, a card or an encounter. One of the user's own is opened to continue with; any other becomes a copy with a new name, and the original stays as it is.",
                 "{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\"}," + Type + ",\"as\":{\"type\":\"string\",\"description\":\"Make a copy with this name\"}," + Discard + "}}", false, Load);
-            Add("new", "Starts a new region (from the Forest) or a new card.",
+            Add("new", "Starts a new region (from the Forest), a new card or a new encounter.",
                 "{\"type\":\"object\",\"required\":[\"name\"],\"properties\":{\"name\":{\"type\":\"string\"}," + Type + "," + Discard + "}}", false, New);
             Add("get", "What is open as it is now, as in its .jldr2 file.",
                 "{\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Only these fields\"}}}", true,
                 arguments => Current.Tools.Get(arguments.Has("fields") ? arguments.Texts("fields") : null));
             Add("set", "Changes fields of what is open, in the form editor_get gives them. Only the fields you send change; a list replaces the old list. " +
                        "A prop entry of a region without minScale and maxScale gets the usual size of that prop. The answer names everything the game does not know. One call is one undo step.",
-                "{\"type\":\"object\",\"required\":[\"values\"],\"properties\":{\"values\":{\"type\":\"object\",\"description\":\"For a region {\\\"boardLightColor\\\":\\\"#FFE08AFF\\\",\\\"bosses\\\":[\\\"AnglerBoss\\\"]}, for a card {\\\"baseAttack\\\":2,\\\"abilities\\\":[\\\"Flying\\\"]}\"}}}", false, Set);
+                "{\"type\":\"object\",\"required\":[\"values\"],\"properties\":{\"values\":{\"type\":\"object\",\"description\":\"For a region {\\\"boardLightColor\\\":\\\"#FFE08AFF\\\",\\\"bosses\\\":[\\\"AnglerBoss\\\"]}, for a card {\\\"baseAttack\\\":2,\\\"abilities\\\":[\\\"Flying\\\"]}, " +
+                "for an encounter {\\\"turns\\\":[{\\\"cardInfo\\\":[{\\\"card\\\":\\\"Wolf\\\",\\\"randomReplaceChance\\\":25,\\\"difficultyReq\\\":8,\\\"difficultyReplacement\\\":\\\"Grizzly\\\"}]},{\\\"cardInfo\\\":[]}]}\"}}}", false, Set);
             Add("picture", "Sets a picture from a PNG or JPG. A region has the slots map (the scroll, 1024 x 1024 is best) and glow (black does not glow). " +
                            "A card has portrait (black ink on transparent, 114 x 94, or exactly 125 x 190 to cover the whole card), emission (its glow, in the same sizes), alt, altEmission, tailLost, title, pixel (Act 2, 41 x 28) and decal (added on top of the others, 125 x 190). While it is open, saving that file again also changes it here.",
                 "{\"type\":\"object\",\"properties\":{\"slot\":{\"type\":\"string\",\"description\":\"map or portrait if left out\"},\"path\":{\"type\":\"string\",\"description\":\"Full path\"}," +
@@ -100,18 +101,20 @@ namespace InscryptionEditorMod.Agents
             Add("import", "Adds the user's own prop to the region: a PNG that stands up on the map, or an AssetBundle made with Unity 2019.4. The answer has the names for scarceScenery and fillerScenery.",
                 "{\"type\":\"object\",\"required\":[\"path\"],\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"Full path\"}}}", false, Import);
             Add("view", "What the table and the book show: a page of the book, or the table without the book. For a region also another random map (seed) and further along the path.",
-                "{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"string\",\"description\":\"The word on its tab: Region, Map, Paint, Look, Props, Import, Fights, Cards, Leshy; or Card, Stats, Sigils, Kind, Pictures, Draw, Changes, Try it, Decks\"}," +
+                "{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"string\",\"description\":\"The word on its tab: Region, Map, Paint, Look, Props, Import, Fights, Cards, Leshy; or Card, Stats, Sigils, Kind, Pictures, Draw, Changes, Try it, Decks; or Encounter, Turns, Random, Totem, Rare, Preview, Try it, Decks\"}," +
+                "\"difficulty\":{\"type\":\"integer\",\"description\":\"Encounter: 1 to 20, for the page Preview. seed changes its random cards\"}," +
+                "\"turn\":{\"type\":\"integer\",\"description\":\"Encounter: opens a turn on the page Turns, from 1\"},\"card\":{\"type\":\"integer\",\"description\":\"Encounter: opens a card of that turn, from 1\"}," +
                 "\"bookPage\":{\"type\":\"integer\",\"description\":\"From 1, for pages that are longer than the book\"},\"book\":{\"type\":\"boolean\",\"description\":\"false puts the book away\"}," +
                 "\"seed\":{\"type\":\"integer\",\"description\":\"0 to 99999. The same seed gives the same map\"},\"randomSeed\":{\"type\":\"boolean\"}," +
                 "\"progress\":{\"type\":\"number\",\"description\":\"0 is the start of the path, 1 the boss\"}}}", false, View);
             Add("undo", "Takes back the last change.", NoArguments, false, _ => Undo());
             Add("save", "Writes what is open to the user's mod folder in BepInEx/plugins, where JSONLoader loads it without the editor. The answer has the folder.", NoArguments, false, _ => Save());
             Add("close", "Leaves the editor, back to the Kaycee's Mod menu.", "{\"type\":\"object\",\"properties\":{" + Discard + "}}", false, Close);
-            Add("test", "Plays a battle with the card that is open, also if it is not saved. Play it with battle_status and the other battle tools; at the end the editor comes back and editor_status has the result. What you leave out stays as in the last test.",
+            Add("test", "Plays a battle with the card that is open, or against the encounter that is open, also if it is not saved. Play it with battle_status and the other battle tools; at the end the editor comes back and editor_status has the result. What you leave out stays as in the last test.",
                 "{\"type\":\"object\",\"properties\":{\"deck\":{\"type\":\"string\",\"description\":\"From editor_list testDecks. Empty: only this card\"},\"stage\":{\"type\":\"integer\",\"description\":\"1 to 4: the deck as it is in region 1, 2, 3 or at the final boss\"}," +
-                "\"against\":{\"type\":\"string\",\"description\":\"From editor_list testOpponents: dummies, or an encounter\"},\"difficulty\":{\"type\":\"integer\",\"description\":\"0 to 19, for an encounter. Set by the stage if left out\"}," +
+                "\"against\":{\"type\":\"string\",\"description\":\"From editor_list testOpponents: dummies, or an encounter\"},\"difficulty\":{\"type\":\"integer\",\"description\":\"0 to 19, for an encounter. Set by the stage if left out. The game adds 1 to it\"}," +
                 "\"place\":{\"type\":\"string\",\"enum\":[" + string.Join(",", Enum.GetNames(typeof(TestPlace)).Select(a => $"\"{a}\"")) + "],\"description\":\"Where the card starts\"}," +
-                "\"giveCost\":{\"type\":\"boolean\",\"description\":\"Start with the squirrels, bones, energy and gems it costs\"},\"seed\":{\"type\":\"integer\",\"description\":\"The same seed draws the same cards\"}}}", false, Test);
+                "\"totem\":{\"type\":\"boolean\",\"description\":\"Encounter: Leshy has a totem of its first tribe\"},\"giveCost\":{\"type\":\"boolean\",\"description\":\"Start with the squirrels, bones, energy and gems it costs\"},\"seed\":{\"type\":\"integer\",\"description\":\"The same seed draws the same cards\"}}}", false, Test);
             Add("test_stop", "Ends the test battle and goes back to the editor.", NoArguments, false, _ => StopTest());
             Add("test_run", "Test aid, only for a test copy of the game with its own save: puts the run in progress at the start of a region, to see it as players do. The editor has to be closed.",
                 "{\"type\":\"object\",\"required\":[\"region\"],\"properties\":{\"region\":{\"type\":\"string\"}}}", false, TestRun);
@@ -282,6 +285,10 @@ namespace InscryptionEditorMod.Agents
             if (arguments.Has("giveCost"))
             {
                 setup.GiveCost = arguments.Flag("giveCost");
+            }
+            if (arguments.Has("totem"))
+            {
+                setup.Totem = arguments.Flag("totem");
             }
             if (arguments.Has("seed"))
             {
