@@ -43,8 +43,8 @@ namespace InscryptionEditorMod.Tribes
             CardStage.SetLampShown(false);
             large = new CardView(stage.Root, "On a card");
             largeBack = new CardView(stage.Root, "In a choice");
-            small = new CardView(stage.Root, "As in the game");
-            smallBack = new CardView(stage.Root, "As in the game");
+            small = new CardView(stage.Root, "Game size");
+            smallBack = new CardView(stage.Root, "Game size");
             Arrange();
         }
 

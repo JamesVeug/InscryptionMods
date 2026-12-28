@@ -88,4 +88,5 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - The battery and the gems in a battle come from the API, not from the test bench.
 - **Never destroy a `CardInfo` that came from `CardLoader`.** `CardInfo.Clone` copies the managed part only, so the clone shares its Unity object with the original: destroying it crashes the game later. Its lists are shared too: give a clone a new list instead of changing the one it has.
 - The API keeps the numbers of what mods add (tribes, sigils) in the save. Closing the editor loads the real save, so `ModdedNumbers` puts the new ones back in. Without that, a new tribe gets the number of an old one in the next start.
-- The game leaves a tribe out of the choices until a card of it can be found in card choices.
+- The game leaves a tribe out of the choices until a card of it can be found in card choices. The tribes of the region come first, so in most regions there is only one place left for others.
+- The game shows the back of a card mirrored. A texture for it has to repeat: with `Clamp`, as `EditorPicture` has, the back is invisible (`CardView.ShowBack`).
