@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace InscryptionEditorMod.Cards.Drawing
+namespace InscryptionEditorMod.Drawing
 {
     /// <summary>
     /// The order of colors to pick from.

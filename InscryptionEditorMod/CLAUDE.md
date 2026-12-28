@@ -34,7 +34,7 @@ scripts/test_game.sh stop
 - Mods are folder names in the profile. `JamesGames-StarCraftCore JamesGames-ZergMod` give the region Char.
 - `call` answers slowly for `test_end_battle` and `battle_end_turn` when they end a test battle: InscryptionMCP waits for a map that does not come. Go on after a few seconds and read `editor_status`.
 - The skills in `.claude/skills` explain the tools for regions. `mod_list` has them with their arguments.
-- **No tool touches the paint brush, the Draw page, the lists and the sliders.** Check changes to those by hand.
+- **No tool touches the paint brush of regions, the lists and the sliders.** Check changes to those by hand. `editor_draw` draws on the Draw page, with the code that the mouse uses.
 - The harness hides what Leshy says. For "Hear it", set `Show = true` under `[Dialogue]` in `Run\BepInEx_P6\config\a.inscryption.control.cfg` of InscryptionMCP.
 
 ## Architecture
@@ -53,7 +53,9 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 
 **Regions:** `Preview` is a real `RegionData` that the run is patched to use. `MapPreview` lets the game draw it with `PaperGameMap`, without the animations. The path and the props come from `MapPreview.Seed`. `PaintCanvas` is one picture (map or glow): the base picture with tint and brightness, and the paint on top. They become one PNG on saving.
 
-**Cards:** `CardTable` shows `Preview`, a real `CardInfo` made again at every change, in seven `CardView`s that are always there. The small ones wait until a slider rests. Styles never take back what they did to a card, so a `CardView` makes a new card object when they change. Pictures (`CardPicture`) never change, another picture is another object, so undo can go back. `DrawPage` draws on a `PixelCanvas`, on the `EditorBook.Board`: a page surface in the space left of the book. For the whole card, `CardLayers` works out what the game draws below and above a portrait (the cost lies above it, the heart below). All cards are in one folder, `Cards`, as `<prefix>_<name>_card.jldr2`.
+**Cards:** `CardTable` shows `Preview`, a real `CardInfo` made again at every change, in seven `CardView`s that are always there. The small ones wait until a slider rests. Styles never take back what they did to a card, so a `CardView` makes a new card object when they change. `CardDrawPage` is their Draw page. For the whole card, `CardLayers` works out what the game draws below and above a portrait (the cost lies above it, the heart below). All cards are in one folder, `Cards`, as `<prefix>_<name>_card.jldr2`.
+
+**Drawing** (`Drawing`, for every menu): `DrawPage` draws on a `PixelCanvas`, on the `EditorBook.Board`: a page surface in the space left of the book. A menu makes a subclass that lists its pictures as `DrawSlot`s: size, where the picture is kept, what lies below and above it, ink only or not. Setting one has to be an undo step of the document. Pictures (`EditorPicture`) never change, another picture is another object, so undo can go back. `PictureFiles` is the list to import one.
 
 **Test battles:** `TestBench` starts a real battle in the throwaway run and loads the table again after it. `CardEditor.PrepareTest` writes the card to a temporary folder and registers that file, so a test is of what players get; `EndTest` takes it out again. Decks are in `Testing/Decks.json`, those of the player in `<mod folder>/TestDecks`.
 
@@ -70,7 +72,7 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - A giant card needs three things together: the trait `Giant` (another prefab, `CardSpawner.GiantPlayableCardPrefab`), the hidden ability `GiantCard` (takes Leshy's four slots, so it has to start in his first) and the style `GiantAnimatedPortrait` (the wide face). `CardRules` adds and removes them together. The game draws no portrait on it; `GiantCardEmissionAspectFix` in the API does, from the branch `james/game_fixes`.
 - The face of a giant card, and of any card with a moving portrait, is a `RenderTexture` that a camera of its own draws all the time, not a `Texture2D`.
 - The hidden abilities `GiantMoon` and `GiantShip` stop the battle without the moving portrait of that card. `CardRules` takes them off together.
-- Pictures are loaded again when another program saves their file. Write them with `CardPicture.Save`, which remembers what the editor wrote itself. Otherwise every save makes the card "not saved" again and undo has no effect.
+- Pictures are loaded again when another program saves their file. Write them with `EditorPicture.Save`, which remembers what the editor wrote itself. Otherwise every save makes the card "not saved" again and undo has no effect.
 - The rulebook has nothing about tribes and traits. `KindTexts` has what the game's code does with them.
 - The look of the camera (`PostProcessingProfile`) is shared by all scenes: change a copy, as `CardTable` does.
 - The name of a card file has to end in `_card`: JSONLoader takes files that end in words like `_deck`, `_item` or `_sigil` for something else.

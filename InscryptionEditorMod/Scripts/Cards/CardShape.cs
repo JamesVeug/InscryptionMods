@@ -1,6 +1,6 @@
 using System.Linq;
 using DiskCardGame;
-using InscryptionEditorMod.Cards.Drawing;
+using InscryptionEditorMod.Drawing;
 using JLPlugin.V2.Data;
 using UnityEngine;
 

@@ -5,6 +5,7 @@ using System.Linq;
 using DiskCardGame;
 using InscryptionAPI.Card;
 using InscryptionAPI.Helpers;
+using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Testing;
 using JLPlugin.V2.Data;
@@ -107,9 +108,9 @@ namespace InscryptionEditorMod.Cards
             document.CopyPicture(CardPictureSlot.TailLost, card.tailParams?.tailLostPortrait);
             if (card.titleGraphic != null)
             {
-                document.Pictures[CardPictureSlot.Title] = new CardPicture(Editing.Pictures.Copy(card.titleGraphic));
+                document.Pictures[CardPictureSlot.Title] = new EditorPicture(Editing.Pictures.Copy(card.titleGraphic));
             }
-            document.Pictures.Decals.AddRange(card.decals.Where(a => a != null).Select(a => new CardPicture(Editing.Pictures.Copy(a))));
+            document.Pictures.Decals.AddRange(card.decals.Where(a => a != null).Select(a => new EditorPicture(Editing.Pictures.Copy(a))));
 
             string moving = card.AnimatedPortrait == null ? null : MovingPortraits + card.AnimatedPortrait.name;
             if (moving != null && Resources.Load<GameObject>(moving) == card.AnimatedPortrait)
@@ -127,7 +128,7 @@ namespace InscryptionEditorMod.Cards
         {
             if (sprite != null)
             {
-                Pictures[slot] = new CardPicture(Editing.Pictures.Copy(sprite));
+                Pictures[slot] = new EditorPicture(Editing.Pictures.Copy(sprite));
             }
         }
 
@@ -147,7 +148,7 @@ namespace InscryptionEditorMod.Cards
             return document;
         }
 
-        private static CardPicture LoadPicture(string directory, string file)
+        private static EditorPicture LoadPicture(string directory, string file)
         {
             string path = string.IsNullOrEmpty(file) ? null : Path.Combine(directory, file);
             if (path == null)
@@ -155,7 +156,7 @@ namespace InscryptionEditorMod.Cards
                 return null;
             }
 
-            CardPicture picture = File.Exists(path) ? CardPicture.Load(path) : null;
+            EditorPicture picture = File.Exists(path) ? EditorPicture.Load(path) : null;
             if (picture == null)
             {
                 Plugin.Log.LogWarning($"Could not load picture {file}");
@@ -217,7 +218,7 @@ namespace InscryptionEditorMod.Cards
         /// Puts a picture on the card, or takes it off.
         /// </summary>
         /// <param name="picture">Null for none.</param>
-        public void SetPicture(CardPictureSlot slot, CardPicture picture)
+        public void SetPicture(CardPictureSlot slot, EditorPicture picture)
         {
             Change(Refresh.Everything, () =>
             {
@@ -283,7 +284,7 @@ namespace InscryptionEditorMod.Cards
 
         private Sprite GetSprite(CardPictureSlot slot, CardPictureSlot glow)
         {
-            CardPicture picture = Pictures[slot];
+            EditorPicture picture = Pictures[slot];
             if (picture == null)
             {
                 return null;
@@ -378,7 +379,7 @@ namespace InscryptionEditorMod.Cards
             return info;
         }
 
-        private string WritePicture(string folder, string id, CardPicture picture)
+        private string WritePicture(string folder, string id, EditorPicture picture)
         {
             string file = $"{Name}_{id}.png";
             picture.Save(Path.Combine(folder, file));

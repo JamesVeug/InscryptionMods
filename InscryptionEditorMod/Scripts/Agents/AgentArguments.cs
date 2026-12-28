@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using TinyJson;
+using UnityEngine;
 
 namespace InscryptionEditorMod.Agents
 {
@@ -19,6 +20,11 @@ namespace InscryptionEditorMod.Agents
             values ??= new Dictionary<string, object>();
         }
 
+        private AgentArguments(Dictionary<string, object> values)
+        {
+            this.values = values;
+        }
+
         public bool Has(string name) => values.TryGetValue(name, out object value) && value != null;
 
         public string Text(string name) => Require<string>(name, "a text");
@@ -26,6 +32,20 @@ namespace InscryptionEditorMod.Agents
         public Dictionary<string, object> Object(string name) => Require<Dictionary<string, object>>(name, "an object");
 
         public List<string> Texts(string name) => Require<List<object>>(name, "a list").OfType<string>().ToList();
+
+        /// <summary>A list of objects, each read like the arguments themselves.</summary>
+        public List<AgentArguments> Items(string name)
+        {
+            return Require<List<object>>(name, "a list").Select(a => new AgentArguments(a as Dictionary<string, object> ?? throw new ArgumentException($"{name} has to be a list of objects"))).ToList();
+        }
+
+        /// <summary>A list of pairs of whole numbers, like [[3,4],[10,4]].</summary>
+        public List<Vector2Int> Points(string name)
+        {
+            return Require<List<object>>(name, "a list").Select(a => a is List<object> pair && pair.Count == 2 && pair.TrueForAll(b => b is IConvertible && !(b is string))
+                ? new Vector2Int(Convert.ToInt32(pair[0], CultureInfo.InvariantCulture), Convert.ToInt32(pair[1], CultureInfo.InvariantCulture))
+                : throw new ArgumentException($"{name} has to be a list of points, like [[3,4],[10,4]]")).ToList();
+        }
 
         public bool Flag(string name) => Has(name) && Require<bool>(name, "true or false");
 

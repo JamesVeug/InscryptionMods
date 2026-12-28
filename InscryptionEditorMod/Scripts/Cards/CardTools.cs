@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using DiskCardGame;
 using InscryptionEditorMod.Agents;
+using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
 using JLPlugin.V2.Data;
 using TinyJson;
@@ -99,7 +100,7 @@ namespace InscryptionEditorMod.Cards
 
             CardPictureSlot slot = CardPictureSlot.All.FirstOrDefault(a => SameName(a.Id, id))
                 ?? throw new ArgumentException($"A card has no picture {id}. It has {string.Join(", ", CardPictureSlot.All.Select(a => a.Id))} and {DecalSlot}");
-            CardPicture picture = remove ? null : CardPicture.LoadFor(slot, path, Document.Shape) ?? throw new ArgumentException($"{path} is not a PNG or JPG");
+            EditorPicture picture = remove ? null : slot.Load(path, Document.Shape) ?? throw new ArgumentException($"{path} is not a PNG or JPG");
             Document.SetPicture(slot, picture);
             return picture == null ? null : $"{slot.Id}, {picture.Texture.width} x {picture.Texture.height}";
         }
@@ -107,7 +108,7 @@ namespace InscryptionEditorMod.Cards
         /// <param name="path">Null to take off all of them.</param>
         private string SetDecal(string path)
         {
-            CardPicture decal = path == null ? null : CardPicture.Load(path) ?? throw new ArgumentException($"{path} is not a PNG or JPG");
+            EditorPicture decal = path == null ? null : EditorPicture.Load(path) ?? throw new ArgumentException($"{path} is not a PNG or JPG");
             Document.Change(Refresh.Everything, () =>
             {
                 if (decal == null)

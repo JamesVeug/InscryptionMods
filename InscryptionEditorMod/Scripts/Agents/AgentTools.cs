@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using DiskCardGame;
 using InscryptionAPI.Regions;
 using InscryptionEditorMod.Book;
+using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Session;
 using InscryptionEditorMod.Testing;
@@ -97,6 +98,21 @@ namespace InscryptionEditorMod.Agents
                 "{\"type\":\"object\",\"properties\":{\"slot\":{\"type\":\"string\",\"description\":\"map or portrait if left out\"},\"path\":{\"type\":\"string\",\"description\":\"Full path\"}," +
                 "\"remove\":{\"type\":\"boolean\",\"description\":\"Card: take the picture off\"}," +
                 "\"tint\":{\"type\":\"string\",\"description\":\"Region: #RRGGBB\"},\"brightness\":{\"type\":\"number\",\"description\":\"Region: 0 to 2, 1 is as it is\"}}}", false, SetPicture);
+            addTool(new Dictionary<string, object>
+            {
+                ["name"] = "draw",
+                ["description"] = "Draws in a picture on the Draw page, pixel by pixel, like the mouse does. [0,0] is the pixel at the top left. Each stroke is one undo step. " +
+                                  "Without strokes it only opens the picture. The answer has its size; look at the drawing with a screenshot.",
+                ["inputSchema"] = "{\"type\":\"object\",\"properties\":{\"picture\":{\"type\":\"string\",\"description\":\"A card has portrait (black ink) and emission (white glow). Left out: the one that is on the page\"}," +
+                    "\"strokes\":{\"type\":\"array\",\"description\":\"What a stroke leaves out stays as in the one before\",\"items\":{\"type\":\"object\",\"required\":[\"points\"],\"properties\":{" +
+                    "\"tool\":{\"type\":\"string\",\"enum\":[\"pencil\",\"eraser\",\"fill\",\"replace\"],\"description\":\"fill: an area of one color. replace: that color everywhere. pencil if left out\"}," +
+                    "\"points\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"integer\"}},\"description\":\"[[x,y],[x,y]]: a line through these. One point is a dot, and all that fill and replace need\"}," +
+                    "\"color\":{\"type\":\"string\",\"description\":\"#RRGGBB\"},\"opacity\":{\"type\":\"number\",\"description\":\"0.05 to 1\"}," +
+                    "\"size\":{\"type\":\"integer\",\"description\":\"Of the brush in pixels, 1 to 20. From 4 it is round\"},\"mirror\":{\"type\":\"string\",\"enum\":[\"Off\",\"X\",\"Y\",\"XY\"],\"description\":\"X repeats it left and right, Y top and bottom\"}}}}," +
+                    "\"clear\":{\"type\":\"boolean\",\"description\":\"Start with an empty picture\"},\"wholeCard\":{\"type\":\"boolean\",\"description\":\"Card: draw on all of the card, or only in the usual place\"}," +
+                    "\"seconds\":{\"type\":\"number\",\"description\":\"Draw it slowly in this time, for someone who watches\"}}}",
+                ["handler"] = (Func<string, Task<string>>)Draw
+            });
             Add("import", "Adds the user's own prop to the region: a PNG that stands up on the map, or an AssetBundle made with Unity 2019.4. The answer has the names for scarceScenery and fillerScenery.",
                 "{\"type\":\"object\",\"required\":[\"path\"],\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"Full path\"}}}", false, Import);
             Add("view", "What the table and the book show: a page of the book, or the table without the book. For a region also another random map (seed) and further along the path.",
@@ -426,6 +442,92 @@ namespace InscryptionEditorMod.Agents
             string picture = Current.Tools.SetPicture(arguments);
             Editor.Book.Rebuild();
             return new Dictionary<string, object> { ["picture"] = picture };
+        }
+
+        private static Task<string> Draw(string json)
+        {
+            AgentArguments arguments = new AgentArguments(json);
+            EditorType type = Current;
+            DrawPage page = type.Pages.OfType<DrawPage>().FirstOrDefault() ?? throw new InvalidOperationException($"{type.Title} have no pictures to draw");
+            string id = arguments.Has("picture") ? arguments.Text("picture") : page.Slot.Id;
+            DrawSlot slot = page.Slots.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.OrdinalIgnoreCase))
+                ?? throw new ArgumentException($"There is no picture {id} to draw. There are {string.Join(", ", page.Slots.Select(a => a.Id))}");
+            string problem = page.Open(slot.Id);
+            if (problem != null)
+            {
+                throw new InvalidOperationException(problem);
+            }
+
+            if (arguments.Has("wholeCard"))
+            {
+                page.SetWhole(arguments.Flag("wholeCard"));
+            }
+            List<DrawStroke> strokes = arguments.Has("strokes") ? arguments.Items("strokes").Select(a => ReadStroke(a, slot.Size)).ToList() : new List<DrawStroke>();
+            if (arguments.Flag("clear"))
+            {
+                page.Clear();
+            }
+
+            TaskCompletionSource<string> drawn = new TaskCompletionSource<string>();
+            runner.StartCoroutine(FinishDrawing(page.Draw(strokes, arguments.Has("seconds") ? arguments.Number("seconds") : 0f), drawn, () => new Dictionary<string, object>
+            {
+                ["picture"] = slot.Id,
+                ["width"] = slot.Size.x,
+                ["height"] = slot.Size.y,
+                ["strokes"] = strokes.Count
+            }));
+            return drawn.Task;
+        }
+
+        private static IEnumerator FinishDrawing(IEnumerator drawing, TaskCompletionSource<string> drawn, Func<object> getAnswer)
+        {
+            while (true)
+            {
+                try
+                {
+                    if (!drawing.MoveNext())
+                    {
+                        drawn.SetResult(AgentJson.Write(getAnswer()));
+                        yield break;
+                    }
+                }
+                catch (Exception e)
+                {
+                    // Otherwise the agent would wait for an answer that never comes
+                    drawn.SetException(e);
+                    yield break;
+                }
+                yield return drawing.Current;
+            }
+        }
+
+        /// <param name="size">Of the picture. Agents count from the top, like every paint program does.</param>
+        private static DrawStroke ReadStroke(AgentArguments sent, Vector2Int size)
+        {
+            DrawStroke stroke = new DrawStroke { Points = sent.Points("points").Select(a => new Vector2Int(a.x, size.y - 1 - a.y)).ToList() };
+            if (stroke.Points.Count == 0)
+            {
+                throw new ArgumentException("A stroke needs at least one point");
+            }
+            if (sent.Has("tool") && (!Enum.TryParse(sent.Text("tool"), true, out stroke.Tool) || stroke.Tool == DrawTool.Pick))
+            {
+                throw new ArgumentException("tool has to be pencil, eraser, fill or replace");
+            }
+            if ((stroke.Tool == DrawTool.Fill || stroke.Tool == DrawTool.Replace) && !new RectInt(Vector2Int.zero, size).Contains(stroke.Points[0]))
+            {
+                throw new ArgumentException($"{stroke.Tool} needs a point in the picture, which is {size.x} x {size.y}");
+            }
+            if (sent.Has("color"))
+            {
+                stroke.Color = ColorUtility.TryParseHtmlString(sent.Text("color"), out Color color) ? new Color(color.r, color.g, color.b) : throw new ArgumentException("color has to be like #FF8000");
+            }
+            if (sent.Has("mirror"))
+            {
+                stroke.Mirror = Enum.TryParse(sent.Text("mirror"), true, out CanvasMirror mirror) ? mirror : throw new ArgumentException("mirror has to be Off, X, Y or XY");
+            }
+            stroke.Opacity = sent.Has("opacity") ? Mathf.Clamp(sent.Number("opacity"), 0.05f, 1f) : (float?)null;
+            stroke.Size = sent.Has("size") ? (int)sent.Number("size") : (int?)null;
+            return stroke;
         }
 
         private static object Import(AgentArguments arguments)

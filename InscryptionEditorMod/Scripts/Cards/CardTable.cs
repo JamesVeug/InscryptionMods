@@ -1,6 +1,7 @@
 using System.Linq;
 using DiskCardGame;
 using InscryptionAPI.Card;
+using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Regions;
 using UnityEngine;
 using UnityEngine.PostProcessing;
@@ -265,7 +266,7 @@ namespace InscryptionEditorMod.Cards
             CardInfo card = document.Preview;
             withSigil.Show(card, document.Pictures[CardPictureSlot.Emission] == null ? "no emission" : null, a => a.forceEmissivePortrait = true);
 
-            CardPicture tailLost = document.Pictures[CardPictureSlot.TailLost];
+            EditorPicture tailLost = document.Pictures[CardPictureSlot.TailLost];
             withoutTail.Show(card, GetMissingSigil(Ability.TailOnHit) ?? (tailLost == null ? "same portrait" : null), a => a.portraitOverride = tailLost?.Sprite);
 
             second.Show(card, card.alternatePortrait == null ? "none" : null, a =>

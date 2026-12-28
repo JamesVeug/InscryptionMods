@@ -21,7 +21,7 @@ namespace InscryptionEditorMod.Cards
         private const float FileCheckInterval = 1f;
 
         private readonly CardTable table = new CardTable();
-        private readonly DrawPage drawPage;
+        private readonly CardDrawPage drawPage;
 
         private float nextFileCheck;
 
@@ -34,7 +34,7 @@ namespace InscryptionEditorMod.Cards
         public CardEditor()
         {
             Tools = new CardTools(() => Current);
-            drawPage = new DrawPage(table);
+            drawPage = new CardDrawPage(table);
         }
 
         protected override List<BookPage> CreatePages()

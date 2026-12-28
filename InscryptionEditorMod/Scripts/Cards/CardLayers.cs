@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DiskCardGame;
 using InscryptionAPI.Helpers;
-using InscryptionEditorMod.Cards.Drawing;
+using InscryptionEditorMod.Drawing;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

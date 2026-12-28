@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using InscryptionEditorMod.Book;
+using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Pages;
 using JLPlugin.V2.Data;
@@ -21,7 +22,7 @@ namespace InscryptionEditorMod.Cards.Pages
             content.Heading("Portrait");
             AddSlot(content, CardPictureSlot.Portrait);
             AddSlot(content, CardPictureSlot.Emission);
-            content.Button("Draw them here...", () => Book.Turn(Book.Pages.First(a => a is DrawPage)), "Draw the portrait and the emission pixel by pixel, or go on with an image of your own");
+            content.Button("Draw them here...", () => Book.Turn(Book.Pages.First(a => a is CardDrawPage)), "Draw the portrait and the emission pixel by pixel, or go on with an image of your own");
             content.Note($"PNG with a transparent background, {Document.Shape.PortraitWidth} x {Document.Shape.PortraitHeight} pixels, or {Document.Shape.Width} x {Document.Shape.Height} to cover the whole card. Others are made to fit. The emission has the same size: only the parts that shine, in white.");
             content.Note("Save a picture again in your paint program and the card changes too.");
             content.Button("Open the import folder", OwnFiles.OpenFolder, "Put your own pictures in there");
@@ -53,56 +54,20 @@ namespace InscryptionEditorMod.Cards.Pages
                 return;
             }
 
-            CardPicture picture = document.Pictures[slot];
-            content.Value(slot.Label, slot == CardPictureSlot.Portrait && !string.IsNullOrEmpty(document.Info.animatedPortrait) ? "Moves, from the game" : Describe(picture, slot.GetFile(document.Info)), slot.Hint ?? "Pick a picture", () => ShowFiles(book, document, slot));
-        }
-
-        private static string Describe(CardPicture picture, string file)
-        {
-            if (picture == null)
-            {
-                return string.IsNullOrEmpty(file) ? "None" : "Missing";
-            }
-            return picture.Drawn ? "Drawn here" : picture.File == null ? "From the game" : Path.GetFileName(picture.File);
+            EditorPicture picture = document.Pictures[slot];
+            content.Value(slot.Label, slot == CardPictureSlot.Portrait && !string.IsNullOrEmpty(document.Info.animatedPortrait) ? "Moves, from the game" : EditorPicture.Describe(picture, slot.GetFile(document.Info)), slot.Hint ?? "Pick a picture", () => ShowFiles(book, document, slot));
         }
 
         internal static void ShowFiles(EditorBook book, CardDocument document, CardPictureSlot slot, bool whole = false)
         {
-            Picker picker = OwnFiles.CreatePicker(slot.Label, EditorStorage.GetImages(CardStorage.Folder), true, path =>
-            {
-                CardPicture picture = CardPicture.LoadFor(slot, path, document.Shape, whole);
-                if (picture == null)
-                {
-                    book.Notify($"{Path.GetFileName(path)} is not a picture");
-                    return;
-                }
-                document.SetPicture(slot, picture);
-                book.Rebuild();
-            });
-
-            if (document.Pictures[slot] != null)
-            {
-                System.Action<PickerOption> pick = picker.Pick;
-                picker.Options.Insert(0, new PickerOption(string.Empty, "None"));
-                picker.Pick = option =>
-                {
-                    if (option.Id.Length > 0)
-                    {
-                        pick(option);
-                        return;
-                    }
-                    document.SetPicture(slot, null);
-                    book.Rebuild();
-                };
-            }
-            book.Show(picker);
+            PictureFiles.Show(book, slot.Label, CardStorage.Folder, path => slot.Load(path, document.Shape, whole), document.Pictures[slot], picture => document.SetPicture(slot, picture));
         }
 
         private void ShowDecals()
         {
             Book.Show(OwnFiles.CreatePicker("Decal", EditorStorage.GetImages(CardStorage.Folder), true, path =>
             {
-                CardPicture decal = CardPicture.Load(path);
+                EditorPicture decal = EditorPicture.Load(path);
                 if (decal == null)
                 {
                     Book.Notify($"{Path.GetFileName(path)} is not a picture");

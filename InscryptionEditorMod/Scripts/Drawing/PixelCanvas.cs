@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace InscryptionEditorMod.Cards.Drawing
+namespace InscryptionEditorMod.Drawing
 {
     /// <summary>
     /// Where everything that is drawn is repeated.
@@ -119,7 +119,7 @@ namespace InscryptionEditorMod.Cards.Drawing
         public void DrawLine(Vector2Int from, Vector2Int to, int size, Color32 color)
         {
             List<Vector2Int> brush = GetBrush(size);
-            int steps = Mathf.Max(1, Mathf.Max(Mathf.Abs(to.x - from.x), Mathf.Abs(to.y - from.y)));
+            int steps = CountSteps(from, to);
             for (int i = 0; i <= steps; i++)
             {
                 Vector2Int center = Vector2Int.RoundToInt(Vector2.Lerp(from, to, i / (float)steps));
@@ -134,6 +134,9 @@ namespace InscryptionEditorMod.Cards.Drawing
             }
             Show();
         }
+
+        /// <summary>How many pixels a line is long, at least 1.</summary>
+        public static int CountSteps(Vector2Int from, Vector2Int to) => Mathf.Max(1, Mathf.Max(Mathf.Abs(to.x - from.x), Mathf.Abs(to.y - from.y)));
 
         public void EraseLine(Vector2Int from, Vector2Int to, int size) => DrawLine(from, to, size, Empty);
 
