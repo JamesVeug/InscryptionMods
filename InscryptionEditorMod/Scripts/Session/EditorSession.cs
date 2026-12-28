@@ -6,6 +6,7 @@ using InscryptionEditorMod.Cards;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Encounters;
 using InscryptionEditorMod.Regions;
+using InscryptionEditorMod.Sigils;
 using InscryptionEditorMod.StarterDecks;
 using InscryptionEditorMod.Testing;
 using InscryptionEditorMod.Tribes;
@@ -62,7 +63,7 @@ namespace InscryptionEditorMod.Session
             TestBench.Reset();
             returnScene = SceneLoader.ActiveSceneName;
             Active = true;
-            Types = new List<EditorType> { new RegionEditor(), new CardEditor(), new TribeEditor(), new StarterDeckEditor(), new EncounterEditor() };
+            Types = new List<EditorType> { new RegionEditor(), new CardEditor(), new SigilEditor(), new TribeEditor(), new StarterDeckEditor(), new EncounterEditor() };
             Types[0].CreateNew();
             LoadTable();
         }
@@ -94,6 +95,11 @@ namespace InscryptionEditorMod.Session
             Singleton<GameFlowManager>.Instance.enabled = false;
             PauseMenu.pausingDisabled = false;
             AudioController.Instance.StopAllLoops();
+
+            foreach (EditorType type in Types)
+            {
+                type.Close();
+            }
 
             // Still active here, so nothing of the throwaway run can be written while the real save is loaded
             ModdedNumbers numbers = new ModdedNumbers();

@@ -73,6 +73,11 @@ namespace InscryptionEditorMod.Editing
             return text.Length == 0 ? text : char.ToUpper(text[0]) + text.Substring(1);
         }
 
+        /// <summary>
+        /// Makes these lists again, after a sigil has been added or changed.
+        /// </summary>
+        public static void ForgetSigils() => sigils = specialAbilities = statIcons = null;
+
         /// <summary>What a card does without showing a sigil for it.</summary>
         public static List<PickerOption> GetSpecialAbilities()
         {

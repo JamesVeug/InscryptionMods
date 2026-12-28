@@ -1,11 +1,11 @@
-Make and edit cards, starter decks and regions inside the game, and see every change at once. Pick **Editor** in the menu of Kaycee's Mod. Your runs and your save are not touched.
+Make and edit cards, sigils, tribes, starter decks, encounters and regions inside the game, and see every change at once. Pick **Editor** in the menu of Kaycee's Mod. Your runs and your save are not touched.
 
 Everything is saved as [JSONLoader](https://thunderstore.io/c/inscryption/p/MADH95Mods/JSONCardLoader/) files. Players need JSONLoader 2.8.0 or later to use them, but not this editor.
 
 ## Start
 
-1. Fill in the **short name** of your mod on the first page. It goes in front of the names of your cards and decks, so they never clash with those of other mods.
-2. Pick **Regions**, **Cards** or **Starter Decks**.
+1. Fill in the **short name** of your mod on the first page. It goes in front of the names of what you make, so they never clash with those of other mods.
+2. Pick **Regions**, **Cards**, **Sigils**, **Tribes**, **Starter Decks** or **Encounters**.
 3. Start with **New**, or **Open...** any that is in the game. Those of the game and of mods open as a copy, the original stays as it is.
 4. **Save**. It is in the game right away.
 
@@ -71,6 +71,21 @@ Plays a battle with the card as it is now, saved or not. No candle is lost, and 
 - Use only this card, one of 10 decks, or your own. Each deck has a version for every region and for the final boss.
 - The same seed draws the same cards, to compare two versions of a card.
 
+## Sigils
+
+A sigil is a list of *when this happens, do that*. It lies on the table on a card, with its page of the rulebook. Next to it you see how it looks when a card gets it from the sacrificial stones or a totem.
+
+- **Sigil**: name, what the rulebook says, and what kind it is: a sigil, a hidden ability, or a number that changes in the game like that of the Ant.
+- **Effect**: pick when something happens, for which cards, and what the sigil does then: give cards, damage a slot, change power and health, move, attack, let the player pick a slot... Every field has ready-made choices. **( )** next to it takes any expression, like `([BaseCard.Attack] * 2)`, and there is a list of what can be in one.
+- **Use**: where it can be found, how strong it is, and what a click on it costs.
+- **Icons** and **Draw**: draw the icon, or import a PNG of 49x49. Cards of Act 2 have a small one of 17x17, or 22x10 for a sigil that you click. The card shows an icon in black.
+- **Sandbox**: a table with the card and a button for everything that can happen to it: draw, play, attack, be hit, die, be sacrificed, a turn that starts or ends, a click. Next to it stands what the sigil did, which condition was not true, and what each expression gave.
+- **Try it**: a battle with the sigil on a card, like that of a card.
+
+Any sigil of a mod that is made with JSONLoader opens as a copy with all it does. Sigils of the game, and those that a mod has in code, can't be read: they only give their name, text and icon.
+
+A saved sigil can be picked for your cards on their Sigils page.
+
 ## Tribes
 
 A card with the icon and the card back lie on the table, both large and as small as in the game.
@@ -81,6 +96,7 @@ A card with the icon and the card back lie on the table, both large and as small
 - **Try it**: a choice that offers the tribe, or a battle with its totem and a deck of cards that have it. Cards of the game can have the tribe only in the test.
 
 The game only offers a tribe in a choice when one of its cards can be found in card choices.
+
 ## Starter Decks
 
 The cards of the deck lie on the table. Above them is what players see when they pick a deck for a run: the icon and the small cards of that screen.
@@ -125,7 +141,7 @@ Put them in `BepInEx/plugins/MyMod/Import`. The book has buttons that open the f
 
 ## Share your mod
 
-Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Tribes`, `StarterDecks`, `Encounters`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
+Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Sigils`, `Tribes`, `StarterDecks`, `Encounters`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
 
 Sigils, props, cards, encounters and bosses of other mods are used by name, so add those mods to the dependencies too. A region or an encounter leaves out what is missing, with a warning in the log.
 
