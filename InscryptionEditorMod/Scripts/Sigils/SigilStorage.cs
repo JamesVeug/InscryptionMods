@@ -129,8 +129,8 @@ namespace InscryptionEditorMod.Sigils
         private static bool IsFree(string name, string guid)
         {
             return !File.Exists(GetFilePath(Folder, ToId(guid, name))) && FindOwn(ToId(guid, name)) == null
-                && !AbilityManager.AllAbilities.Exists(a => string.Equals(a.Info.rulebookName, name, StringComparison.OrdinalIgnoreCase))
-                && !SpecialTriggeredAbilityManager.AllSpecialTriggers.Exists(a => string.Equals(a.AbilityName, name, StringComparison.OrdinalIgnoreCase));
+                && !AbilityManager.AllAbilities.Exists(a => string.Equals(a.Info.rulebookName, name, StringComparison.OrdinalIgnoreCase) && !SigilDocument.IsPreview(a.ModGUID, a.Info.rulebookName))
+                && !SpecialTriggeredAbilityManager.AllSpecialTriggers.Exists(a => string.Equals(a.AbilityName, name, StringComparison.OrdinalIgnoreCase) && !SigilDocument.IsPreview(a.ModGUID, a.AbilityName));
         }
 
         /// <summary>

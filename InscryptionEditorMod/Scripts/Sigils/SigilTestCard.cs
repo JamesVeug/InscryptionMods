@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using DiskCardGame;
 using InscryptionAPI.Card;
+using UnityEngine;
 
 namespace InscryptionEditorMod.Sigils
 {
@@ -24,7 +26,6 @@ namespace InscryptionEditorMod.Sigils
         public static CardInfo Create(SigilDocument document)
         {
             CardInfo card = CardLoader.GetCardByName(CardManager.AllCardsCopy.Exists(a => a.name == document.TestCard) ? document.TestCard : Usual);
-            card.name = Name;
             switch (document.Kind)
             {
                 case SigilKind.Sigil:
@@ -76,10 +77,26 @@ namespace InscryptionEditorMod.Sigils
         public static CardInfo Register(SigilDocument document)
         {
             Unregister();
-            registered = Create(document);
+
+            registered = CopyToOwnObject(Create(document));
+            registered.name = Name;
             CardManager.Add(Plugin.ModPrefix, registered);
             CardManager.SyncCardList();
             return CardLoader.GetCardByName(registered.name);
+        }
+
+        /// <summary>
+        /// The name belongs to Unity's object, which every copy of a card that the game makes shares with the original. So another name needs another object.
+        /// Unity's own way to copy one would take the values of the original.
+        /// </summary>
+        private static CardInfo CopyToOwnObject(CardInfo card)
+        {
+            CardInfo copy = ScriptableObject.CreateInstance<CardInfo>();
+            foreach (FieldInfo field in typeof(CardInfo).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+            {
+                field.SetValue(copy, field.GetValue(card));
+            }
+            return copy;
         }
 
         public static void Unregister()

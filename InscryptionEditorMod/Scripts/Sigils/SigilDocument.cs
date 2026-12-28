@@ -48,8 +48,8 @@ namespace InscryptionEditorMod.Sigils
         /// <summary>Where the pictures are that actions use, by the name they have in the file.</summary>
         private readonly Dictionary<string, string> actionPictures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
-        /// <summary>What is in the game for the table or a test, or null.</summary>
-        private (string Guid, string Name)? registered;
+        /// <summary>The sigil that is in the game for the table or a test, or null. The same for all documents, because only one is open.</summary>
+        private static (string Guid, string Name)? registered;
 
         /// <summary>Everything in the file. It only changes through <see cref="EditorDocument.Change"/>.</summary>
         public Dictionary<string, object> Tree { get; private set; }
@@ -332,6 +332,11 @@ namespace InscryptionEditorMod.Sigils
         #endregion
 
         #region In the game
+
+        /// <summary>
+        /// It is only in the game to be shown, so its name is still free if it is not saved.
+        /// </summary>
+        public static bool IsPreview(string guid, string name) => registered == (guid, name);
 
         /// <summary>
         /// Puts the sigil in the game as it is now, if it has changed. The file is the one that saving would write.

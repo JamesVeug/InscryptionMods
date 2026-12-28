@@ -11,20 +11,26 @@ namespace InscryptionEditorMod.Sigils
     /// </summary>
     internal class SigilTable
     {
-        private const float PageHeight = 5.2f;
+        private const float PageScale = 0.93f;
 
-        private static readonly Color PaperColor = new Color(0.8f, 0.68f, 0.5f);
+        // Where the game has the text and the icon on its page. The rest of the page is empty
+        private static readonly Rect UsedPart = new Rect(-4.1f, 0.75f, 8.2f, 2.5f);
+
+        private static readonly Vector3 PagePosition = new Vector3(-4.1f, -3.95f, CardStage.Distance);
+        private static readonly Color PaperColor = new Color(0.62f, 0.5f, 0.34f);
 
         private readonly CardStage stage = new CardStage();
 
         private CardView card;
         private Transform pageRoot;
+        private Sprite paper;
         private float aspect;
         private bool drawing;
 
         public void Create()
         {
             stage.Create();
+            CardStage.SetLampShown(false);
             card = new CardView(stage.Root, "With this sigil");
             aspect = 0f;
         }
@@ -47,7 +53,7 @@ namespace InscryptionEditorMod.Sigils
             drawing = nowDrawing;
             aspect = newAspect;
             float left = -CardStage.HalfHeight * aspect;
-            CardStage.Place(card, drawing ? new Vector2(left + 1.1f, -2.9f) : new Vector2(-5.9f, 0.6f), drawing ? 0.95f : 1.95f, 3f);
+            CardStage.Place(card, drawing ? new Vector2(left + 1.1f, -2.9f) : new Vector2(PagePosition.x, 2f), drawing ? 0.95f : 1.6f, 4f);
             if (pageRoot != null)
             {
                 pageRoot.gameObject.SetActive(!drawing);
@@ -82,6 +88,9 @@ namespace InscryptionEditorMod.Sigils
 
             pageRoot = new GameObject("Rulebook Page").transform;
             pageRoot.SetParent(stage.Root, false);
+            pageRoot.localPosition = PagePosition;
+            pageRoot.localScale = Vector3.one * PageScale;
+            AddPaper();
             PageRangeType type = icon == null ? PageRangeType.Abilities : PageRangeType.StatIcons;
             GameObject page = Object.Instantiate(rulebook.bookInfo.pageRanges.Find(a => a.type == type).rangePrefab, pageRoot);
             RuleBookPage content = page.GetComponent<RuleBookPage>();
@@ -93,7 +102,28 @@ namespace InscryptionEditorMod.Sigils
             {
                 content.FillPage(string.Empty, icon.Id.ToString());
             }
+
+            // In the rulebook another camera draws it
+            foreach (Transform part in pageRoot.GetComponentsInChildren<Transform>(true))
+            {
+                part.gameObject.layer = stage.Root.gameObject.layer;
+            }
             pageRoot.gameObject.SetActive(!drawing);
+        }
+
+        private void AddPaper()
+        {
+            if (paper == null)
+            {
+                paper = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
+            }
+            SpriteRenderer renderer = new GameObject("Paper").AddComponent<SpriteRenderer>();
+            renderer.transform.SetParent(pageRoot, false);
+            renderer.transform.localPosition = new Vector3(UsedPart.center.x, UsedPart.center.y, 0.05f);
+            renderer.transform.localScale = new Vector3(UsedPart.width, UsedPart.height, 1f);
+            renderer.sprite = paper;
+            renderer.color = PaperColor;
+            renderer.sortingOrder = -1;
         }
     }
 }

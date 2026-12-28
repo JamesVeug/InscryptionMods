@@ -20,6 +20,9 @@ namespace InscryptionEditorMod.Sigils.Testing
         public string Label;
         public Func<IEnumerator> Run;
 
+        /// <summary>A sigil could react to it.</summary>
+        public bool IsForSigil = true;
+
         public SandboxCause(string id, string label, Func<IEnumerator> run)
         {
             Id = id;
@@ -91,8 +94,8 @@ namespace InscryptionEditorMod.Sigils.Testing
                 },
                 new List<SandboxCause>
                 {
-                    new SandboxCause("resources", "Bones and energy", GiveResources),
-                    new SandboxCause("clear", "Clear the table", Clear)
+                    new SandboxCause("resources", "Bones and energy", GiveResources) { IsForSigil = false },
+                    new SandboxCause("clear", "Clear the table", Clear) { IsForSigil = false }
                 }
             };
         }

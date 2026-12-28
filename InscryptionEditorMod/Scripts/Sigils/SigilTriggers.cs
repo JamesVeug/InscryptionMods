@@ -61,7 +61,7 @@ namespace InscryptionEditorMod.Sigils
             new SigilTrigger { Id = "OnOpponentEndOfTurn", Label = "Leshy's turn ends", Details = "After the attacks. Also when you have the card." },
             new SigilTrigger { Id = "OnCombatStart", Label = "you ring the bell", Details = "Before your cards attack." },
             new SigilTrigger { Id = "OnEnemyCombatStart", Label = "Leshy's cards are going to attack", Details = "Before the first one does." },
-            new SigilTrigger { Id = "OnLoad", Label = "the card is made", Details = "When the card appears, also in your hand. For setting variables with SetVar." },
+            new SigilTrigger { Id = "OnLoad", Label = "the card is made", Details = "When the card appears, also in your hand." },
             new SigilTrigger
             {
                 Id = "Passive", Label = "it is on the board, all the time", OnlyAction = "buffCards",

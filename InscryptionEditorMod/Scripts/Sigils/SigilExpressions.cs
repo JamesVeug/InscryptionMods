@@ -56,7 +56,7 @@ namespace InscryptionEditorMod.Sigils
             ("(HasSpecialAbility([BaseCard], SpecialAbility('Ouroboros')))", "Has a hidden ability", "true or false."),
             ("(ListContains([RandomCardInfo.tribes], Tribe('Canine')))", "Is in a list", "true or false."),
             ("(GetSlot(0, true, 'Card') != null)", "Something about any slot", "The number of the slot, true for Leshy's side, and what to know about it. 'Card.Attack' is the power of the card there."),
-            ("(SetVar('count', 1))", "Remember something", "Afterwards ([count]) gives it, in everything that this card does later."),
+            ("(SetVar('count', 1))", "Remember something", "Afterwards ([count]) gives it, in what the card does at this moment, also the next time."),
             ("(Max(1, 2))", "Calculate more", "Also Min, Abs, Round, Floor, Ceiling, Pow and Sqrt.")
         };
 

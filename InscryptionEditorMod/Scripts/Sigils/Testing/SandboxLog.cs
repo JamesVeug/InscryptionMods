@@ -51,11 +51,13 @@ namespace InscryptionEditorMod.Sigils.Testing
 
         public void AddCause(string text) => Add(text, CauseColor);
 
+        public void AddRemark(string text) => Add(text, ExpressionColor);
+
         public void AddProblem(string text) => Add(text, ErrorColor);
 
         private void OnLogged(ConfigilLogEntry entry)
         {
-            if (entry.Quiet || entry.Behaviour != null && !behaviours.Contains(entry.Behaviour))
+            if (entry.Quiet || entry.Behaviour != null && !behaviours.Exists(a => a.trigger == entry.Behaviour.trigger))
             {
                 return;
             }

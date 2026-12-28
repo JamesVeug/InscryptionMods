@@ -240,7 +240,7 @@ namespace InscryptionEditorMod.Sigils
             ["messageData.length"] = new SigilFieldGuide { Label = "Seconds", Empty = "2", Presets = new[] { "1", "2", "3", "5" }.Select(a => new SigilPreset(a, a)).ToArray(), Hint = "How long it stays" },
             ["messageData.emotion"] = Choice("Emotion", "Neutral", SigilDicts.Emotion.Keys, "Leshy's face and voice"),
             ["messageData.letterAnimation"] = Choice("Letters", "Jitter", SigilDicts.LetterAnimation.Keys, "How the letters move"),
-            ["messageData.speaker"] = Choice("Who", "Single", SigilDicts.Speaker.Keys, "Single is Leshy, or whoever speaks in the battle"),
+            ["messageData.speaker"] = Choice("Who", "Single", SigilDicts.Speaker.Keys.Where(a => a != "NUM_SPEAKERS"), "Single is Leshy, or whoever speaks in the battle"),
 
             ["changeAppearance.targetCard"] = TargetField,
             ["changeAppearance.slot"] = TargetSlotField,

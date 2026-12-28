@@ -22,6 +22,9 @@ namespace InscryptionEditorMod.Sigils.Testing
         private const float Margin = 14f;
         private const int Columns = 2;
 
+        // More than any sigil needs for one cause
+        private const int MaxLines = 500;
+
         // The game ends the battle at 5
         private const int MaxBalance = 5;
 
@@ -118,6 +121,12 @@ namespace InscryptionEditorMod.Sigils.Testing
                     break;
                 }
 
+                if (log.Count - since > MaxLines)
+                {
+                    log.AddProblem("The sigil keeps setting itself off, so it was stopped. This would never end in a battle. Clear the table to go on");
+                    break;
+                }
+
                 if (current is IEnumerator nested && !(current is CustomYieldInstruction))
                 {
                     parts.Push(nested);
@@ -133,9 +142,9 @@ namespace InscryptionEditorMod.Sigils.Testing
                 SandboxCauses.Level();
                 log.AddCause("The scale tipped over, so it was put back");
             }
-            if (log.Count == since)
+            if (log.Count == since && cause.IsForSigil)
             {
-                log.AddProblem("  The sigil did nothing");
+                log.AddRemark("  The sigil did nothing");
             }
             running = null;
         }
