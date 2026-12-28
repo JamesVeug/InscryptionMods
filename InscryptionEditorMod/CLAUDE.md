@@ -83,5 +83,7 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - The game throws on a card with a sigil, hidden ability, style or special number of a mod that is not installed. `UnregisteredCardContent` in the API (branch `james/game_fixes`) leaves those off, for players and for the table. With an older API the table and battles still throw. The document keeps the names.
 - The icon of a starter deck is a `SpriteMask` that cuts it out of one color. The API cuts exactly 35x44 out of the picture, so a smaller one has to be padded.
 - JSONLoader puts `MADH.inscryption.JSONLoader_` in front of the name of a deck. Saves know the deck by that whole name.
+- A deck can be gone when a run with it is retried: the button did nothing then. The API starts the run with the first deck instead, from the branch `james/editor-starter-decks`.
+- Saving a card or a starter deck under another name writes new files and leaves the old ones, so the game has both.
 - `GetFairHand` always gives a card that can be played, if the deck has one that costs no more than a squirrel gives. So the share of playable hands is mostly 100% or 0%, and the number of playable cards says more.
 - The battery and the gems in a battle come from the API, not from the test bench.
