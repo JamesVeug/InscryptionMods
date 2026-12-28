@@ -36,6 +36,13 @@ namespace InscryptionEditorMod.Agents
         {
         }
 
+        /// <summary>
+        /// Takes what only this menu has for a test battle.
+        /// </summary>
+        public virtual void SetTest(AgentArguments arguments)
+        {
+        }
+
         public static string CheckFile(string path) => File.Exists(path) ? path : throw new ArgumentException($"There is no file {path}");
     }
 

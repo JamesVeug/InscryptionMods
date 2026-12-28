@@ -59,7 +59,8 @@ namespace InscryptionEditorMod.Testing
             {
                 battle = editorType.PrepareTest(Setup);
                 Playing = true;
-                cardName = battle.Card.name;
+                cardName = battle.Deck == null ? battle.Card.name : null;
+                Result.Deck = battle.Deck == null ? Result.Deck : battle.Name;
                 node = PrepareRun(battle);
             }
             catch
@@ -78,8 +79,8 @@ namespace InscryptionEditorMod.Testing
             Singleton<ItemsManager>.Instance.UpdateItems(true);
 
             runner = new GameObject("Editor Test").AddComponent<TestRunner>();
-            runner.CardName = battle.Card.DisplayedNameLocalized;
-            runner.Cost = Setup.GiveCost && place == TestPlace.OpeningHand ? battle.Card : null;
+            runner.CardName = battle.Deck == null ? battle.Card.DisplayedNameLocalized : battle.Name;
+            runner.Cost = battle.Deck == null && Setup.GiveCost && place == TestPlace.OpeningHand ? battle.Card : null;
             Singleton<ViewManager>.Instance.SwitchToView(View.Default);
             Singleton<GameFlowManager>.Instance.StartGameStateDirect(GameState.CardBattle, node);
         }
@@ -128,8 +129,35 @@ namespace InscryptionEditorMod.Testing
             RunState run = RunState.Run;
             run.regionTier = Setup.Stage - 1;
             AscensionSaveData.Data.currentRunSeed = Setup.Seed;
-            SaveManager.SaveFile.randomSeed = 0;
+            // The game adds the id of the map node to the seed. Those go up with every map, so the same seed would draw other cards
+            SaveManager.SaveFile.randomSeed = -run.currentNodeId;
 
+            run.consumables.Clear();
+            SaveManager.SaveFile.RiggedDraws.Clear();
+            if (battle.Deck != null)
+            {
+                run.playerDeck = battle.Deck;
+                run.totems = new List<TotemDefinition>();
+                run.consumables.AddRange(battle.Items);
+            }
+            else
+            {
+                AddDeck(run, battle);
+            }
+
+            return new CardBattleNodeData
+            {
+                blueprint = TestOpponents.GetBlueprint(Setup.Opponent),
+                difficulty = Setup.Difficulty,
+                PredefinedStartConditions = new List<EncounterData.StartCondition> { GetStartCondition(battle) }
+            };
+        }
+
+        /// <summary>
+        /// A test deck with the card in it.
+        /// </summary>
+        private static void AddDeck(RunState run, TestBattle battle)
+        {
             string deckName = GetDeck(type.Document);
             TestDeck deck = deckName == TestSetup.OnlyThisCard ? null : TestDecks.Get(deckName);
             run.playerDeck = new DeckInfo();
@@ -143,20 +171,11 @@ namespace InscryptionEditorMod.Testing
                 run.playerDeck.AddCard(CardLoader.GetCardByName(battle.Card.name));
             }
 
-            run.consumables.Clear();
             run.consumables.AddRange(TestDecks.GetItems(deck, Setup.Stage));
-            SaveManager.SaveFile.RiggedDraws.Clear();
             if (place == TestPlace.OpeningHand)
             {
                 SaveManager.SaveFile.RiggedDraws.Add(battle.Card.name);
             }
-
-            return new CardBattleNodeData
-            {
-                blueprint = TestOpponents.GetBlueprint(Setup.Opponent),
-                difficulty = Setup.Difficulty,
-                PredefinedStartConditions = new List<EncounterData.StartCondition> { GetStartCondition(battle) }
-            };
         }
 
         private static EncounterData.StartCondition GetStartCondition(TestBattle battle)
@@ -168,6 +187,10 @@ namespace InscryptionEditorMod.Testing
 
             CardInfo[] board = TestOpponents.GetBoard(Setup.Opponent);
             Array.Copy(board, start.cardsInOpponentSlots, board.Length);
+            if (battle.Deck != null)
+            {
+                return start;
+            }
 
             switch (place)
             {

@@ -14,13 +14,16 @@ namespace InscryptionEditorMod.Pages
     /// </summary>
     public class TryPage : BookPage
     {
-        private const int MaxSeed = 99999;
+        protected const int MaxSeed = 99999;
 
         private static readonly string[] PlaceNames = { "In your opening hand", "On your side", "On Leshy's side", "On your side, evolved" };
 
-        private TestSetup Setup => Document.Test;
+        protected TestSetup Setup => Document.Test;
 
         public override string Title => "Try it";
+
+        /// <summary>One card is tried, not a whole deck.</summary>
+        protected virtual bool TriesCard => true;
 
         public override void Build(PageContent content)
         {
@@ -43,16 +46,27 @@ namespace InscryptionEditorMod.Pages
             {
                 content.ToolToggle("With its cost", Setup.GiveCost, a => Setup.GiveCost = a, "Start with the squirrels, bones, energy and gems it costs");
             }
-            content.Value("Against", TestOpponents.GetLabel(Setup.Opponent), "Dummies, or any encounter", ShowOpponents);
-            if (!TestOpponents.IsDummy(Setup.Opponent))
-            {
-                content.Slider("Difficulty", () => Setup.Difficulty, a => Setup.Difficulty = (int)a, 0f, TestSetup.MaxDifficulty, 1f, null, "The stage below sets it to what the game has there");
-            }
+            AddOpponent(content);
 
             content.Heading("Your deck");
             content.Value("Deck", TestDecks.GetLabel(TestBench.GetDeck(Document)), only == null ? "The card is added to it" : "To play against the card", ShowDecks);
             content.Choice("Stage", TestDecks.StageNames, Setup.Stage - 1, a => Setup.SetStage(a + 1), "How far the deck has grown. Click for the next one");
 
+            AddLuck(content);
+            AddStart(content);
+        }
+
+        protected void AddOpponent(PageContent content)
+        {
+            content.Value("Against", TestOpponents.GetLabel(Setup.Opponent), "Dummies, or any encounter", ShowOpponents);
+            if (!TestOpponents.IsDummy(Setup.Opponent))
+            {
+                content.Slider("Difficulty", () => Setup.Difficulty, a => Setup.Difficulty = (int)a, 0f, TestSetup.MaxDifficulty, 1f, null, "The stage below sets it to what the game has there");
+            }
+        }
+
+        protected void AddLuck(PageContent content)
+        {
             content.Heading("Luck");
             content.TextField("Seed", () => Setup.Seed.ToString(), SetSeed, "The same seed draws the same cards");
             content.Button("Random seed", () =>
@@ -60,20 +74,23 @@ namespace InscryptionEditorMod.Pages
                 Setup.Seed = Random.Range(0, MaxSeed + 1);
                 Book.Rebuild();
             });
+        }
 
+        protected void AddStart(PageContent content)
+        {
             content.Space();
             content.Button("Start the battle", Play, "It does not have to be saved");
             content.Note($"{TestRunner.StopKey} ends the battle at any time. Nothing of it is kept: no candle is lost, and your own runs do not change.");
         }
 
-        private void AddResult(PageContent content, TestResult result)
+        protected void AddResult(PageContent content, TestResult result)
         {
             content.Heading(result.Outcome == TestOutcome.Won ? "You won" : result.Outcome == TestOutcome.Lost ? "You lost" : "Stopped");
             content.Value("Against", result.Opponent);
             content.Value("Deck", result.Deck);
             content.Value("Turns", result.Turns.ToString());
             content.Value("Damage", $"{result.DamageDealt} dealt, {result.DamageTaken} taken");
-            if (Document.OnlyTestPlace == null)
+            if (Document.OnlyTestPlace == null && TriesCard)
             {
                 content.Value("Card played", result.TimesPlayed == 1 ? "once" : $"{result.TimesPlayed} times");
             }

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-An editor inside *Inscryption*, with a menu for each type of thing: **Regions** and **Cards** so far. `PLAN.md` has the other menus; **start one only when James asks for it.** It opens from the menu of Kaycee's Mod only; James decided on 2026-12-28 to leave the main menu alone for now. It saves JSONLoader files, so players need JSONLoader but not this mod.
+An editor inside *Inscryption*, with a menu for each type of thing: **Regions**, **Cards** and **Starter Decks** so far. `PLAN.md` has the other menus; **start one only when James asks for it.** It opens from the menu of Kaycee's Mod only; James decided on 2026-12-28 to leave the main menu alone for now. It saves JSONLoader files, so players need JSONLoader but not this mod.
 
 ## JSONLoader
 
@@ -14,7 +14,7 @@ The editor needs JSONLoader 2.8.0, which is not released: it is the branch `jame
 cd E:\Git\InscryptionJSONLoader && dotnet build JSONLoader.csproj -c Release
 ```
 
-**Everything a saved file needs at play time belongs in that fork, never in the editor**: `V2Code/Region` (applying a region, props and lists of mods that are not installed, own pictures and AssetBundles) and `V2Code/CardLoading.cs` (`Register` adds or replaces a card, `FromCard` makes the file of a card). **Fixes of the game itself go in the API**, not there: the branch `james/game_fixes` of `E:\Git\InscryptionAPI` has those for giant cards, too many props, cards with content of mods that are not installed, and the list of modded tribes (their icons). Until it is released, test with `INSCRYPTION_API=<checkout of that branch> scripts/test_game.sh start`. A new field also goes in its `README.md`, `CHANGELOG.md` and schema. Its files have CRLF line endings, some with a BOM.
+**Everything a saved file needs at play time belongs in that fork, never in the editor**: `V2Code/Region` (applying a region, props and lists of mods that are not installed, own pictures and AssetBundles) and `V2Code/CardLoading.cs` (`Register` adds or replaces a card, `FromCard` makes the file of a card), and `V2Code/StarterDecksData.cs` (`Register` replaces the decks of a file, `FinishLoading` leaves out decks without any installed card). **Fixes of the game itself go in the API**, not there: the branch `james/game_fixes` of `E:\Git\InscryptionAPI` has those for giant cards, too many props, cards with content of mods that are not installed, and the list of modded tribes (their icons). Until it is released, test with `INSCRYPTION_API=<checkout of that branch> scripts/test_game.sh start`. A new field also goes in its `README.md`, `CHANGELOG.md` and schema. Its files have CRLF line endings, some with a BOM.
 
 It also needs API 2.25.0, not released either: with 2.24.1 in the profile it does not compile, because `TribeManager.AllModdedTribes` is new.
 
@@ -55,6 +55,8 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 
 **Cards:** `CardTable` shows `Preview`, a real `CardInfo` made again at every change, in seven `CardView`s that are always there. The small ones wait until a slider rests. Styles never take back what they did to a card, so a `CardView` makes a new card object when they change. `CardDrawPage` is their Draw page. For the whole card, `CardLayers` works out what the game draws below and above a portrait (the cost lies above it, the heart below). All cards are in one folder, `Cards`, as `<prefix>_<name>_card.jldr2`.
 
+**Starter decks:** `StarterDeckTable` shows the cards in `CardView`s, and `StartScreenView` the icon and the small cards, made of the objects of the game's own start screen. `NewRun` lets the game itself make a new run with the deck, in the throwaway run, so its pelts and items count too. `OpeningHands` draws with the game's `Deck.GetFairHand`. `TestBattle.Deck` is for a menu that tries a whole deck instead of a card.
+
 **Drawing** (`Drawing`, for every menu): `DrawPage` draws on a `PixelCanvas`, on the `EditorBook.Board`: a page surface in the space left of the book. A menu makes a subclass that lists its pictures as `DrawSlot`s: size, where the picture is kept, what lies below and above it, ink only or not. Setting one has to be an undo step of the document. Pictures (`EditorPicture`) never change, another picture is another object, so undo can go back. `PictureFiles` is the list to import one.
 
 **Test battles:** `TestBench` starts a real battle in the throwaway run and loads the table again after it. `CardEditor.PrepareTest` writes the card to a temporary folder and registers that file, so a test is of what players get; `EndTest` takes it out again. Decks are in `Testing/Decks.json`, those of the player in `<mod folder>/TestDecks`.
@@ -79,4 +81,7 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - Refreshing a card must not send translations to JSONLoader, because it keeps every one it gets. `CardDocument.UpdatePreview` only passes the English text.
 - The strength of the 10 test decks was never tuned by playing.
 - The game throws on a card with a sigil, hidden ability, style or special number of a mod that is not installed. `UnregisteredCardContent` in the API (branch `james/game_fixes`) leaves those off, for players and for the table. With an older API the table and battles still throw. The document keeps the names.
+- The icon of a starter deck is a `SpriteMask` that cuts it out of one color. The API cuts exactly 35x44 out of the picture, so a smaller one has to be padded.
+- JSONLoader puts `MADH.inscryption.JSONLoader_` in front of the name of a deck. Saves know the deck by that whole name.
+- `GetFairHand` always gives a card that can be played, if the deck has one that costs no more than a squirrel gives. So the share of playable hands is mostly 100% or 0%, and the number of playable cards says more.
 - The battery and the gems in a battle come from the API, not from the test bench.

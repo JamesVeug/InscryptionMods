@@ -11,7 +11,7 @@ Every menu is its own step, in any order, except where "Needs" says otherwise.
 | 3 | Test bench and the 10 decks | medium | 2 | done |
 | 4 | Cards | medium | 3 | done |
 | 5 | Encounters | medium | 3 | waits |
-| 6 | Starter Decks | small | 3 | waits |
+| 6 | Starter Decks | small | 3 | done |
 | 7 | Sigils | large | 4 (its test card) | waits |
 | 8 | Tribes | small | 4 (its test card) | waits |
 | 9 | Bosses | largest | 5, new loader in JSONLoader | waits |
@@ -160,8 +160,9 @@ In `E:\Git\InscryptionJSONLoader`, which still has the region work uncommitted.
 - [ ] Commit and release the region work (2.8.0): the editor depends on it already.
 - [x] `Register(data, directory)` that adds or replaces: regions and cards.
 - [ ] The same for every other type.
+- [x] Starter decks: `Register` that replaces, and export in the form that loads again.
 - [ ] Encounters: the missing difficulty and turn fields.
-- [ ] Starter decks and tribes: export in the form that loads again.
+- [ ] Tribes: export in the form that loads again.
 - [ ] Sigils: `actionOrder` for one sigil only.
 - [ ] New loaders: boss, dialogue, pelt, death card, boon, challenge.
 

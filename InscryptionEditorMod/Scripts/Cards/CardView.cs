@@ -43,6 +43,9 @@ namespace InscryptionEditorMod.Cards
         /// <summary>What the card looks like now, without the light on the table. Null before it is shown.</summary>
         public Texture Picture => card == null ? null : card.StatsLayer.Material.mainTexture;
 
+        /// <summary>For places that are not needed now.</summary>
+        public bool Shown { set => holder.gameObject.SetActive(value); }
+
         /// <param name="title">Null for no caption.</param>
         public CardView(Transform root, string title)
         {

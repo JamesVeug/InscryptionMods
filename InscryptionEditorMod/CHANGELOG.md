@@ -5,6 +5,7 @@ New:
 - **Cards**: make, copy and edit them on the table: power, health, cost, sigils, tribes, pictures, and what a card evolves into, leaves behind or has inside
 - Draw portraits and emissions in the game, in the usual size or over the whole card, with any color and a mirror: left and right, top and bottom, or both
 - Giant cards like The Moon, with a picture of your own
+- **Starter decks**: make, copy and edit them, with an icon that you draw, import or take from another deck. See opening hands next to those of the game's decks, and play a first battle with what the game adds to a new run
 - What sigils, tribes and traits do is shown where you pick them. Sigils can be limited to those of the game or of mods
 - Try a card in a battle before you save it: in your hand, on the board, on Leshy's side or evolved, against dummies or any encounter
 - 10 decks to test with, each with a version for every region, and your own

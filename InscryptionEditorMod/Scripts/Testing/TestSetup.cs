@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DiskCardGame;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -61,5 +62,14 @@ namespace InscryptionEditorMod.Testing
 
         /// <summary>What the card grows into.</summary>
         public CardInfo Evolution;
+
+        /// <summary>All the cards of the player, for a menu that tries a deck. There is no card then.</summary>
+        public DeckInfo Deck;
+
+        /// <summary>What is in the pack with that deck.</summary>
+        public List<string> Items;
+
+        /// <summary>What that deck is called.</summary>
+        public string Name;
     }
 }
