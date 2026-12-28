@@ -71,6 +71,13 @@ namespace InscryptionEditorMod.Editing
         public abstract void Leave();
 
         /// <summary>
+        /// Called when the editor closes, also for a menu that is not on the table. Takes out of the game what was only there to be edited.
+        /// </summary>
+        public virtual void Close()
+        {
+        }
+
+        /// <summary>
         /// Called every frame while this is on the table.
         /// </summary>
         /// <param name="mouseInUse">The mouse is on the book, or the player is typing.</param>

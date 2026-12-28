@@ -240,9 +240,9 @@ namespace InscryptionEditorMod.Book
         /// <summary>
         /// Lets the player type into a text on the page.
         /// </summary>
-        public void Type(TextMeshPro text, string value, Action<string> commit)
+        public void Type(TextMeshPro text, string value, Action<string> commit, int maxLength = 400)
         {
-            typing = new TextEntry(text, value, commit);
+            typing = new TextEntry(text, value, commit, maxLength: maxLength);
         }
 
         /// <summary>

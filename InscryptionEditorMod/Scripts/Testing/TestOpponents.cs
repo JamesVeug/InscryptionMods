@@ -15,6 +15,7 @@ namespace InscryptionEditorMod.Testing
     internal static class TestOpponents
     {
         public const string Wall = "Wall";
+        public const string Nothing = "Nothing";
 
         // Enough for a battle that is played slowly
         private const int DummyTurns = 20;
@@ -33,7 +34,7 @@ namespace InscryptionEditorMod.Testing
 
         private static readonly Dictionary<string, Dummy> Dummies = new Dictionary<string, Dummy>
         {
-            ["Nothing"] = new Dummy { Label = "Nothing", Hint = "Empty table: every attack hits Leshy" },
+            [Nothing] = new Dummy { Label = "Nothing", Hint = "Empty table: every attack hits Leshy" },
             [Wall] = new Dummy { Label = "A wall", Hint = "Four boulders that do not attack", Board = new[] { "Boulder", "Boulder", "Boulder", "Boulder" } },
             ["Attackers"] = new Dummy { Label = "Attackers", Hint = "Wolves, two at first", Attacker = "Wolf" },
             ["Fliers"] = new Dummy { Label = "Fliers", Hint = "Ravens, which attack over your cards", Attacker = "Raven" },

@@ -5,6 +5,7 @@ using InscryptionAPI.Saves;
 using InscryptionEditorMod.Cards;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Regions;
+using InscryptionEditorMod.Sigils;
 using InscryptionEditorMod.Testing;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -59,7 +60,7 @@ namespace InscryptionEditorMod.Session
             TestBench.Reset();
             returnScene = SceneLoader.ActiveSceneName;
             Active = true;
-            Types = new List<EditorType> { new RegionEditor(), new CardEditor() };
+            Types = new List<EditorType> { new RegionEditor(), new CardEditor(), new SigilEditor() };
             Types[0].CreateNew();
             LoadTable();
         }
@@ -92,9 +93,16 @@ namespace InscryptionEditorMod.Session
             PauseMenu.pausingDisabled = false;
             AudioController.Instance.StopAllLoops();
 
+            foreach (EditorType type in Types)
+            {
+                type.Close();
+            }
+
             // Still active here, so nothing of the throwaway run can be written while the real save is loaded
+            ModdedNumbers numbers = new ModdedNumbers();
             ModdedSaveManager_IsSystemDirty.SetValue(null, false);
             SaveManager.LoadFromFile();
+            ModdedSaveManager_IsSystemDirty.SetValue(null, numbers.Restore());
 
             Current = null;
             Types = new List<EditorType>();
