@@ -91,7 +91,7 @@ namespace InscryptionEditorMod.Editing
         }
 
         /// <returns>What is wrong with the name, or null if the document has it now.</returns>
-        public string Rename(string text)
+        public virtual string Rename(string text)
         {
             string name = ToValidName(text);
             if (name == Name)

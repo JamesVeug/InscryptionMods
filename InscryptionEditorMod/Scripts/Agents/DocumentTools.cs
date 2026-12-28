@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Testing;
 using TinyJson;
 
 namespace InscryptionEditorMod.Agents
@@ -33,6 +34,13 @@ namespace InscryptionEditorMod.Agents
         }
 
         public virtual void View(AgentArguments arguments)
+        {
+        }
+
+        /// <summary>
+        /// Takes over what only this menu can set for a test.
+        /// </summary>
+        public virtual void SetTest(AgentArguments arguments, TestSetup setup)
         {
         }
 

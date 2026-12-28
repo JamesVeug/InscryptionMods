@@ -55,7 +55,13 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 
 **Cards:** `CardTable` shows `Preview`, a real `CardInfo` made again at every change, in seven `CardView`s that are always there. The small ones wait until a slider rests. Styles never take back what they did to a card, so a `CardView` makes a new card object when they change. `CardDrawPage` is their Draw page. For the whole card, `CardLayers` works out what the game draws below and above a portrait (the cost lies above it, the heart below). All cards are in one folder, `Cards`, as `<prefix>_<name>_card.jldr2`.
 
+**Tribes:** `TribeTable` shows the icon on a card and the card back. The tribe is not in the game before it is saved or tested, so `PreviewIcon` draws the icon on the cards of the table. `Name` (`<prefix>_<id>`) is what cards and runs refer to: it follows the displayed name until the first save and never changes after that. `TribeDocument.Cards` are the player's own cards that have the tribe; saving the tribe writes the changed ones through `OwnCards`. For a test, cards get the tribe only in `CardManager.AllCardsCopy`, which `EndTest` makes again. All tribes are in one folder, `Tribes`.
+
+**The table of the cards** (`Cards/CardStage`, for every menu that shows cards) has the light, the camera and the places of `CardView`s.
+
 **Drawing** (`Drawing`, for every menu): `DrawPage` draws on a `PixelCanvas`, on the `EditorBook.Board`: a page surface in the space left of the book. A menu makes a subclass that lists its pictures as `DrawSlot`s: size, where the picture is kept, what lies below and above it, ink only or not. Setting one has to be an undo step of the document. Pictures (`EditorPicture`) never change, another picture is another object, so undo can go back. `PictureFiles` is the list to import one.
+
+**Tests of something else than one card:** `TestBattle` can have a title, a list of cards for the deck, a totem, and an event of the map (`Event`) that is played instead of a battle. `TestSetup.Event` says which one the player wants. An event ends when the game goes back to the map (`TestPatches`), and the result is the cards it gave.
 
 **Test battles:** `TestBench` starts a real battle in the throwaway run and loads the table again after it. `CardEditor.PrepareTest` writes the card to a temporary folder and registers that file, so a test is of what players get; `EndTest` takes it out again. Decks are in `Testing/Decks.json`, those of the player in `<mod folder>/TestDecks`.
 
@@ -80,3 +86,6 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - The strength of the 10 test decks was never tuned by playing.
 - The game throws on a card with a sigil, hidden ability, style or special number of a mod that is not installed. `UnregisteredCardContent` in the API (branch `james/game_fixes`) leaves those off, for players and for the table. With an older API the table and battles still throw. The document keeps the names.
 - The battery and the gems in a battle come from the API, not from the test bench.
+- **Never destroy a `CardInfo` that came from `CardLoader`.** `CardInfo.Clone` copies the managed part only, so the clone shares its Unity object with the original: destroying it crashes the game later. Its lists are shared too: give a clone a new list instead of changing the one it has.
+- The API keeps the numbers of what mods add (tribes, sigils) in the save. Closing the editor loads the real save, so `ModdedNumbers` puts the new ones back in. Without that, a new tribe gets the number of an old one in the next start.
+- The game leaves a tribe out of the choices until a card of it can be found in card choices.

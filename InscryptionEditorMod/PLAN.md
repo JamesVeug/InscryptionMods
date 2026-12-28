@@ -13,7 +13,7 @@ Every menu is its own step, in any order, except where "Needs" says otherwise.
 | 5 | Encounters | medium | 3 | waits |
 | 6 | Starter Decks | small | 3 | waits |
 | 7 | Sigils | large | 4 (its test card) | waits |
-| 8 | Tribes | small | 4 (its test card) | waits |
+| 8 | Tribes | small | 4 (its test card) | done, without the list of traits |
 | 9 | Bosses | largest | 5, new loader in JSONLoader | waits |
 | 10 | Regions: play its battles and boss | small | 3 | waits |
 | 11+ | The further menus | see below | 3 | waits |
@@ -128,6 +128,7 @@ These are drafts from `InscryptionMCP\STRATEGIES.md`. **They have not been playe
 ### Tribes
 - **Edit:** name, icon, card back for a choice of this tribe, whether it can be offered in card choices and as a totem top. Traits are only a name, so they are a list on the same page.
 - **Test:** the icon on a card, large and at the size of the game; a card choice by tribe that offers it; a battle with a totem of that tribe and a deck of cards that have it.
+- **Done 2026-12-28**, except traits. JSONLoader and the API have it on their branches `james/editor-tribes`.
 - **JSONLoader first:** export in the form that loads again. The API cannot remove a tribe, so changing one replaces its pictures in place.
 
 ### Regions (exists)
@@ -162,6 +163,7 @@ In `E:\Git\InscryptionJSONLoader`, which still has the region work uncommitted.
 - [ ] The same for every other type.
 - [ ] Encounters: the missing difficulty and turn fields.
 - [ ] Starter decks and tribes: export in the form that loads again.
+- [x] Tribes: that export, `Register`, a field for totem tops and one for the displayed name.
 - [ ] Sigils: `actionOrder` for one sigil only.
 - [ ] New loaders: boss, dialogue, pelt, death card, boon, challenge.
 

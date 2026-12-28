@@ -27,6 +27,21 @@ namespace InscryptionEditorMod.Testing
         }
 
         /// <summary>
+        /// The same after an event of the map.
+        /// </summary>
+        [HarmonyPatch(typeof(GameFlowManager), nameof(GameFlowManager.TransitionToGameState))]
+        [HarmonyPrefix]
+        private static bool TransitionToGameState(GameState gameState)
+        {
+            if (!TestBench.Playing || gameState != GameState.Map)
+            {
+                return true;
+            }
+            TestBench.Finish(TestOutcome.Done);
+            return false;
+        }
+
+        /// <summary>
         /// Losing blows out a candle, and the last one ends the run.
         /// </summary>
         [HarmonyPatch(typeof(Part1GameFlowManager), nameof(Part1GameFlowManager.PlayerLostBattleSequence))]

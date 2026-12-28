@@ -6,7 +6,10 @@ namespace InscryptionEditorMod.Testing
     {
         Won,
         Lost,
-        Stopped
+        Stopped,
+
+        /// <summary>For an event, which can't be won or lost.</summary>
+        Done
     }
 
     /// <summary>
@@ -15,6 +18,9 @@ namespace InscryptionEditorMod.Testing
     public class TestResult
     {
         public TestOutcome Outcome;
+
+        /// <summary>What came out of an event. Null for a battle.</summary>
+        public string Event;
         public string Deck;
         public string Opponent;
         public int Turns;
@@ -24,7 +30,7 @@ namespace InscryptionEditorMod.Testing
         /// <summary>The player's cards that died, without squirrels and sacrifices.</summary>
         public List<string> Died = new List<string>();
 
-        /// <summary>How often the card that is tried was played.</summary>
+        /// <summary>How often a card that is tried was played.</summary>
         public int TimesPlayed;
     }
 }

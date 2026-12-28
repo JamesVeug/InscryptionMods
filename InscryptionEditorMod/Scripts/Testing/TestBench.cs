@@ -17,6 +17,10 @@ namespace InscryptionEditorMod.Testing
     internal static class TestBench
     {
         private const int CopiesOfOnlyCard = 4;
+
+        /// <summary>The least cards in a deck of nothing but the ones that are tried.</summary>
+        private const int MinOnlyCards = 8;
+
         private const string Sacrifice = "Squirrel";
 
         private static EditorType type;
@@ -31,8 +35,11 @@ namespace InscryptionEditorMod.Testing
         /// <summary>How the last battle went, or null.</summary>
         public static TestResult Result { get; private set; }
 
-        /// <summary>The name of the card that is tried.</summary>
-        private static string cardName;
+        /// <summary>The names of the cards that are tried.</summary>
+        private static List<string> cardNames;
+
+        /// <summary>How many cards the deck has before an event. Null for a battle.</summary>
+        private static int? deckSize;
 
         /// <summary>Where it starts.</summary>
         private static TestPlace place;
@@ -59,8 +66,13 @@ namespace InscryptionEditorMod.Testing
             {
                 battle = editorType.PrepareTest(Setup);
                 Playing = true;
-                cardName = battle.Card.name;
+                if (battle.Cards != null && Setup.Deck == TestSetup.OnlyThisCard)
+                {
+                    Result.Deck = "Only cards to try";
+                }
+                cardNames = (battle.Cards ?? new List<CardInfo> { battle.Card }).Select(a => a.name).ToList();
                 node = PrepareRun(battle);
+                deckSize = battle.Event == null ? (int?)null : RunState.Run.playerDeck.Cards.Count;
             }
             catch
             {
@@ -78,10 +90,10 @@ namespace InscryptionEditorMod.Testing
             Singleton<ItemsManager>.Instance.UpdateItems(true);
 
             runner = new GameObject("Editor Test").AddComponent<TestRunner>();
-            runner.CardName = battle.Card.DisplayedNameLocalized;
+            runner.CardName = battle.Title ?? battle.Card.DisplayedNameLocalized;
             runner.Cost = Setup.GiveCost && place == TestPlace.OpeningHand ? battle.Card : null;
             Singleton<ViewManager>.Instance.SwitchToView(View.Default);
-            Singleton<GameFlowManager>.Instance.StartGameStateDirect(GameState.CardBattle, node);
+            Singleton<GameFlowManager>.Instance.StartGameStateDirect(battle.Event == null ? GameState.CardBattle : GameState.SpecialCardSequence, (NodeData)battle.Event ?? node);
         }
 
         /// <summary>
@@ -102,6 +114,7 @@ namespace InscryptionEditorMod.Testing
 
             Result.Outcome = outcome;
             Result.Turns = Singleton<TurnManager>.Instance.TurnNumber;
+            Result.Event = deckSize == null ? null : string.Join(", ", RunState.Run.playerDeck.Cards.Skip(deckSize.Value).Select(GameLists.GetCardName));
             Object.Destroy(runner.gameObject);
             Playing = false;
             type.EndTest();
@@ -138,9 +151,17 @@ namespace InscryptionEditorMod.Testing
             {
                 TestDecks.AddTo(run, deck, Setup.Stage);
             }
-            for (int i = 0; i < (IsLeshysOnly(type.Document) ? 0 : deck == null ? CopiesOfOnlyCard : 1); i++)
+            for (int i = 0; i < (IsLeshysOnly(type.Document) || battle.Cards != null ? 0 : deck == null ? CopiesOfOnlyCard : 1); i++)
             {
                 run.playerDeck.AddCard(CardLoader.GetCardByName(battle.Card.name));
+            }
+            for (int i = 0; battle.Cards != null && (i == 0 || deck == null && run.playerDeck.Cards.Count < MinOnlyCards); i++)
+            {
+                battle.Cards.ForEach(a => run.playerDeck.AddCard(CardLoader.GetCardByName(a.name)));
+            }
+            if (battle.Totem != null)
+            {
+                run.totems = new List<TotemDefinition> { battle.Totem };
             }
 
             run.consumables.Clear();
@@ -237,7 +258,7 @@ namespace InscryptionEditorMod.Testing
 
         public static void CountPlayed(PlayableCard card)
         {
-            if (Playing && !card.OpponentCard && card.Info.name == cardName)
+            if (Playing && !card.OpponentCard && cardNames.Contains(card.Info.name))
             {
                 Result.TimesPlayed++;
             }

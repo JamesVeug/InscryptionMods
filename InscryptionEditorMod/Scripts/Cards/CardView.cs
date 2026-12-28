@@ -105,10 +105,32 @@ namespace InscryptionEditorMod.Cards
             adjust?.Invoke(renderInfo);
             card.SetInfo(info);
 
+            SetCaption(remark);
+        }
+
+        private void SetCaption(string remark)
+        {
             if (caption != null)
             {
                 caption.text = string.IsNullOrEmpty(remark) ? title : $"{title}\n<size=85%><alpha=#B0>{remark}";
             }
+        }
+
+        /// <summary>
+        /// Shows the card face down, like one that is still to be chosen.
+        /// </summary>
+        /// <param name="info">Any card. Nothing of it can be seen.</param>
+        public void ShowBack(CardInfo info, Texture back, string remark = null)
+        {
+            if (card == null)
+            {
+                Show(info);
+                card.SetFaceDown(true, true);
+            }
+            // The game shows it mirrored, which gives an empty card if the texture does not repeat
+            back.wrapMode = TextureWrapMode.Repeat;
+            card.SetCardback(back);
+            SetCaption(remark);
         }
 
         /// <summary>

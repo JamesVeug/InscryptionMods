@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DiskCardGame;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -45,6 +46,9 @@ namespace InscryptionEditorMod.Testing
 
         public int Seed = Random.Range(0, 100000);
 
+        /// <summary>What is played instead of a battle, for a menu that has that. Null for a battle.</summary>
+        public string Event;
+
         public void SetStage(int stage)
         {
             Stage = Mathf.Clamp(stage, 1, MaxStage);
@@ -61,5 +65,17 @@ namespace InscryptionEditorMod.Testing
 
         /// <summary>What the card grows into.</summary>
         public CardInfo Evolution;
+
+        /// <summary>What is tried, if that is not the card.</summary>
+        public string Title;
+
+        /// <summary>Everything that goes in the deck, if that is more than the card.</summary>
+        public List<CardInfo> Cards;
+
+        /// <summary>Instead of the totem of the deck.</summary>
+        public TotemDefinition Totem;
+
+        /// <summary>An event of the map to play instead of a battle.</summary>
+        public SpecialNodeData Event;
     }
 }

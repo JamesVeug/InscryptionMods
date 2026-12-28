@@ -231,6 +231,15 @@ namespace InscryptionEditorMod.Cards
             });
         }
 
+        /// <summary>
+        /// Takes over what another menu has changed in the file of this card. That is nothing to undo or to save here.
+        /// </summary>
+        public void SetTribe(string tribe, bool has)
+        {
+            Info.tribes = Info.tribes.Where(a => a != tribe).Concat(has ? new[] { tribe } : new string[0]).ToArray();
+            RefreshAll();
+        }
+
         public override string ToValidName(string text) => CardStorage.ToValidName(text, Info.modPrefix);
 
         public override string CheckNewName(string name) => CardStorage.CheckNewName(name, Info.modPrefix);

@@ -57,6 +57,17 @@ Plays a battle with the card as it is now, saved or not. No candle is lost, and 
 - Use only this card, one of 10 decks, or your own. Each deck has a version for every region and for the final boss.
 - The same seed draws the same cards, to compare two versions of a card.
 
+## Tribes
+
+A card with the icon and the card back lie on the table, both large and as small as in the game.
+
+- **Tribe**: name, and whether it is offered in a choice between tribes and as a totem top. You can always change the name. The id is what cards know the tribe by, so it stays once the tribe is saved.
+- **Pictures** and **Draw**: draw the icon and the card back, or use your own PNG. The icon is 109x149 with a see-through background, the card back 125x190. Without a card back, one is made from the icon.
+- **Cards**: which of your own cards have the tribe. They change when you save it. You can also pick the tribe for a card on its Kind page in **Cards**.
+- **Try it**: a choice that offers the tribe, or a battle with its totem and a deck of cards that have it. Cards of the game can have the tribe only in the test.
+
+The game only offers a tribe in a choice when one of its cards can be found in card choices.
+
 ## Regions
 
 - **Map**: the picture on the scroll, its tint and brightness, and what glows in the dark. Use the map of another region or your own PNG, or paint on the map.
@@ -75,7 +86,7 @@ Put them in `BepInEx/plugins/MyMod/Import`. The book has buttons that open the f
 
 ## Share your mod
 
-Everything is in `BepInEx/plugins/MyMod`: `Cards`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
+Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Tribes`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
 
 Sigils, props, cards, encounters and bosses of other mods are used by name, so add those mods to the dependencies too. A region leaves out what is missing, with a warning in the log.
 

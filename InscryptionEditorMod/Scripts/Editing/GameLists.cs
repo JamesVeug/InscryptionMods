@@ -107,7 +107,7 @@ namespace InscryptionEditorMod.Editing
             return ((Tribe[])Enum.GetValues(typeof(Tribe))).Where(a => a != Tribe.None && a != Tribe.NUM_TRIBES)
                 .Concat(TribeManager.NewTribesTypes)
                 .Distinct()
-                .Select(a => new PickerOption(Id(a), Names.WithoutGuid(Id(a)), Id(a), () => KindTexts.GetIcon(a, IsModded(a))) { Details = KindTexts.Describe(a, IsModded(a)) }).ToList();
+                .Select(a => new PickerOption(Id(a), KindTexts.GetName(a, IsModded(a)), Id(a), () => KindTexts.GetIcon(a, IsModded(a))) { Details = KindTexts.Describe(a, IsModded(a)) }).ToList();
         }
 
         /// <returns>Null if it is not known or has no icon.</returns>
