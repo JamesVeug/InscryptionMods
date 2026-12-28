@@ -105,7 +105,7 @@ namespace InscryptionEditorMod.Sigils
             },
             ["gainCurrency"] = new SigilActionGuide
             {
-                Label = "Give bones, energy or teeth", Details = "A number below 0 takes bones or energy away. That does not work for teeth.",
+                Label = "Give bones, energy or teeth", Details = "A number below 0 takes them away.",
                 Create = () => SigilPresets.Node("bones", "1"), Summarize = DescribeCurrency
             },
             ["showMessage"] = new SigilActionGuide
@@ -233,8 +233,8 @@ namespace InscryptionEditorMod.Sigils
 
             ["gainCurrency.bones"] = new SigilFieldGuide { Label = "Bones", Empty = "None", Presets = SigilPresets.Numbers, Hint = "Below 0 takes them away" },
             ["gainCurrency.energy"] = new SigilFieldGuide { Label = "Energy", Empty = "None", Presets = SigilPresets.Numbers, Hint = "Never more than there is room for" },
-            ["gainCurrency.maxEnergy"] = new SigilFieldGuide { Label = "Room for energy", Empty = "None", Presets = SigilPresets.Numbers, Hint = "How much energy fits, up to 6. Not below 0" },
-            ["gainCurrency.foils"] = new SigilFieldGuide { Label = "Teeth", Empty = "None", Presets = SigilPresets.Numbers, Hint = "Money for the Trapper. Not below 0" },
+            ["gainCurrency.maxEnergy"] = new SigilFieldGuide { Label = "Room for energy", Empty = "None", Presets = SigilPresets.Numbers, Hint = "How much energy fits, up to 6. Below 0 takes room away" },
+            ["gainCurrency.foils"] = new SigilFieldGuide { Label = "Teeth", Empty = "None", Presets = SigilPresets.Numbers, Hint = "Money for the Trapper. Below 0 takes them away" },
 
             ["messageData.message"] = new SigilFieldGuide { Label = "Text", Empty = "Nothing", Hint = "Can have expressions in it, like: That did ([DamageAmount]) damage" },
             ["messageData.length"] = new SigilFieldGuide { Label = "Seconds", Empty = "2", Presets = new[] { "1", "2", "3", "5" }.Select(a => new SigilPreset(a, a)).ToArray(), Hint = "How long it stays" },

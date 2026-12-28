@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 namespace InscryptionEditorMod.Sigils
 {
     /// <summary>
-    /// The sigil on a card, and its page of the rulebook next to it.
+    /// The sigil on a card, how it looks when a card gets it during a run, and its page of the rulebook.
     /// </summary>
     internal class SigilTable
     {
@@ -19,9 +19,23 @@ namespace InscryptionEditorMod.Sigils
         private static readonly Vector3 PagePosition = new Vector3(-4.1f, -3.95f, CardStage.Distance);
         private static readonly Color PaperColor = new Color(0.62f, 0.5f, 0.34f);
 
+        // The card is a little larger than the ones next to it
+        private static readonly Vector2 CardPosition = new Vector2(-6.85f, 2.1f);
+        private const float CardScale = 1.6f;
+        private const float MergedLeft = -4.9f;
+        private const float MergedGap = 1.76f;
+        private const float MergedScale = 1.25f;
+        private const float DrawingGap = 1.2f;
+        private const float DrawingScale = 0.85f;
+
         private readonly CardStage stage = new CardStage();
 
         private CardView card;
+        private CardView stones;
+        private CardView totem;
+        private CardView mycologists;
+        private CardView[] merged;
+        private CardModificationInfo mycologistsChange;
         private Transform pageRoot;
         private Sprite paper;
         private float aspect;
@@ -32,6 +46,13 @@ namespace InscryptionEditorMod.Sigils
             stage.Create();
             CardStage.SetLampShown(false);
             card = new CardView(stage.Root, "With this sigil");
+            stones = new CardView(stage.Root, "From the stones");
+            totem = new CardView(stage.Root, "From a totem");
+            mycologists = new CardView(stage.Root, "From the Mycologists");
+            merged = new[] { stones, totem, mycologists };
+
+            // Every time the game makes one it has other blood
+            mycologistsChange = null;
             aspect = 0f;
         }
 
@@ -41,7 +62,7 @@ namespace InscryptionEditorMod.Sigils
             pageRoot = null;
         }
 
-        /// <param name="nowDrawing">A picture is being drawn at the left, so the card goes below it.</param>
+        /// <param name="nowDrawing">A picture is being drawn at the left, so the cards go below it.</param>
         public void Arrange(bool nowDrawing)
         {
             float newAspect = Screen.width / (float)Screen.height;
@@ -53,7 +74,13 @@ namespace InscryptionEditorMod.Sigils
             drawing = nowDrawing;
             aspect = newAspect;
             float left = -CardStage.HalfHeight * aspect;
-            CardStage.Place(card, drawing ? new Vector2(left + 1.1f, -2.95f) : new Vector2(PagePosition.x, 2f), drawing ? 0.85f : 1.6f, 4f);
+            Vector2 drawingPosition = new Vector2(left + 1.1f, -2.95f);
+            CardStage.Place(card, drawing ? drawingPosition : CardPosition, drawing ? DrawingScale : CardScale, drawing ? DrawingGap : 2.1f);
+            for (int i = 0; i < merged.Length; i++)
+            {
+                Vector2 position = drawing ? drawingPosition + new Vector2((i + 1) * DrawingGap, 0f) : new Vector2(MergedLeft + i * MergedGap, CardPosition.y);
+                CardStage.Place(merged[i], position, drawing ? DrawingScale : MergedScale, drawing ? DrawingGap : MergedGap);
+            }
             if (pageRoot != null)
             {
                 pageRoot.gameObject.SetActive(!drawing);
@@ -63,7 +90,37 @@ namespace InscryptionEditorMod.Sigils
         public void Show(SigilDocument document)
         {
             card.Show(SigilTestCard.Create(document), document.Problem == null ? null : "it can't be loaded now");
+            ShowMerged(document);
             ShowPage(document);
+        }
+
+        /// <summary>
+        /// The three ways in which a card gets a sigil or changes during a run, made the way the game does.
+        /// Only what is an icon on the card can move to another one.
+        /// </summary>
+        private void ShowMerged(SigilDocument document)
+        {
+            Ability ability = SigilTestCard.FindAbility(document);
+            foreach (CardView view in merged)
+            {
+                view.Shown = ability != Ability.None;
+            }
+            if (ability == Ability.None)
+            {
+                return;
+            }
+
+            stones.Show(SigilTestCard.CreateWithout(document, new CardModificationInfo(ability) { fromCardMerge = true }));
+            bool onTotems = AbilitiesUtil.GetInfo(ability).metaCategories.Contains(AbilityMetaCategory.Part1Modular);
+            totem.Show(SigilTestCard.CreateWithout(document, new CardModificationInfo(ability) { fromTotem = true }), onTotems ? null : "not on random cards");
+
+            // They put two of the same card together
+            CardInfo both = SigilTestCard.Create(document);
+            mycologistsChange = mycologistsChange ?? DuplicateMergeSequencer.GetDuplicateMod(both.Attack, both.Health);
+            mycologistsChange.attackAdjustment = both.Attack;
+            mycologistsChange.healthAdjustment = both.Health;
+            both.Mods.Add(mycologistsChange);
+            mycologists.Show(both);
         }
 
         /// <summary>

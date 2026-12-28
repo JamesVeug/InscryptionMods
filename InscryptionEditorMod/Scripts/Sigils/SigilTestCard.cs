@@ -20,12 +20,14 @@ namespace InscryptionEditorMod.Sigils
 
         private static CardInfo registered;
 
+        private static CardInfo GetTestCard(SigilDocument document) => CardLoader.GetCardByName(CardManager.AllCardsCopy.Exists(a => a.name == document.TestCard) ? document.TestCard : Usual);
+
         /// <summary>
         /// A copy of the card that the player picked, with the sigil as it is in the game now.
         /// </summary>
         public static CardInfo Create(SigilDocument document)
         {
-            CardInfo card = CardLoader.GetCardByName(CardManager.AllCardsCopy.Exists(a => a.name == document.TestCard) ? document.TestCard : Usual);
+            CardInfo card = GetTestCard(document);
             switch (document.Kind)
             {
                 case SigilKind.Sigil:
@@ -44,6 +46,16 @@ namespace InscryptionEditorMod.Sigils
                     card.specialStatIcon = FindIcon(document)?.Id ?? SpecialStatIcon.None;
                     break;
             }
+            return card;
+        }
+
+        /// <summary>
+        /// The same card without the sigil of its own: it comes from what the game does to a card in a run.
+        /// </summary>
+        public static CardInfo CreateWithout(SigilDocument document, CardModificationInfo change)
+        {
+            CardInfo card = GetTestCard(document);
+            card.Mods.Add(change);
             return card;
         }
 
