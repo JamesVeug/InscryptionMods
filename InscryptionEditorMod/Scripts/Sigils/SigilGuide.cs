@@ -261,6 +261,14 @@ namespace InscryptionEditorMod.Sigils
                 ? guide : new SigilFieldGuide { Label = Names.Spaced(field.Name), Hint = field.Name };
         }
 
+        /// <summary>
+        /// The fields that have ready-made values.
+        /// </summary>
+        public static IEnumerable<(string Field, SigilPreset[] Presets)> GetPresets()
+        {
+            return Fields.Where(a => a.Value.Presets != null).Select(a => (a.Key, a.Value.Presets)).Append(("activatesForCardsWithCondition", SigilPresets.Causes));
+        }
+
         private static SigilFieldGuide Choice(string label, string usual, IEnumerable<string> names, string hint)
         {
             return new SigilFieldGuide { Label = label, Empty = Names.Spaced(usual), Presets = names.Select(a => new SigilPreset(Names.Spaced(a), a)).ToArray(), Hint = hint };

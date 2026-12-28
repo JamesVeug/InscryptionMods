@@ -118,6 +118,9 @@ namespace InscryptionEditorMod.Sigils
             return text.ToString();
         }
 
+        /// <summary>The same on one line. A text stays as it is.</summary>
+        public static string WriteLine(object value) => value is string text ? text : string.Join(" ", Write(value).Split(new[] { '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries));
+
         private static void Write(StringBuilder text, object value, string line)
         {
             switch (value)

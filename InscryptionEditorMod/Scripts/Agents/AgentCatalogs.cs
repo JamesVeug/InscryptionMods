@@ -38,6 +38,7 @@ namespace InscryptionEditorMod.Agents
             ["sounds"] = () => ToOptions(LookPage.GetLoops()),
             ["sigilTriggers"] = SigilCatalogs.GetTriggers,
             ["sigilActions"] = SigilCatalogs.GetActions,
+            ["sigilValues"] = SigilCatalogs.GetValues,
             ["sigilExpressions"] = SigilExpressions.GetOptions,
             ["testDecks"] = TestDecks.GetOptions,
             ["testOpponents"] = TestOpponents.GetOptions

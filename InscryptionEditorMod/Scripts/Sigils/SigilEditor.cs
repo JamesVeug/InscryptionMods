@@ -178,6 +178,10 @@ namespace InscryptionEditorMod.Sigils
                 throw new InvalidOperationException(Current.Problem);
             }
             CardInfo card = SigilTestCard.Register(Current);
+
+            // It made its pages when the table was loaded, and a click on the sigil opens the page
+            RuleBookController rulebook = Singleton<RuleBookController>.Instance;
+            rulebook.PageData = rulebook.bookInfo.ConstructPageData(rulebook.abilityCategory);
             return new TestBattle { Card = card, Evolution = CardEditor.GetEvolution(card) };
         }
 

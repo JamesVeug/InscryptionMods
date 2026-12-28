@@ -26,6 +26,15 @@ namespace InscryptionEditorMod.Sigils
             }).ToList();
         }
 
+        /// <summary>The ready-made values of the book, as they are in the file. "{0}" is for a name or a number.</summary>
+        public static List<PickerOption> GetValues()
+        {
+            return SigilGuide.GetPresets().SelectMany(a => a.Presets.Where(b => !b.IsNothing).Select(b => new PickerOption(JsonTree.WriteLine(b.GetValue("{0}")), b.Label, a.Field)
+            {
+                Details = b.Needs == null ? null : $"Only when there is a [{b.Needs}]"
+            })).ToList();
+        }
+
         /// <summary>"slot {index, isOpponentSlot}, damage".</summary>
         private static string DescribeFields(Type type)
         {
