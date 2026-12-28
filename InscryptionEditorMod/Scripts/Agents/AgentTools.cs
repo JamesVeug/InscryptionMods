@@ -92,9 +92,10 @@ namespace InscryptionEditorMod.Agents
                 arguments => Current.Tools.Get(arguments.Has("fields") ? arguments.Texts("fields") : null));
             Add("set", "Changes fields of what is open, in the form editor_get gives them. Only the fields you send change; a list replaces the old list. " +
                        "A prop entry of a region without minScale and maxScale gets the usual size of that prop. The answer names everything the game does not know. One call is one undo step.",
-                "{\"type\":\"object\",\"required\":[\"values\"],\"properties\":{\"values\":{\"type\":\"object\",\"description\":\"For a region {\\\"boardLightColor\\\":\\\"#FFE08AFF\\\",\\\"bosses\\\":[\\\"AnglerBoss\\\"]}, for a card {\\\"baseAttack\\\":2,\\\"abilities\\\":[\\\"Flying\\\"]}, for a tribe {\\\"appearInTribeChoices\\\":true,\\\"cards\\\":[\\\"MyMod_Crab\\\"]}, the user's own cards that have it\"}}}", false, Set);
+                "{\"type\":\"object\",\"required\":[\"values\"],\"properties\":{\"values\":{\"type\":\"object\",\"description\":\"For a region {\\\"boardLightColor\\\":\\\"#FFE08AFF\\\",\\\"bosses\\\":[\\\"AnglerBoss\\\"]}, for a card {\\\"baseAttack\\\":2,\\\"abilities\\\":[\\\"Flying\\\"]}, for a tribe {\\\"appearInTribeChoices\\\":true,\\\"cards\\\":[\\\"MyMod_Crab\\\"]}, the user's own cards that have it. talk makes a card talk: true, false, or any of {\\\"emotions\\\":[\\\"Anger\\\"],\\\"voice\\\":\\\"kobold_voice\\\",\\\"pitch\\\":1,\\\"blinkRate\\\":1.5,\\\"dialogueEvents\\\":[{\\\"eventName\\\":\\\"OnDrawn\\\",\\\"mainLines\\\":[\\\"[e:Anger]Again?\\\"],\\\"repeatLines\\\":[[\\\"Hm.\\\"]]}]}. A voice is female1_voice, kobold_voice, cat_voice or the full path of a sound\"}}}", false, Set);
             Add("picture", "Sets a picture from a PNG or JPG. A region has the slots map (the scroll, 1024 x 1024 is best) and glow (black does not glow). " +
                            "A card has portrait (black ink on transparent, 114 x 94, or exactly 125 x 190 to cover the whole card), emission (its glow, in the same sizes), alt, altEmission, tailLost, title, pixel (Act 2, 41 x 28) and decal (added on top of the others, 125 x 190). " +
+                           "A card that talks also has face, eyesOpen, eyesClosed, mouthOpen, mouthClosed, emissionOpen and emissionClosed (114 x 94, shown in their own colors over each other), and the same for another emotion, like anger.mouthOpen. " +
                            "A tribe has icon (109 x 149) and back (the card back in a choice, 125 x 190; without one it is made from the icon). Keep an icon between x 18 and 105 and y 4 and 145, where the animals of the game are, and not wider than 88: the edge of the card cuts off more. While it is open, saving that file again also changes it here.",
                 "{\"type\":\"object\",\"properties\":{\"slot\":{\"type\":\"string\",\"description\":\"map, portrait or icon if left out\"},\"path\":{\"type\":\"string\",\"description\":\"Full path\"}," +
                 "\"remove\":{\"type\":\"boolean\",\"description\":\"Card: take the picture off\"}," +
@@ -105,7 +106,7 @@ namespace InscryptionEditorMod.Agents
                 ["name"] = "draw",
                 ["description"] = "Draws in a picture on the Draw page, pixel by pixel, like the mouse does. [0,0] is the pixel at the top left. Each stroke is one undo step. " +
                                   "Without strokes it only opens the picture. The answer has its size; look at the drawing with a screenshot.",
-                ["inputSchema"] = "{\"type\":\"object\",\"properties\":{\"picture\":{\"type\":\"string\",\"description\":\"A card has portrait (black ink) and emission (white glow), a tribe icon (keep it between x 18 and 105, y 4 and 145) and back. Left out: the one that is on the page\"}," +
+                ["inputSchema"] = "{\"type\":\"object\",\"properties\":{\"picture\":{\"type\":\"string\",\"description\":\"A card has portrait (black ink) and emission (white glow), one that talks also the parts of its face, like eyesOpen or anger.eyesOpen, a tribe icon (keep it between x 18 and 105, y 4 and 145) and back. Left out: the one that is on the page\"}," +
                     "\"strokes\":{\"type\":\"array\",\"description\":\"What a stroke leaves out stays as in the one before\",\"items\":{\"type\":\"object\",\"required\":[\"points\"],\"properties\":{" +
                     "\"tool\":{\"type\":\"string\",\"enum\":[\"pencil\",\"eraser\",\"fill\",\"replace\"],\"description\":\"fill: an area of one color. replace: that color everywhere. pencil if left out\"}," +
                     "\"points\":{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"integer\"}},\"description\":\"[[x,y],[x,y]]: a line through these. One point is a dot, and all that fill and replace need\"}," +
@@ -118,10 +119,20 @@ namespace InscryptionEditorMod.Agents
             Add("import", "Adds the user's own prop to the region: a PNG that stands up on the map, or an AssetBundle made with Unity 2019.4. The answer has the names for scarceScenery and fillerScenery.",
                 "{\"type\":\"object\",\"required\":[\"path\"],\"properties\":{\"path\":{\"type\":\"string\",\"description\":\"Full path\"}}}", false, Import);
             Add("view", "What the table and the book show: a page of the book, or the table without the book. For a region also another random map (seed) and further along the path.",
-                "{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"string\",\"description\":\"The word on its tab: Region, Map, Paint, Look, Props, Import, Fights, Cards, Leshy; or Card, Stats, Sigils, Kind, Pictures, Draw, Changes, Try it, Decks; or Tribe, Pictures, Draw, Cards, Try it\"}," +
+                "{\"type\":\"object\",\"properties\":{\"page\":{\"type\":\"string\",\"description\":\"The word on its tab: Region, Map, Paint, Look, Props, Import, Fights, Cards, Leshy; or Card, Stats, Sigils, Kind, Pictures, Draw, Face, Lines, Changes, Try it, Decks; or Tribe, Pictures, Draw, Cards, Try it\"}," +
+                "\"emotion\":{\"type\":\"string\",\"description\":\"A card that talks, page Face: the face to show\"},\"eyesClosed\":{\"type\":\"boolean\"},\"mouthOpen\":{\"type\":\"boolean\"}," +
+                "\"event\":{\"type\":\"string\",\"description\":\"A card that talks, page Lines: the moment to show, like OnDrawn\"}," +
                 "\"bookPage\":{\"type\":\"integer\",\"description\":\"From 1, for pages that are longer than the book\"},\"book\":{\"type\":\"boolean\",\"description\":\"false puts the book away\"}," +
                 "\"seed\":{\"type\":\"integer\",\"description\":\"0 to 99999. The same seed gives the same map\"},\"randomSeed\":{\"type\":\"boolean\"}," +
                 "\"progress\":{\"type\":\"number\",\"description\":\"0 is the start of the path, 1 the boss\"}}}", false, View);
+            addTool(new Dictionary<string, object>
+            {
+                ["name"] = "talk",
+                ["description"] = "Lets the card on the table say something with its face and voice, as it will in the game, and waits until it is done. editor_set {\"talk\":{...}} gives a card its lines; editor_get talk shows them.",
+                ["inputSchema"] = "{\"type\":\"object\",\"properties\":{\"event\":{\"type\":\"string\",\"description\":\"Its lines for this moment, like OnDrawn or OnAttacked\"},\"time\":{\"type\":\"integer\",\"description\":\"1 for the first lines, 2 and up for those of later times\"}," +
+                    "\"lines\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Or any lines, like [e:Anger]Go away. They are not kept\"}}}",
+                ["handler"] = (Func<string, Task<string>>)Talk
+            });
             Add("undo", "Takes back the last change.", NoArguments, false, _ => Undo());
             Add("save", "Writes what is open to the user's mod folder in BepInEx/plugins, where JSONLoader loads it without the editor. The answer has the folder.", NoArguments, false, _ => Save());
             Add("close", "Leaves the editor, back to the Kaycee's Mod menu.", "{\"type\":\"object\",\"properties\":{" + Discard + "}}", false, Close);
@@ -487,6 +498,16 @@ namespace InscryptionEditorMod.Agents
                 ["strokes"] = strokes.Count
             }));
             return drawn.Task;
+        }
+
+        private static Task<string> Talk(string json)
+        {
+            AgentArguments arguments = new AgentArguments(json);
+            IEnumerator talking = Current.Tools.Talk(arguments);
+            TaskCompletionSource<string> done = new TaskCompletionSource<string>();
+            runner.StartCoroutine(FinishDrawing(talking, done, () => new Dictionary<string, object> { ["said"] = true }));
+            Editor.Book.Rebuild();
+            return done.Task;
         }
 
         private static IEnumerator FinishDrawing(IEnumerator drawing, TaskCompletionSource<string> drawn, Func<object> getAnswer)

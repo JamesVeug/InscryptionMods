@@ -20,7 +20,7 @@ namespace InscryptionEditorMod.Agents
             values ??= new Dictionary<string, object>();
         }
 
-        private AgentArguments(Dictionary<string, object> values)
+        public AgentArguments(Dictionary<string, object> values)
         {
             this.values = values;
         }
@@ -32,6 +32,12 @@ namespace InscryptionEditorMod.Agents
         public Dictionary<string, object> Object(string name) => Require<Dictionary<string, object>>(name, "an object");
 
         public List<string> Texts(string name) => Require<List<object>>(name, "a list").OfType<string>().ToList();
+
+        /// <summary>A list of lists of texts, like [["a","b"],["c"]].</summary>
+        public List<List<string>> TextLists(string name)
+        {
+            return Require<List<object>>(name, "a list").Select(a => (a as List<object> ?? throw new ArgumentException($"{name} has to be a list of lists")).OfType<string>().ToList()).ToList();
+        }
 
         /// <summary>A list of objects, each read like the arguments themselves.</summary>
         public List<AgentArguments> Items(string name)

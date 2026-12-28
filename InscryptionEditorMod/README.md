@@ -30,6 +30,7 @@ The card lies on the table. Next to it you always see how it looks with an added
 - **Sigils** and **Kind**: sigils, hidden abilities, tribes, traits and [giant cards](#giant-cards). The lists to pick from tell what each does, and the boxes at the top show or hide those of the game and those of mods.
 - **Pictures**: portrait, emission (what glows when the card gets a sigil), decals and the style of the card.
 - **Draw**: draw the portrait and the emission pixel by pixel, or import an image and go on with that.
+- **Face** and **Lines**: for a [talking card](#talking-cards).
 - **Changes**: what it evolves into, leaves behind or has inside. Picking a card adds the sigil it needs for that.
 
 ### Portraits
@@ -39,6 +40,19 @@ The card lies on the table. Next to it you always see how it looks with an added
 - The emission has the same size and does show its colors. Most cards of the game use white, which the game makes a little green. Dark colors hardly glow, and neither does what has little opacity.
 - The Draw page has black and white at 100, 75, 50 and 25%, and any other color. **Pick** takes a color from the picture or from any card on the table.
 - **Mirror** repeats what you draw on the other side: X is left and right, Y is top and bottom, XY is both.
+
+### Talking cards
+
+**Make it talk** on the Face page gives a card a face that moves instead of a portrait. The card on the table blinks and says its lines while you edit it.
+
+- The face is made of PNGs of 114x94 that lie over each other: the face, the eyes open and closed, the mouth open and closed, and two emissions. Import them, or draw them on the Draw page, where you see the other parts too. Unlike a portrait, a face shows its own colors.
+- **Emotions** are other faces. They only need the pictures that are different, for example the eyes. `[e:Anger]` in a line changes to that face.
+- **Voice**: one of the game, or a short sound of your own (OGG, WAV or MP3) in the import folder. It plays for every letter.
+- **Lines**: pick when it talks: drawn, played, attacked, sacrificed, picked for an event on the map, or drawn against one of the bosses. **Hear it** says the lines now. "The next time" is for when it happens again.
+- In a battle with a boss, a card that is drawn only says what it has for that boss.
+- The game remembers what a card has said before, also in later runs. The first lines come once, then those of the next times.
+- It is saved in a second file, `<name>_talk.jldr2`, next to the one of the card. Comments in a file that you wrote yourself stay until you change something about the talking.
+- A copy of the Stoat or another talking card has its faces, its voice and its lines. Conversations between two cards are left out.
 
 ### Giant cards
 

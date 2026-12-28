@@ -7,6 +7,7 @@ New:
 - Draw portraits and emissions in the game, in the usual size or over the whole card, with any color and a mirror: left and right, top and bottom, or both
 - Giant cards like The Moon, with a picture of your own
 - What sigils, tribes and traits do is shown where you pick them. Sigils can be limited to those of the game or of mods
+- Talking cards: a face with moving eyes and mouth, emotions, a voice, and lines for every moment the game has. The card on the table says them, and an existing talking card opens with all of it
 - Try a card in a battle before you save it: in your hand, on the board, on Leshy's side or evolved, against dummies or any encounter
 - 10 decks to test with, each with a version for every region, and your own
 - Everything is saved as JSONLoader files
