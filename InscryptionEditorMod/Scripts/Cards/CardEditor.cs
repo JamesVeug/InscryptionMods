@@ -108,7 +108,7 @@ namespace InscryptionEditorMod.Cards
             table.Update();
         }
 
-        public override void GetCamera(bool bookOpen, out Vector3 position, out Quaternion rotation) => CardTable.GetCamera(bookOpen, out position, out rotation);
+        public override void GetCamera(bool bookOpen, out Vector3 position, out Quaternion rotation) => CardStage.GetCamera(bookOpen, out position, out rotation);
 
         #endregion
 
