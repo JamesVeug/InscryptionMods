@@ -5,6 +5,7 @@ using System.Linq;
 using BepInEx;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Effects;
 using JLPlugin.Data;
 using TinyJson;
 

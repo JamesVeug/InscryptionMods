@@ -6,6 +6,7 @@ using DiskCardGame;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Effects;
 using JLPlugin.Data;
 using JLPlugin.V2.Data;
 using UnityEngine;
@@ -73,7 +74,7 @@ namespace InscryptionEditorMod.Sigils
         public SigilKind Kind => Tree.GetFlag("isSpecialAbility") == true ? SigilKind.Hidden : Tree.GetFlag("isPowerStat") == true ? SigilKind.Number : SigilKind.Sigil;
 
         /// <summary>It is a button that the player clicks.</summary>
-        public bool IsButton => GetBehaviours().Exists(a => GetTriggerType(a) == SigilTriggers.Activate);
+        public bool IsButton => GetBehaviours().Exists(a => GetTriggerType(a) == EffectTriggers.Activate);
 
         public Vector2Int PixelSize => IsButton ? ButtonPixelSize : UsualPixelSize;
 

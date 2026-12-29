@@ -5,16 +5,17 @@ using System.Linq;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Pages;
+using InscryptionEditorMod.Sigils;
 using JLPlugin.Data;
 using TMPro;
 using UnityEngine;
 
-namespace InscryptionEditorMod.Sigils.Pages
+namespace InscryptionEditorMod.Effects.Pages
 {
     /// <summary>
     /// The rows for the fields of one part of a sigil. A click gives the ready-made values, and the button at the end shows what is in the file, to type anything.
     /// </summary>
-    internal class SigilRows
+    internal class EffectRows
     {
         private const float Indent = 0.5f;
         private const float ValueLeft = 6.4f;
@@ -30,7 +31,7 @@ namespace InscryptionEditorMod.Sigils.Pages
         /// <summary>What expressions can use here.</summary>
         private readonly HashSet<string> variables;
 
-        public SigilRows(PageContent content, EditorBook book, SigilDocument document, HashSet<string> variables)
+        public EffectRows(PageContent content, EditorBook book, SigilDocument document, HashSet<string> variables)
         {
             this.content = content;
             this.book = book;
@@ -46,10 +47,10 @@ namespace InscryptionEditorMod.Sigils.Pages
         /// <param name="key">Tells this object from others, to remember what is open.</param>
         public void AddFields(Dictionary<string, object> node, Type type, string key, int depth)
         {
-            List<SigilField> fields = SigilFields.Of(type);
-            foreach (SigilField field in fields)
+            List<EffectField> fields = EffectFields.Of(type);
+            foreach (EffectField field in fields)
             {
-                AddField(node, field, SigilGuide.GetField(type, field), $"{key}/{field.Name}", depth);
+                AddField(node, field, EffectGuide.GetField(type, field), $"{key}/{field.Name}", depth);
             }
             foreach (string unknown in node.Keys.Where(a => !fields.Exists(b => string.Equals(a, b.Name, StringComparison.OrdinalIgnoreCase))).ToList())
             {
@@ -57,41 +58,41 @@ namespace InscryptionEditorMod.Sigils.Pages
             }
         }
 
-        public void AddField(Dictionary<string, object> node, SigilField field, SigilFieldGuide guide, string key, int depth)
+        public void AddField(Dictionary<string, object> node, EffectField field, EffectFieldGuide guide, string key, int depth)
         {
             void Set(object value) => Change(() => node.Set(field.Name, value));
 
             switch (field.Kind)
             {
-                case SigilFieldKind.Object:
+                case EffectFieldKind.Object:
                     AddObject(node.Get(field.Name), field.Type, guide, key, depth, Set);
                     break;
-                case SigilFieldKind.Objects:
+                case EffectFieldKind.Objects:
                     AddObjects(node, field, guide, key, depth);
                     break;
-                case SigilFieldKind.Texts:
+                case EffectFieldKind.Texts:
                     AddTexts(node, field, guide, depth);
                     break;
-                case SigilFieldKind.Flag:
+                case EffectFieldKind.Flag:
                     AddRow(guide.Label, node.GetFlag(field.Name) == true ? "Yes" : "No", depth, guide.Hint, () => Set(node.GetFlag(field.Name) == true ? null : (object)true));
                     break;
-                case SigilFieldKind.CustomActions:
+                case EffectFieldKind.CustomActions:
                     AddCustomActions(node.GetObject(field.Name) ?? new Dictionary<string, object>(), key, depth);
                     break;
                 default:
-                    AddText(node.Get(field.Name), guide, key, depth, a => Set(field.Kind == SigilFieldKind.Number && int.TryParse(a as string, out int number) ? number : a));
+                    AddText(node.Get(field.Name), guide, key, depth, a => Set(field.Kind == EffectFieldKind.Number && int.TryParse(a as string, out int number) ? number : a));
                     break;
             }
         }
 
-        private void AddText(object value, SigilFieldGuide guide, string key, int depth, Action<object> set)
+        private void AddText(object value, EffectFieldGuide guide, string key, int depth, Action<object> set)
         {
             string text = JsonTree.ToText(value);
             bool hasChoices = guide.Presets != null || guide.Names != null || guide.IsPicture;
-            string shown = SigilGuide.DescribeValue(guide, value);
+            string shown = EffectGuide.DescribeValue(guide, value);
 
             // What has no words of its own is shown as it is in the file, on lines of its own because it is often long
-            bool isRaw = !string.IsNullOrEmpty(text) && shown == text && (!hasChoices || SigilGuide.IsExpression(text));
+            bool isRaw = !string.IsNullOrEmpty(text) && shown == text && (!hasChoices || EffectGuide.IsExpression(text));
             bool open = isRaw || book.IsExpanded(key);
             AddRow(guide.Label, isRaw ? hasChoices ? "Your own" : string.Empty : shown, depth, guide.Hint, hasChoices ? () => ShowChoices(guide, value, set) : (Action)(() => book.ToggleExpanded(key)),
                 isRaw ? null : () => book.ToggleExpanded(key));
@@ -101,10 +102,10 @@ namespace InscryptionEditorMod.Sigils.Pages
             }
         }
 
-        private void AddObject(object value, Type type, SigilFieldGuide guide, string key, int depth, Action<object> set)
+        private void AddObject(object value, Type type, EffectFieldGuide guide, string key, int depth, Action<object> set)
         {
             Dictionary<string, object> node = value as Dictionary<string, object>;
-            AddRow(guide.Label, SigilGuide.DescribeValue(guide, value), depth, guide.Hint, () => ShowChoices(guide, value, set), () =>
+            AddRow(guide.Label, EffectGuide.DescribeValue(guide, value), depth, guide.Hint, () => ShowChoices(guide, value, set), () =>
             {
                 if (node == null && !book.IsExpanded(key))
                 {
@@ -118,20 +119,20 @@ namespace InscryptionEditorMod.Sigils.Pages
             }
         }
 
-        private void AddObjects(Dictionary<string, object> node, SigilField field, SigilFieldGuide guide, string key, int depth)
+        private void AddObjects(Dictionary<string, object> node, EffectField field, EffectFieldGuide guide, string key, int depth)
         {
             List<object> list = node.GetList(field.Name) ?? new List<object>();
-            SigilField first = SigilFields.Of(field.Type)[0];
+            EffectField first = EffectFields.Of(field.Type)[0];
 
             // A list of sigils shows the names, a list of slots shows the slots
-            SigilFieldGuide item = guide.Presets != null ? guide : SigilGuide.GetField(field.Type, first);
+            EffectFieldGuide item = guide.Presets != null ? guide : EffectGuide.GetField(field.Type, first);
             for (int i = 0; i < list.Count; i++)
             {
                 int index = i;
                 string itemKey = $"{key}/{i}";
                 Dictionary<string, object> itemNode = list[i] as Dictionary<string, object> ?? new Dictionary<string, object>();
-                string label = guide.Presets != null ? SigilGuide.DescribeValue(guide, itemNode)
-                    : SigilGuide.DescribeValue(item, itemNode.Get(first.Name)) is string name && name != item.Empty ? name : "A list";
+                string label = guide.Presets != null ? EffectGuide.DescribeValue(guide, itemNode)
+                    : EffectGuide.DescribeValue(item, itemNode.Get(first.Name)) is string name && name != item.Empty ? name : "A list";
                 AddItem($"{guide.Label}: {label}", depth, () => Change(() =>
                 {
                     list.RemoveAt(index);
@@ -151,7 +152,7 @@ namespace InscryptionEditorMod.Sigils.Pages
             AddRow(list.Count == 0 ? guide.Label : string.Empty, "Add...", depth, guide.Hint, () => ShowChoices(item, null, Add));
         }
 
-        private void AddTexts(Dictionary<string, object> node, SigilField field, SigilFieldGuide guide, int depth)
+        private void AddTexts(Dictionary<string, object> node, EffectField field, EffectFieldGuide guide, int depth)
         {
             List<object> list = node.GetList(field.Name) ?? new List<object>();
             for (int i = 0; i < list.Count; i++)
@@ -182,7 +183,7 @@ namespace InscryptionEditorMod.Sigils.Pages
                 {
                     foreach (string field in (known ?? new List<string>()).Union(item.Keys).ToList())
                     {
-                        SigilFieldGuide guide = new SigilFieldGuide { Label = Names.Spaced(field), Hint = $"A field of {name}" };
+                        EffectFieldGuide guide = new EffectFieldGuide { Label = Names.Spaced(field), Hint = $"A field of {name}" };
                         AddText(item.Get(field), guide, $"{key}/{name}/{list.IndexOf(item)}/{field}", depth + 1, a => Change(() => item.Set(field, a)));
                     }
                 }
@@ -212,7 +213,7 @@ namespace InscryptionEditorMod.Sigils.Pages
         /// <summary>
         /// The ready-made values that work with this trigger, and all the names.
         /// </summary>
-        private void ShowChoices(SigilFieldGuide guide, object value, Action<object> set)
+        private void ShowChoices(EffectFieldGuide guide, object value, Action<object> set)
         {
             if (guide.IsPicture)
             {
@@ -220,7 +221,7 @@ namespace InscryptionEditorMod.Sigils.Pages
                 return;
             }
 
-            SigilPreset[] presets = (guide.Presets ?? new SigilPreset[0]).Where(a => a.Needs == null || variables.Contains(a.Needs)).ToArray();
+            EffectPreset[] presets = (guide.Presets ?? new EffectPreset[0]).Where(a => a.Needs == null || variables.Contains(a.Needs)).ToArray();
             List<PickerOption> options = presets.Select((a, i) => new PickerOption(i.ToString(), a.Label, null)
             {
                 Details = a.IsNothing ? null : JsonTree.ToText(a.GetValue("..."))
@@ -256,7 +257,7 @@ namespace InscryptionEditorMod.Sigils.Pages
         }
 
         /// <summary>The second step for a value with a blank in it.</summary>
-        private void ShowNames(SigilPreset preset, Action<object> set)
+        private void ShowNames(EffectPreset preset, Action<object> set)
         {
             book.Show(new Picker
             {
@@ -266,7 +267,7 @@ namespace InscryptionEditorMod.Sigils.Pages
             });
         }
 
-        private void ShowPictures(SigilFieldGuide guide, Action<object> set)
+        private void ShowPictures(EffectFieldGuide guide, Action<object> set)
         {
             Picker picker = OwnFiles.CreatePicker(guide.Label, EditorStorage.GetImages(SigilStorage.Folder), true, path => set(document.AddActionPicture(path)));
             book.Show(picker);

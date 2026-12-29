@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DiskCardGame;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Effects.Testing;
 using UnityEngine;
 using Object = UnityEngine.Object;
 

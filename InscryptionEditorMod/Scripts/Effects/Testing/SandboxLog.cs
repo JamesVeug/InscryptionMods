@@ -2,11 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DiskCardGame;
+using InscryptionEditorMod.Sigils;
 using JLPlugin;
 using JLPlugin.Data;
 using UnityEngine;
 
-namespace InscryptionEditorMod.Sigils.Testing
+namespace InscryptionEditorMod.Effects.Testing
 {
     internal class SandboxLine
     {
@@ -69,16 +70,16 @@ namespace InscryptionEditorMod.Sigils.Testing
             {
                 case ConfigilLogKind.Trigger:
                     Triggers++;
-                    Add($"  When {SigilTriggers.Describe(entry.Subject)}{DescribeCard(entry.Result)}", TriggerColor);
+                    Add($"  When {EffectTriggers.Describe(entry.Subject)}{DescribeCard(entry.Result)}", TriggerColor);
                     break;
                 case ConfigilLogKind.ConditionFailed:
-                    Add($"  Not when {SigilTriggers.Describe(entry.Subject)}{DescribeCard(entry.Result)}: {GetCondition(entry.Subject)} is not true", SkippedColor);
+                    Add($"  Not when {EffectTriggers.Describe(entry.Subject)}{DescribeCard(entry.Result)}: {GetCondition(entry.Subject)} is not true", SkippedColor);
                     break;
                 case ConfigilLogKind.Action:
-                    Add($"    {SigilGuide.GetAction(entry.Subject).Label}", ActionColor);
+                    Add($"    {EffectGuide.GetAction(entry.Subject).Label}", ActionColor);
                     break;
                 case ConfigilLogKind.Skipped:
-                    Add($"    Skipped: {SigilGuide.GetAction(entry.Subject).Label}. Only if {entry.Result}", SkippedColor);
+                    Add($"    Skipped: {EffectGuide.GetAction(entry.Subject).Label}. Only if {entry.Result}", SkippedColor);
                     break;
                 case ConfigilLogKind.Expression:
                     Add($"      {entry.Subject} = {entry.Result ?? "null"}", ExpressionColor);
@@ -89,7 +90,7 @@ namespace InscryptionEditorMod.Sigils.Testing
             }
         }
 
-        private static string GetCondition(string trigger) => trigger == SigilTriggers.Activate ? "Only if" : "For";
+        private static string GetCondition(string trigger) => trigger == EffectTriggers.Activate ? "Only if" : "For";
 
         private static string DescribeCard(string card) => string.IsNullOrEmpty(card) ? string.Empty : $" ({card})";
 

@@ -5,6 +5,7 @@ using System.Linq;
 using InscryptionEditorMod.Agents;
 using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Effects;
 using JLPlugin.Data;
 
 namespace InscryptionEditorMod.Sigils
@@ -31,7 +32,7 @@ namespace InscryptionEditorMod.Sigils
         public override Dictionary<string, object> Get(List<string> fields)
         {
             // Everything that a sigil can have, so an agent sees the names of what is left out
-            return Document.Tree.Keys.Concat(SigilFields.Of(typeof(SigilData)).Select(a => a.Name)).Distinct(StringComparer.OrdinalIgnoreCase)
+            return Document.Tree.Keys.Concat(EffectFields.Of(typeof(SigilData)).Select(a => a.Name)).Distinct(StringComparer.OrdinalIgnoreCase)
                 .Where(a => fields == null || fields.Contains(a, StringComparer.OrdinalIgnoreCase)).ToDictionary(a => a, a => Document.Tree.Get(a));
         }
 
@@ -88,7 +89,7 @@ namespace InscryptionEditorMod.Sigils
             {
                 throw new ArgumentException($"{field} belongs to a file. Use editor_picture or editor_draw");
             }
-            List<string> known = SigilFields.Of(typeof(SigilData)).Select(a => a.Name).ToList();
+            List<string> known = EffectFields.Of(typeof(SigilData)).Select(a => a.Name).ToList();
             if (!known.Contains(WithoutLanguage(field), StringComparer.OrdinalIgnoreCase))
             {
                 throw new ArgumentException($"There is no {field}. The fields are {string.Join(", ", known.Except(FileFields))}");
@@ -110,11 +111,11 @@ namespace InscryptionEditorMod.Sigils
         /// <param name="path">Where this is in the file, for the answer.</param>
         private static void Normalize(Dictionary<string, object> node, Type type, string path, Dictionary<string, object> unknown)
         {
-            List<SigilField> fields = SigilFields.Of(type);
+            List<EffectField> fields = EffectFields.Of(type);
             foreach (string key in node.Keys.ToList())
             {
                 string place = path + key;
-                SigilField field = fields.Find(a => string.Equals(a.Name, key, StringComparison.OrdinalIgnoreCase));
+                EffectField field = fields.Find(a => string.Equals(a.Name, key, StringComparison.OrdinalIgnoreCase));
                 if (field == null)
                 {
                     if (type != typeof(SigilData))
@@ -130,11 +131,11 @@ namespace InscryptionEditorMod.Sigils
             }
         }
 
-        private static object Normalize(object value, SigilField field, Type owner, string place, Dictionary<string, object> unknown)
+        private static object Normalize(object value, EffectField field, Type owner, string place, Dictionary<string, object> unknown)
         {
             switch (field.Kind)
             {
-                case SigilFieldKind.Text:
+                case EffectFieldKind.Text:
                     if (value is Dictionary<string, object> || value is List<object>)
                     {
                         throw new ArgumentException($"{place} has to be a text, a number or an expression");
@@ -146,13 +147,13 @@ namespace InscryptionEditorMod.Sigils
                         unknown[place] = problem;
                     }
                     return text;
-                case SigilFieldKind.Number:
+                case EffectFieldKind.Number:
                     return int.TryParse(JsonTree.ToText(value), NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ? number : throw new ArgumentException($"{place} has to be a whole number");
-                case SigilFieldKind.Flag:
+                case EffectFieldKind.Flag:
                     return bool.TryParse(JsonTree.ToText(value), out bool flag) ? flag : throw new ArgumentException($"{place} has to be true or false");
-                case SigilFieldKind.Texts:
+                case EffectFieldKind.Texts:
                     return (value as List<object> ?? throw new ArgumentException($"{place} has to be a list of texts")).Select(a => (object)JsonTree.ToText(a)).ToList();
-                case SigilFieldKind.Object:
+                case EffectFieldKind.Object:
                     // Texts in more languages are one text in the file
                     if (field.Type == typeof(TinyJson.LocalizableField))
                     {
@@ -160,7 +161,7 @@ namespace InscryptionEditorMod.Sigils
                     }
                     Normalize(value as Dictionary<string, object> ?? throw new ArgumentException($"{place} has to be an object"), field.Type, place + ".", unknown);
                     return value;
-                case SigilFieldKind.Objects:
+                case EffectFieldKind.Objects:
                     List<object> list = value as List<object> ?? throw new ArgumentException($"{place} has to be a list of objects");
                     for (int i = 0; i < list.Count; i++)
                     {
@@ -172,15 +173,15 @@ namespace InscryptionEditorMod.Sigils
             }
         }
 
-        private static string FindProblem(Type owner, SigilField field, string text)
+        private static string FindProblem(Type owner, EffectField field, string text)
         {
             if (owner == typeof(trigger) && field.Name == nameof(trigger.triggerType))
             {
-                return SigilTriggers.Find(text) == null ? $"JSONLoader has no trigger {text}. editor_list sigilTriggers has them" : null;
+                return EffectTriggers.Find(text) == null ? $"JSONLoader has no trigger {text}. editor_list sigilTriggers has them" : null;
             }
 
-            Func<List<Book.PickerOption>> names = SigilGuide.GetField(owner, field).Names;
-            return names == null || text.Length == 0 || text == "None" || SigilGuide.IsExpression(text) || names().Exists(a => a.Id == text) ? null : $"The game has no {text}";
+            Func<List<Book.PickerOption>> names = EffectGuide.GetField(owner, field).Names;
+            return names == null || text.Length == 0 || text == "None" || EffectGuide.IsExpression(text) || names().Exists(a => a.Id == text) ? null : $"The game has no {text}";
         }
 
         #endregion

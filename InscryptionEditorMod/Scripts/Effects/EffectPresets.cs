@@ -5,12 +5,12 @@ using System.Text.RegularExpressions;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Editing;
 
-namespace InscryptionEditorMod.Sigils
+namespace InscryptionEditorMod.Effects
 {
     /// <summary>
     /// A ready-made value for a field, so nobody has to learn how expressions are written.
     /// </summary>
-    internal class SigilPreset
+    internal class EffectPreset
     {
         /// <summary>Where a name goes that the player picks after this, like the tribe in "a card of this tribe".</summary>
         private const string Blank = "{0}";
@@ -34,7 +34,7 @@ namespace InscryptionEditorMod.Sigils
         /// <summary>The field is left out.</summary>
         public bool IsNothing => value == null;
 
-        public SigilPreset(string label, object value, string needs = null, Func<List<PickerOption>> names = null)
+        public EffectPreset(string label, object value, string needs = null, Func<List<PickerOption>> names = null)
         {
             this.label = label;
             this.value = value;
@@ -46,7 +46,7 @@ namespace InscryptionEditorMod.Sigils
         public object GetValue(string name = null) => Fill(value, name);
 
         /// <summary>The same for only one of its fields, for the page of that field.</summary>
-        public SigilPreset Pick(string field) => new SigilPreset(label, ((Dictionary<string, object>)value).Get(field), Needs, Names);
+        public EffectPreset Pick(string field) => new EffectPreset(label, ((Dictionary<string, object>)value).Get(field), Needs, Names);
 
         /// <returns>What the value means in words, or null if it is not this one.</returns>
         public string Describe(object other)
@@ -80,12 +80,12 @@ namespace InscryptionEditorMod.Sigils
                 }
 
                 // A slot that is random can have a number too, which JSONLoader does not use
-                bool random = node.ContainsKey(SigilPresets.RandomSlotField);
+                bool random = node.ContainsKey(EffectPresets.RandomSlotField);
                 foreach (string field in node.Keys.Concat(otherNode.Keys).Distinct(StringComparer.OrdinalIgnoreCase))
                 {
                     object mine = node.Get(field);
                     object its = otherNode.Get(field);
-                    bool ignored = random && field != SigilPresets.RandomSlotField || mine == null && JsonTree.ToText(its) == string.Empty;
+                    bool ignored = random && field != EffectPresets.RandomSlotField || mine == null && JsonTree.ToText(its) == string.Empty;
                     if (!ignored && (mine == null || its == null || !Matches(mine, its, ref name)))
                     {
                         return false;
@@ -121,7 +121,7 @@ namespace InscryptionEditorMod.Sigils
     /// <summary>
     /// All ready-made values. What JSONLoader does with them was read in its code, and each one was tried in the sandbox.
     /// </summary>
-    internal static class SigilPresets
+    internal static class EffectPresets
     {
         public const string RandomSlotField = "randomSlotOnCondition";
 
@@ -132,68 +132,68 @@ namespace InscryptionEditorMod.Sigils
 
         private static readonly Func<List<PickerOption>> Counts = () => Enumerable.Range(0, 11).Select(a => new PickerOption(a.ToString())).ToList();
 
-        public static readonly SigilPreset[] Conditions =
+        public static readonly EffectPreset[] Conditions =
         {
-            new SigilPreset("Always", null),
-            new SigilPreset("The damage is {0} or more", "([DamageAmount] >= {0})", "DamageAmount", Counts),
-            new SigilPreset("The attacker has the sigil {0}", "(HasAbility([AttackerCard], Ability('{0}')))", "AttackerCard", GameLists.GetSigils),
-            new SigilPreset("The attacker is of the tribe {0}", "(HasTribe([AttackerCard], Tribe('{0}')))", "AttackerCard", GameLists.GetTribes),
-            new SigilPreset("The other card has the sigil {0}", "(HasAbility([VictimCard], Ability('{0}')))", "VictimCard", GameLists.GetSigils),
-            new SigilPreset("The other card is of the tribe {0}", "(HasTribe([VictimCard], Tribe('{0}')))", "VictimCard", GameLists.GetTribes),
-            new SigilPreset("The other card is not a boulder or a tree", "(!HasTrait([VictimCard], Trait('Terrain')))", "VictimCard"),
-            new SigilPreset("There is a card in the slot it attacks", "([HitSlot.Card] != null)", "HitSlot"),
-            new SigilPreset("The slot it attacks is empty", "([HitSlot.Card] = null)", "HitSlot"),
-            new SigilPreset("It is for a card that costs {0} blood or more", "([SacrificeTargetCard.Info.BloodCost] >= {0})", "SacrificeTargetCard", Counts),
-            new SigilPreset("The card that caused it is of the tribe {0}", "(HasTribe([TriggerCard], Tribe('{0}')))", "TriggerCard", GameLists.GetTribes),
-            new SigilPreset("The player has picked a slot with a card", "([ChosenSlot(1).Card] != null)", "ChosenSlot(1)"),
-            new SigilPreset("Half of the time", "(Random(1, 2) = 1)"),
-            new SigilPreset("One time in four", "(Random(1, 2, 3, 4) = 1)"),
-            new SigilPreset("It is on the board", "([BaseCard.OnBoard])"),
-            new SigilPreset("It is yours", OnTheOtherSide),
-            new SigilPreset("It is Leshy's", OnItsSide),
-            new SigilPreset("It has been hurt", "([BaseCard.Status.damageTaken] > 0)"),
-            new SigilPreset("It has {0} health or less", "([BaseCard.Health] <= {0})", null, Counts),
-            new SigilPreset("It has {0} power or more", "([BaseCard.Attack] >= {0})", null, Counts),
-            new SigilPreset("There is a card across from it", $"({CardAcross} != null)"),
-            new SigilPreset("There is no card across from it", $"({CardAcross} = null)"),
-            new SigilPreset("It has been here for {0} turns or more", "([TurnsInPlay] >= {0})", null, Counts),
-            new SigilPreset("You have {0} bones or more", "([BoneAmount] >= {0})", null, Counts),
-            new SigilPreset("You have {0} energy or more", "([EnergyAmount] >= {0})", null, Counts),
-            new SigilPreset("It is turn {0} or later", "([Turn] >= {0})", null, Counts),
-            new SigilPreset("You are behind on the scale", "([ScaleBalance] < 0)"),
-            new SigilPreset("You are ahead on the scale", "([ScaleBalance] > 0)")
+            new EffectPreset("Always", null),
+            new EffectPreset("The damage is {0} or more", "([DamageAmount] >= {0})", "DamageAmount", Counts),
+            new EffectPreset("The attacker has the sigil {0}", "(HasAbility([AttackerCard], Ability('{0}')))", "AttackerCard", GameLists.GetSigils),
+            new EffectPreset("The attacker is of the tribe {0}", "(HasTribe([AttackerCard], Tribe('{0}')))", "AttackerCard", GameLists.GetTribes),
+            new EffectPreset("The other card has the sigil {0}", "(HasAbility([VictimCard], Ability('{0}')))", "VictimCard", GameLists.GetSigils),
+            new EffectPreset("The other card is of the tribe {0}", "(HasTribe([VictimCard], Tribe('{0}')))", "VictimCard", GameLists.GetTribes),
+            new EffectPreset("The other card is not a boulder or a tree", "(!HasTrait([VictimCard], Trait('Terrain')))", "VictimCard"),
+            new EffectPreset("There is a card in the slot it attacks", "([HitSlot.Card] != null)", "HitSlot"),
+            new EffectPreset("The slot it attacks is empty", "([HitSlot.Card] = null)", "HitSlot"),
+            new EffectPreset("It is for a card that costs {0} blood or more", "([SacrificeTargetCard.Info.BloodCost] >= {0})", "SacrificeTargetCard", Counts),
+            new EffectPreset("The card that caused it is of the tribe {0}", "(HasTribe([TriggerCard], Tribe('{0}')))", "TriggerCard", GameLists.GetTribes),
+            new EffectPreset("The player has picked a slot with a card", "([ChosenSlot(1).Card] != null)", "ChosenSlot(1)"),
+            new EffectPreset("Half of the time", "(Random(1, 2) = 1)"),
+            new EffectPreset("One time in four", "(Random(1, 2, 3, 4) = 1)"),
+            new EffectPreset("It is on the board", "([BaseCard.OnBoard])"),
+            new EffectPreset("It is yours", OnTheOtherSide),
+            new EffectPreset("It is Leshy's", OnItsSide),
+            new EffectPreset("It has been hurt", "([BaseCard.Status.damageTaken] > 0)"),
+            new EffectPreset("It has {0} health or less", "([BaseCard.Health] <= {0})", null, Counts),
+            new EffectPreset("It has {0} power or more", "([BaseCard.Attack] >= {0})", null, Counts),
+            new EffectPreset("There is a card across from it", $"({CardAcross} != null)"),
+            new EffectPreset("There is no card across from it", $"({CardAcross} = null)"),
+            new EffectPreset("It has been here for {0} turns or more", "([TurnsInPlay] >= {0})", null, Counts),
+            new EffectPreset("You have {0} bones or more", "([BoneAmount] >= {0})", null, Counts),
+            new EffectPreset("You have {0} energy or more", "([EnergyAmount] >= {0})", null, Counts),
+            new EffectPreset("It is turn {0} or later", "([Turn] >= {0})", null, Counts),
+            new EffectPreset("You are behind on the scale", "([ScaleBalance] < 0)"),
+            new EffectPreset("You are ahead on the scale", "([ScaleBalance] > 0)")
         };
 
         /// <summary>Which cards set off a sigil.</summary>
-        public static readonly SigilPreset[] Causes =
+        public static readonly EffectPreset[] Causes =
         {
-            new SigilPreset("Only this card", null),
-            new SigilPreset("Any card", "true"),
-            new SigilPreset("Any other card", $"([TriggerCard.Slot.Index] != [BaseCard.Slot.Index] || [TriggerCard.OpponentCard] != [BaseCard.OpponentCard])"),
-            new SigilPreset("Any card on its side", $"({SameSide})"),
-            new SigilPreset("Another card on its side", $"({SameSide} && [TriggerCard.Slot.Index] != [BaseCard.Slot.Index])"),
-            new SigilPreset("A card next to it", $"({SameSide} && ([TriggerCard.Slot.Index] = [BaseCard.Slot.Index] - 1 || [TriggerCard.Slot.Index] = [BaseCard.Slot.Index] + 1))"),
-            new SigilPreset("Any card on the other side", "([TriggerCard.OpponentCard] != [BaseCard.OpponentCard])"),
-            new SigilPreset("The card across from it", "([TriggerCard.Slot.Index] = [BaseCard.Slot.Index] && [TriggerCard.OpponentCard] != [BaseCard.OpponentCard])"),
-            new SigilPreset("Any card of the tribe {0}", "(HasTribe([TriggerCard], Tribe('{0}')))", null, GameLists.GetTribes),
-            new SigilPreset("Any card with the sigil {0}", "(HasAbility([TriggerCard], Ability('{0}')))", null, GameLists.GetSigils)
+            new EffectPreset("Only this card", null),
+            new EffectPreset("Any card", "true"),
+            new EffectPreset("Any other card", $"([TriggerCard.Slot.Index] != [BaseCard.Slot.Index] || [TriggerCard.OpponentCard] != [BaseCard.OpponentCard])"),
+            new EffectPreset("Any card on its side", $"({SameSide})"),
+            new EffectPreset("Another card on its side", $"({SameSide} && [TriggerCard.Slot.Index] != [BaseCard.Slot.Index])"),
+            new EffectPreset("A card next to it", $"({SameSide} && ([TriggerCard.Slot.Index] = [BaseCard.Slot.Index] - 1 || [TriggerCard.Slot.Index] = [BaseCard.Slot.Index] + 1))"),
+            new EffectPreset("Any card on the other side", "([TriggerCard.OpponentCard] != [BaseCard.OpponentCard])"),
+            new EffectPreset("The card across from it", "([TriggerCard.Slot.Index] = [BaseCard.Slot.Index] && [TriggerCard.OpponentCard] != [BaseCard.OpponentCard])"),
+            new EffectPreset("Any card of the tribe {0}", "(HasTribe([TriggerCard], Tribe('{0}')))", null, GameLists.GetTribes),
+            new EffectPreset("Any card with the sigil {0}", "(HasAbility([TriggerCard], Ability('{0}')))", null, GameLists.GetSigils)
         };
 
         /// <summary>When a sigil can be clicked. There is no card that causes it then.</summary>
-        public static readonly SigilPreset[] ActivateConditions = Conditions.Where(a => a.Needs == null).ToArray();
+        public static readonly EffectPreset[] ActivateConditions = Conditions.Where(a => a.Needs == null).ToArray();
 
         /// <summary>Which slots the player can pick.</summary>
-        public static readonly SigilPreset[] ChooseableSlots =
+        public static readonly EffectPreset[] ChooseableSlots =
         {
-            new SigilPreset("Any slot", "true"),
-            new SigilPreset("A slot with a card", "([ChooseableSlot.Card] != null)"),
-            new SigilPreset("An empty slot", "([ChooseableSlot.Card] = null)"),
-            new SigilPreset("One of your cards", "([ChooseableSlot.IsPlayerSlot] && [ChooseableSlot.Card] != null)"),
-            new SigilPreset("One of Leshy's cards", "(![ChooseableSlot.IsPlayerSlot] && [ChooseableSlot.Card] != null)"),
-            new SigilPreset("An empty slot of yours", "([ChooseableSlot.IsPlayerSlot] && [ChooseableSlot.Card] = null)")
+            new EffectPreset("Any slot", "true"),
+            new EffectPreset("A slot with a card", "([ChooseableSlot.Card] != null)"),
+            new EffectPreset("An empty slot", "([ChooseableSlot.Card] = null)"),
+            new EffectPreset("One of your cards", "([ChooseableSlot.IsPlayerSlot] && [ChooseableSlot.Card] != null)"),
+            new EffectPreset("One of Leshy's cards", "(![ChooseableSlot.IsPlayerSlot] && [ChooseableSlot.Card] != null)"),
+            new EffectPreset("An empty slot of yours", "([ChooseableSlot.IsPlayerSlot] && [ChooseableSlot.Card] = null)")
         };
 
-        public static readonly SigilPreset[] Slots =
+        public static readonly EffectPreset[] Slots =
         {
             Slot("Its own slot", "([BaseCard.Slot.Index])", OnItsSide),
             Slot("The slot across from it", "([BaseCard.Slot.Index])", OnTheOtherSide),
@@ -215,41 +215,41 @@ namespace InscryptionEditorMod.Sigils
             RandomSlot("Any random card", "([RandomSlot.Card] != null)")
         };
 
-        public static readonly SigilPreset[] SlotNumbers =
+        public static readonly EffectPreset[] SlotNumbers =
         {
-            new SigilPreset("The number of its own slot", "([BaseCard.Slot.Index])"),
-            new SigilPreset("One to the left", "([BaseCard.Slot.Index] - 1)"),
-            new SigilPreset("One to the right", "([BaseCard.Slot.Index] + 1)"),
-            new SigilPreset("The first slot", "0"),
-            new SigilPreset("The second slot", "1"),
-            new SigilPreset("The third slot", "2"),
-            new SigilPreset("The fourth slot", "3")
+            new EffectPreset("The number of its own slot", "([BaseCard.Slot.Index])"),
+            new EffectPreset("One to the left", "([BaseCard.Slot.Index] - 1)"),
+            new EffectPreset("One to the right", "([BaseCard.Slot.Index] + 1)"),
+            new EffectPreset("The first slot", "0"),
+            new EffectPreset("The second slot", "1"),
+            new EffectPreset("The third slot", "2"),
+            new EffectPreset("The fourth slot", "3")
         };
 
-        public static readonly SigilPreset[] Sides =
+        public static readonly EffectPreset[] Sides =
         {
-            new SigilPreset("Your side", null),
-            new SigilPreset("Leshy's side", "true"),
-            new SigilPreset("The side it is on", OnItsSide),
-            new SigilPreset("The other side", OnTheOtherSide)
+            new EffectPreset("Your side", null),
+            new EffectPreset("Leshy's side", "true"),
+            new EffectPreset("The side it is on", OnItsSide),
+            new EffectPreset("The other side", OnTheOtherSide)
         };
 
-        public static readonly SigilPreset[] RandomSlots = PickField(Slots, RandomSlotField, "Not random");
+        public static readonly EffectPreset[] RandomSlots = PickField(Slots, RandomSlotField, "Not random");
 
         /// <summary>Cards on the table, for the fields that change one.</summary>
-        public static readonly SigilPreset[] TableCards =
+        public static readonly EffectPreset[] TableCards =
         {
-            new SigilPreset("This card", null),
-            new SigilPreset("The attacker", "([AttackerCard])", "AttackerCard"),
-            new SigilPreset("The other card", "([VictimCard])", "VictimCard"),
-            new SigilPreset("The card that caused it", "([TriggerCard])", "TriggerCard"),
-            new SigilPreset("The card it is sacrificed for", "([SacrificeTargetCard])", "SacrificeTargetCard"),
-            new SigilPreset("The card the player picked", "([ChosenSlot(1).Card])", "ChosenSlot(1)"),
-            new SigilPreset("The card that this gave", "([LastDrawnCard])", "LastDrawnCard")
+            new EffectPreset("This card", null),
+            new EffectPreset("The attacker", "([AttackerCard])", "AttackerCard"),
+            new EffectPreset("The other card", "([VictimCard])", "VictimCard"),
+            new EffectPreset("The card that caused it", "([TriggerCard])", "TriggerCard"),
+            new EffectPreset("The card it is sacrificed for", "([SacrificeTargetCard])", "SacrificeTargetCard"),
+            new EffectPreset("The card the player picked", "([ChosenSlot(1).Card])", "ChosenSlot(1)"),
+            new EffectPreset("The card that this gave", "([LastDrawnCard])", "LastDrawnCard")
         };
 
         /// <summary>Cards that are made. A list of all cards comes after these.</summary>
-        public static readonly SigilPreset[] NewCards =
+        public static readonly EffectPreset[] NewCards =
         {
             CopyOf("A copy of this card", "([BaseCard])"),
             CopyOf("A copy of the attacker", "([AttackerCard])", "AttackerCard"),
@@ -261,112 +261,112 @@ namespace InscryptionEditorMod.Sigils
             RandomCard("A random card that costs {0} blood", "([RandomCardInfo.BloodCost] = {0})", Counts)
         };
 
-        public static readonly SigilPreset[] RandomCards = PickField(NewCards, "randomCardOnCondition", "Not random");
+        public static readonly EffectPreset[] RandomCards = PickField(NewCards, "randomCardOnCondition", "Not random");
 
-        public static readonly SigilPreset[] CopiedCards = PickField(NewCards, "targetCard", "None");
+        public static readonly EffectPreset[] CopiedCards = PickField(NewCards, "targetCard", "None");
 
-        public static readonly SigilPreset[] Numbers =
+        public static readonly EffectPreset[] Numbers =
         {
-            new SigilPreset("1", "1"),
-            new SigilPreset("2", "2"),
-            new SigilPreset("3", "3"),
-            new SigilPreset("As much as the damage", "([DamageAmount])", "DamageAmount"),
-            new SigilPreset("As much as its power", "([BaseCard.Attack])"),
-            new SigilPreset("As much as its health", "([BaseCard.Health])"),
-            new SigilPreset("The turns it has been here", "([TurnsInPlay])"),
-            new SigilPreset("The bones you have", "([BoneAmount])"),
-            new SigilPreset("Randomly 1, 2 or 3", "(Random(1, 2, 3))")
+            new EffectPreset("1", "1"),
+            new EffectPreset("2", "2"),
+            new EffectPreset("3", "3"),
+            new EffectPreset("As much as the damage", "([DamageAmount])", "DamageAmount"),
+            new EffectPreset("As much as its power", "([BaseCard.Attack])"),
+            new EffectPreset("As much as its health", "([BaseCard.Health])"),
+            new EffectPreset("The turns it has been here", "([TurnsInPlay])"),
+            new EffectPreset("The bones you have", "([BoneAmount])"),
+            new EffectPreset("Randomly 1, 2 or 3", "(Random(1, 2, 3))")
         };
 
-        public static readonly SigilPreset[] AddedStats =
+        public static readonly EffectPreset[] AddedStats =
         {
-            new SigilPreset("Nothing", null),
-            new SigilPreset("1 more power", "1/0"),
-            new SigilPreset("1 more health", "0/1"),
-            new SigilPreset("1 more power and health", "1/1"),
-            new SigilPreset("2 more power", "2/0"),
-            new SigilPreset("2 more health", "0/2"),
-            new SigilPreset("1 less power", "-1/0"),
-            new SigilPreset("1 less health", "0/-1"),
-            new SigilPreset("As much power as the damage", "([DamageAmount])/0", "DamageAmount"),
-            new SigilPreset("As much power as the turns it has been here", "([TurnsInPlay])/0")
+            new EffectPreset("Nothing", null),
+            new EffectPreset("1 more power", "1/0"),
+            new EffectPreset("1 more health", "0/1"),
+            new EffectPreset("1 more power and health", "1/1"),
+            new EffectPreset("2 more power", "2/0"),
+            new EffectPreset("2 more health", "0/2"),
+            new EffectPreset("1 less power", "-1/0"),
+            new EffectPreset("1 less health", "0/-1"),
+            new EffectPreset("As much power as the damage", "([DamageAmount])/0", "DamageAmount"),
+            new EffectPreset("As much power as the turns it has been here", "([TurnsInPlay])/0")
         };
 
-        public static readonly SigilPreset[] ExactStats =
+        public static readonly EffectPreset[] ExactStats =
         {
-            new SigilPreset("Not changed", null),
-            new SigilPreset("0 power", "0/?"),
-            new SigilPreset("1 power", "1/?"),
-            new SigilPreset("1 health", "?/1"),
-            new SigilPreset("1 power and 1 health", "1/1")
+            new EffectPreset("Not changed", null),
+            new EffectPreset("0 power", "0/?"),
+            new EffectPreset("1 power", "1/?"),
+            new EffectPreset("1 health", "?/1"),
+            new EffectPreset("1 power and 1 health", "1/1")
         };
 
-        public static readonly SigilPreset[] HealedHealth =
+        public static readonly EffectPreset[] HealedHealth =
         {
-            new SigilPreset("Nothing", null),
-            new SigilPreset("1 health", "1"),
-            new SigilPreset("2 health", "2"),
-            new SigilPreset("As much as this card has lost", "([BaseCard.Status.damageTaken])")
+            new EffectPreset("Nothing", null),
+            new EffectPreset("1 health", "1"),
+            new EffectPreset("2 health", "2"),
+            new EffectPreset("As much as this card has lost", "([BaseCard.Status.damageTaken])")
         };
 
-        public static readonly SigilPreset[] Walks =
+        public static readonly EffectPreset[] Walks =
         {
-            new SigilPreset("Does not walk", null),
-            new SigilPreset("Back and forth", Node("direction", "normal")),
-            new SigilPreset("To the right, or left if it can't", Node("direction", "right")),
-            new SigilPreset("To the left, or right if it can't", Node("direction", "left"))
+            new EffectPreset("Does not walk", null),
+            new EffectPreset("Back and forth", Node("direction", "normal")),
+            new EffectPreset("To the right, or left if it can't", Node("direction", "right")),
+            new EffectPreset("To the left, or right if it can't", Node("direction", "left"))
         };
 
-        public static readonly SigilPreset[] WalkDirections =
+        public static readonly EffectPreset[] WalkDirections =
         {
-            new SigilPreset("To the right, or left if it can't", null),
-            new SigilPreset("To the left, or right if it can't", "left"),
-            new SigilPreset("Back and forth", "normal")
+            new EffectPreset("To the right, or left if it can't", null),
+            new EffectPreset("To the left, or right if it can't", "left"),
+            new EffectPreset("Back and forth", "normal")
         };
 
-        public static readonly SigilPreset[] SigilLists =
+        public static readonly EffectPreset[] SigilLists =
         {
-            new SigilPreset("None", null),
-            new SigilPreset("All sigils of this card", "([BaseCard.AllAbilities])"),
-            new SigilPreset("All sigils of the attacker", "([AttackerCard.AllAbilities])", "AttackerCard"),
-            new SigilPreset("All sigils of the other card", "([VictimCard.AllAbilities])", "VictimCard"),
-            new SigilPreset("All sigils of the card that caused it", "([TriggerCard.AllAbilities])", "TriggerCard"),
-            new SigilPreset("What this card got during the battle", "([BaseCard.TemporaryAbilities])")
+            new EffectPreset("None", null),
+            new EffectPreset("All sigils of this card", "([BaseCard.AllAbilities])"),
+            new EffectPreset("All sigils of the attacker", "([AttackerCard.AllAbilities])", "AttackerCard"),
+            new EffectPreset("All sigils of the other card", "([VictimCard.AllAbilities])", "VictimCard"),
+            new EffectPreset("All sigils of the card that caused it", "([TriggerCard.AllAbilities])", "TriggerCard"),
+            new EffectPreset("What this card got during the battle", "([BaseCard.TemporaryAbilities])")
         };
 
-        public static readonly SigilPreset[] DamageSources =
+        public static readonly EffectPreset[] DamageSources =
         {
-            new SigilPreset("This card", null),
-            new SigilPreset("No card", "null"),
-            new SigilPreset("The attacker", "([AttackerCard])", "AttackerCard"),
-            new SigilPreset("The other card", "([VictimCard])", "VictimCard"),
-            new SigilPreset("The card that caused it", "([TriggerCard])", "TriggerCard")
+            new EffectPreset("This card", null),
+            new EffectPreset("No card", "null"),
+            new EffectPreset("The attacker", "([AttackerCard])", "AttackerCard"),
+            new EffectPreset("The other card", "([VictimCard])", "VictimCard"),
+            new EffectPreset("The card that caused it", "([TriggerCard])", "TriggerCard")
         };
 
         /// <summary>For flags that are off when they are left out.</summary>
-        public static readonly SigilPreset[] NoOrYes = { new SigilPreset("No", null), new SigilPreset("Yes", "true") };
+        public static readonly EffectPreset[] NoOrYes = { new EffectPreset("No", null), new EffectPreset("Yes", "true") };
 
         /// <summary>For flags that are on when they are left out.</summary>
-        public static readonly SigilPreset[] YesOrNo = { new SigilPreset("Yes", null), new SigilPreset("No", "false") };
+        public static readonly EffectPreset[] YesOrNo = { new EffectPreset("Yes", null), new EffectPreset("No", "false") };
 
         /// <summary>
         /// What a value means in words. Null if it is not one of these.
         /// </summary>
-        public static string Describe(IEnumerable<SigilPreset> presets, object value) => presets?.Select(a => a.Describe(value)).FirstOrDefault(a => a != null);
+        public static string Describe(IEnumerable<EffectPreset> presets, object value) => presets?.Select(a => a.Describe(value)).FirstOrDefault(a => a != null);
 
-        private static SigilPreset[] PickField(SigilPreset[] presets, string field, string nothing)
+        private static EffectPreset[] PickField(EffectPreset[] presets, string field, string nothing)
         {
-            return presets.Select(a => a.Pick(field)).Where(a => !a.IsNothing).Prepend(new SigilPreset(nothing, null)).ToArray();
+            return presets.Select(a => a.Pick(field)).Where(a => !a.IsNothing).Prepend(new EffectPreset(nothing, null)).ToArray();
         }
 
-        private static SigilPreset Slot(string label, string index, string side, string needs = null) => new SigilPreset(label, Node("index", index, "isOpponentSlot", side), needs);
+        private static EffectPreset Slot(string label, string index, string side, string needs = null) => new EffectPreset(label, Node("index", index, "isOpponentSlot", side), needs);
 
         // Older versions of JSONLoader only look at the condition if there is a number too
-        private static SigilPreset RandomSlot(string label, string condition) => new SigilPreset(label, Node("index", "0", RandomSlotField, condition));
+        private static EffectPreset RandomSlot(string label, string condition) => new EffectPreset(label, Node("index", "0", RandomSlotField, condition));
 
-        private static SigilPreset CopyOf(string label, string card, string needs = null) => new SigilPreset(label, Node("targetCard", card), needs);
+        private static EffectPreset CopyOf(string label, string card, string needs = null) => new EffectPreset(label, Node("targetCard", card), needs);
 
-        private static SigilPreset RandomCard(string label, string condition, Func<List<PickerOption>> names = null) => new SigilPreset(label, Node("randomCardOnCondition", condition), null, names);
+        private static EffectPreset RandomCard(string label, string condition, Func<List<PickerOption>> names = null) => new EffectPreset(label, Node("randomCardOnCondition", condition), null, names);
 
         public static Dictionary<string, object> Node(params string[] namesAndValues)
         {

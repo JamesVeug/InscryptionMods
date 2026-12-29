@@ -7,6 +7,7 @@ using InscryptionEditorMod.Agents;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Cards;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Effects.Pages;
 using InscryptionEditorMod.Pages;
 using InscryptionEditorMod.Session;
 using InscryptionEditorMod.Sigils.Pages;

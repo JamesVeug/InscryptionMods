@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using InscryptionEditorMod.Book;
 
-namespace InscryptionEditorMod.Sigils
+namespace InscryptionEditorMod.Effects
 {
     /// <summary>
     /// The list of what an expression can use, with examples to copy.
     /// </summary>
-    internal static class SigilExpressions
+    internal static class EffectExpressions
     {
         private static readonly (string Text, string Label, string Details)[] All =
         {

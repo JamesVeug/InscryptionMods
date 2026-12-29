@@ -6,6 +6,8 @@ using DiskCardGame;
 using InscryptionAPI.Card;
 using InscryptionAPI.Triggers;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Effects;
+using InscryptionEditorMod.Effects.Testing;
 using UnityEngine;
 
 namespace InscryptionEditorMod.Sigils.Testing
@@ -276,7 +278,7 @@ namespace InscryptionEditorMod.Sigils.Testing
             return WithCard(card =>
             {
                 ActivatedAbilityBehaviour button = card.GetComponents<JLPlugin.SigilCode.ConfigurableMain>()
-                    .FirstOrDefault(a => JLPlugin.Data.SigilData.GetAbilityArguments(a.Ability).abilityBehaviour.Exists(b => b.trigger?.triggerType == SigilTriggers.Activate));
+                    .FirstOrDefault(a => JLPlugin.Data.SigilData.GetAbilityArguments(a.Ability).abilityBehaviour.Exists(b => b.trigger?.triggerType == EffectTriggers.Activate));
                 if (button == null)
                 {
                     log.AddProblem("Nothing in this sigil starts with a click");

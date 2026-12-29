@@ -5,6 +5,7 @@ using DiskCardGame;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Effects;
 using JLPlugin.V2.Data;
 
 namespace InscryptionEditorMod.Sigils.Pages
