@@ -44,7 +44,7 @@ namespace InscryptionEditorMod.Testing
         /// <summary>Where it starts.</summary>
         private static TestPlace place;
 
-        /// <summary>The menu brought the encounter, so <see cref="TestSetup.Opponent"/> does not count.</summary>
+        /// <summary>The menu brought the encounter or the boss, so <see cref="TestSetup.Opponent"/> does not count.</summary>
         private static bool ownEncounter;
 
         public static bool AgainstDummies => Playing && !ownEncounter && TestOpponents.IsDummy(Setup.Opponent);
@@ -69,10 +69,10 @@ namespace InscryptionEditorMod.Testing
             {
                 battle = editorType.PrepareTest(Setup);
                 Playing = true;
-                ownEncounter = battle.Encounter != null;
+                ownEncounter = battle.Encounter != null || battle.Boss != null;
                 if (ownEncounter)
                 {
-                    Result.Opponent = battle.Title;
+                    Result.Opponent = battle.BossName ?? battle.Title;
                 }
                 if (battle.Deck != null)
                 {
@@ -153,6 +153,7 @@ namespace InscryptionEditorMod.Testing
             RunState run = RunState.Run;
             Setup.ApplyLuck();
             run.consumables.Clear();
+            run.currency += battle.Teeth;
             SaveManager.SaveFile.RiggedDraws.Clear();
             if (battle.Deck != null)
             {
@@ -165,6 +166,15 @@ namespace InscryptionEditorMod.Testing
                 AddDeck(run, battle);
             }
 
+            if (battle.Boss != null)
+            {
+                return new BossBattleNodeData
+                {
+                    bossType = battle.Boss.Value,
+                    specialBattleId = BossBattleSequencer.GetSequencerIdForBoss(battle.Boss.Value),
+                    difficulty = Setup.Difficulty
+                };
+            }
             if (battle.Encounter != null)
             {
                 // The game adds the boulders and trees itself, as in a run

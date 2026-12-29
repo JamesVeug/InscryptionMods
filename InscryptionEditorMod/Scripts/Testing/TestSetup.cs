@@ -99,6 +99,15 @@ namespace InscryptionEditorMod.Testing
         /// <summary>What Leshy plays, to try that encounter.</summary>
         public EncounterBlueprintData Encounter;
 
+        /// <summary>The boss to fight, instead of a normal battle.</summary>
+        public Opponent.Type? Boss;
+
+        /// <summary>For the result.</summary>
+        public string BossName;
+
+        /// <summary>What the player can pay with.</summary>
+        public int Teeth;
+
         /// <summary>The player's totem, instead of the one of the deck.</summary>
         public TotemDefinition Totem;
 

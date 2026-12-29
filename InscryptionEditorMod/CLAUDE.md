@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-An editor inside *Inscryption*, with a menu for each type of thing: **Regions**, **Cards** (also talking ones), **Sigils**, **Tribes**, **Starter Decks** and **Encounters** so far. `PLAN.md` has the other menus; **start one only when James asks for it.** It opens from the menu of Kaycee's Mod only; James decided on 2026-12-28 to leave the main menu alone for now. It saves JSONLoader files, so players need JSONLoader but not this mod.
+An editor inside *Inscryption*, with a menu for each type of thing: **Regions**, **Cards** (also talking ones), **Sigils**, **Tribes**, **Starter Decks**, **Encounters** and **Masks** so far. `PLAN.md` has the other menus; **start one only when James asks for it.** It opens from the menu of Kaycee's Mod only; James decided on 2026-12-28 to leave the main menu alone for now. It saves JSONLoader files, so players need JSONLoader but not this mod.
 
 ## JSONLoader
 
@@ -14,7 +14,7 @@ The editor needs JSONLoader 2.8.0, which is not released: it is the branch `jame
 cd E:\Git\InscryptionJSONLoader && dotnet build JSONLoader.csproj -c Release
 ```
 
-**Everything a saved file needs at play time belongs in that fork, never in the editor**: `V2Code/Region` (applying a region, props and lists of mods that are not installed, own pictures and AssetBundles) and `V2Code/CardLoading.cs` (`Register` adds or replaces a card, `FromCard` makes the file of a card), and `V2Code/StarterDecksData.cs` (`Register` replaces the decks of a file, `FinishLoading` leaves out decks without any installed card). **Fixes of the game itself go in the API**, not there: the branch `james/editor-all` of `E:\Git\InscryptionAPI` (`james/game_fixes` with what the menus needed) has those for giant cards, too many props, cards with content of mods that are not installed, and the list of modded tribes (their icons). Until it is released, test with `INSCRYPTION_API=<checkout of that branch> scripts/test_game.sh start`. A new field also goes in its `README.md`, `CHANGELOG.md` and schema. Its files have CRLF line endings, some with a BOM.
+**Everything a saved file needs at play time belongs in that fork, never in the editor**: `V2Code/Region` (applying a region, props and lists of mods that are not installed, own pictures and AssetBundles) and `V2Code/CardLoading.cs` (`Register` adds or replaces a card, `FromCard` makes the file of a card), and `V2Code/StarterDecksData.cs` (`Register` replaces the decks of a file, `FinishLoading` leaves out decks without any installed card). **Fixes of the game itself go in the API**, not there: the branch `james/editor-all` of `E:\Git\InscryptionAPI` (`james/game_fixes` with what the menus needed) has those for giant cards, too many props, cards with content of mods that are not installed, the list of modded tribes (their icons), and masks (every part of a model gets the picture, flat ones are cut out instead of faded, the Mycologists' event with another model). Until it is released, test with `INSCRYPTION_API=<checkout of that branch> scripts/test_game.sh start`. A new field also goes in its `README.md`, `CHANGELOG.md` and schema. Its files have CRLF line endings, some with a BOM.
 
 It also needs API 2.25.0, not released either: with 2.24.1 in the profile it does not compile, because `TribeManager.AllModdedTribes` is new.
 
@@ -71,6 +71,8 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 
 **Encounters:** `EncounterDocument.Preview` is a real `EncounterBlueprintData`, made by JSONLoader from the unsaved file. `EncounterPlan.Build` lets the game's own code make the turn plan of it, with the seed and stage of the test, so the preview has the cards of the test battle. `EncounterTable` lays out the plan with the `CardView`s of the cards, on the `CardStage`. `Difficulty` of the document is the number that the file means: that of the map plus what the run adds (`RunState.DifficultyModifier`), while `TestSetup.Difficulty` is without it.
 
+**Masks:** `MaskDocument.Picture` is the texture that was opened or imported, `Paint` the sheet as it was drawn since then, and `GetResult` puts the paint in the texture. `MaskShape` ties the two together: the sheet is the mask from the front. For a model it finds out which pixel of the texture is seen at each place of the sheet, from the mesh; the back and what is hidden keep the picture they had. `MaskTable` has the mask on the `CardStage`, or on Leshy with the game's own `PutOnMask`. `ShownMask` makes the API pick the edited mask, also when another one replaces it or it only comes sometimes. `MaskScene` lists where the game uses each mask. `TestBattle.Boss` plays a boss, also for a later menu. All masks are in one folder, `Masks`.
+
 **Test battles:** `TestBench` starts a real battle in the throwaway run and loads the table again after it. `CardEditor.PrepareTest` writes the card to a temporary folder and registers that file, so a test is of what players get; `EndTest` takes it out again. `TestSetup.ApplyLuck` sets the seed, and takes off the number of the place on the map that the game adds to it. Decks are in `Testing/Decks.json`, those of the player in `<mod folder>/TestDecks`.
 
 ## Things to know
@@ -110,4 +112,9 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - An encounter has no setting to mirror it. The game picks the slots of its cards every turn, and drops the cards that do not fit.
 - The game has the power of a card (`CardInfo.PowerLevel`) and what it expects of an encounter (`5 + difficulty * 3`, give or take 4), but not how the power of an encounter is added up: that was in a tool of its Unity project. `EncounterPlan` takes the sum of all cards. By that the encounters of the three regions are 0 to 5 above it at difficulty 1, and most are 5 to 20 above it at 13 and 15.
 - In JSONLoader's encounter files an empty `difficultyReplacement` with a `difficultyReq` above 0 means that the card is left out from there on. With 0 nothing happens.
+- The textures of the game's masks are cut in pieces that nobody can read, and no two places of a mask share a pixel. That is why they are drawn from the front.
+- The Trapper and the Trader are one model with a face on each side. The model is turned around, the texture is the same.
+- The flat mask is 3.55 x 4.79 and curved. JSONLoader's README said 1000x1500, which is shown 11% too wide.
+- The numbers in `MaskStart` are where Leshy's eyes are behind the flat mask.
+- Leshy does not put on the masks of the Trapper and the Trader at their events after their boss is beaten. The class for a fight with the Woodcarver is there, but the game does not use it.
 - The regions in the file of an encounter are added to the API's copies of the regions at every sync (`EncounterData.AddToRegions`). So `RegionData.encounters` has them, but the file of the region does not.

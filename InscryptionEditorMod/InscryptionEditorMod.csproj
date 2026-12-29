@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <Description>In-game editor for Inscryption: cards, sigils, tribes, starter decks, encounters and regions. Saves them as JSONLoader files</Description>
+    <Description>In-game editor for Inscryption: cards, sigils, tribes, starter decks, encounters, masks and regions. Saves them as JSONLoader files</Description>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <IsPackable>false</IsPackable>

@@ -1,11 +1,11 @@
-Make and edit cards, sigils, tribes, starter decks, encounters and regions inside the game, and see every change at once. Pick **Editor** in the menu of Kaycee's Mod. Your runs and your save are not touched.
+Make and edit cards, sigils, tribes, starter decks, encounters, masks and regions inside the game, and see every change at once. Pick **Editor** in the menu of Kaycee's Mod. Your runs and your save are not touched.
 
 Everything is saved as [JSONLoader](https://thunderstore.io/c/inscryption/p/MADH95Mods/JSONCardLoader/) files. Players need JSONLoader 2.8.0 or later to use them, but not this editor.
 
 ## Start
 
 1. Fill in the **short name** of your mod on the first page. It goes in front of the names of what you make, so they never clash with those of other mods.
-2. Pick **Regions**, **Cards**, **Sigils**, **Tribes**, **Starter Decks** or **Encounters**.
+2. Pick **Regions**, **Cards**, **Sigils**, **Tribes**, **Starter Decks**, **Encounters** or **Masks**.
 3. Start with **New**, or **Open...** any that is in the game. Those of the game and of mods open as a copy, the original stays as it is.
 4. **Save**. It is in the game right away.
 
@@ -14,7 +14,7 @@ Everything is saved as [JSONLoader](https://thunderstore.io/c/inscryption/p/MADH
 | Tab | Put the book away, or take it out again |
 | Ctrl + Z | Undo |
 | Ctrl + S | Save |
-| Mouse wheel | Turn the page. Next to the book: the size of the brush or pencil, or in regions the way along the map |
+| Mouse wheel | Turn the page. Next to the book: the size of the brush or pencil, in regions the way along the map, or the size of the mask |
 | Shift + arrow on a slider | Larger steps |
 | R | Regions: another random map |
 | F8 | Stop a test battle |
@@ -132,6 +132,42 @@ What Leshy plays in the battles of the map. The table shows the plan: a column f
 
 A saved encounter can also be picked on the page Fights of a region.
 
+## Masks
+
+What Leshy puts on his face for a fight or an event. The mask hangs above the table: hold the mouse button next to the book to turn it, and use the mouse wheel to make it larger.
+
+- **Mask**: its name, whose mask it is instead of, and how often he wears it:
+  - **Always** replaces the mask of the game. When more masks do that for the same one, only the one that is loaded last is seen.
+  - **Sometimes**: each time he picks one of the mask of the game and all masks that are worn sometimes. If another mask always replaces it, this one never comes.
+  - **Only from code** is a new mask next to those of the game. Nothing puts it on by itself, and no JSONLoader file can: that takes a mod with code, see below.
+- **Look**: a flat mask, or the carved model of one of the game's masks.
+- **Draw**: the mask as you see it from the front, so what you draw is where you see it. On a flat mask the eraser makes a hole. On a model it brings back the wood.
+- **Try it**: Leshy puts it on, right across the table. Or play the fight or the event where he wears it, saved or not.
+
+| Mask | Worn |
+|---|---|
+| Prospector | In his fight, and when you choose a boulder |
+| Angler | In his fight |
+| Trapper, Trader | The first and the second half of the fight in the snow. Also when you buy or trade pelts, until you have won that fight |
+| Woodcarver | When you build a totem |
+| Doctor | The Mycologists, when they make one card of two |
+
+### Pictures of masks
+
+- For a flat mask, a PNG of 1000x1350 with a see-through background has the right shape. Another shape is stretched to it. Everything see-through is a hole, so leave holes for his eyes: a new mask has them in the right place. What is half see-through is either there or not.
+- On the Draw page a flat mask is 222x300. You can also import a larger picture and draw on that: only what you change gets coarser.
+- For a model, a picture that you import on the Draw page goes on the front of it. The sides and the back keep the wood.
+- **Picture** on the Look page takes the whole texture of a model, for those who paint it in another program. Save a mask that you have drawn something on to get a PNG to start from.
+
+### Masks for mods with code
+
+JSONLoader puts its own name in front of that of a new mask. To have Leshy put on `MyMod_Clown`:
+
+```csharp
+var mask = GuidManager.GetEnumValue<LeshyAnimationController.Mask>("MADH.inscryption.JSONLoader", "MyMod_Clown");
+LeshyAnimationController.Instance.PutOnMask(mask);
+```
+
 ## Your own pictures and models
 
 Put them in `BepInEx/plugins/MyMod/Import`. The book has buttons that open the folder. Save a picture again in your paint program and it changes while you watch.
@@ -141,7 +177,7 @@ Put them in `BepInEx/plugins/MyMod/Import`. The book has buttons that open the f
 
 ## Share your mod
 
-Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Sigils`, `Tribes`, `StarterDecks`, `Encounters`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
+Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Sigils`, `Tribes`, `StarterDecks`, `Encounters`, `Masks`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
 
 Sigils, props, cards, encounters and bosses of other mods are used by name, so add those mods to the dependencies too. A region or an encounter leaves out what is missing, with a warning in the log.
 

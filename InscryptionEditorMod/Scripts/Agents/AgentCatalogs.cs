@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Masks;
 using InscryptionEditorMod.Regions;
 using InscryptionEditorMod.Regions.Pages;
 using InscryptionEditorMod.Session;
@@ -38,6 +39,8 @@ namespace InscryptionEditorMod.Agents
             ["fog"] = () => ToOptions(LookPage.GetFogProfiles()),
             ["sounds"] = () => ToOptions(LookPage.GetLoops()),
             ["starterDecks"] = StarterDeckStorage.GetOptions,
+            ["masks"] = MaskCatalog.GetMasks,
+            ["maskModels"] = MaskCatalog.GetModels,
             ["sigilTriggers"] = SigilCatalogs.GetTriggers,
             ["sigilActions"] = SigilCatalogs.GetActions,
             ["sigilValues"] = SigilCatalogs.GetValues,
