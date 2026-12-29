@@ -4,6 +4,7 @@ using System.Linq;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Effects;
+using InscryptionEditorMod.Items;
 using InscryptionEditorMod.Regions;
 using InscryptionEditorMod.Regions.Pages;
 using InscryptionEditorMod.Session;
@@ -47,6 +48,7 @@ namespace InscryptionEditorMod.Agents
             ["itemActions"] = () => EffectCatalogs.GetActions(EffectOwner.Item),
             ["itemValues"] = () => EffectCatalogs.GetValues(EffectOwner.Item),
             ["itemExpressions"] = () => EffectExpressions.GetOptions(EffectOwner.Item),
+            ["itemSounds"] = ItemSounds.GetOptions,
             ["testDecks"] = TestDecks.GetOptions,
             ["testOpponents"] = TestOpponents.GetOptions
         };

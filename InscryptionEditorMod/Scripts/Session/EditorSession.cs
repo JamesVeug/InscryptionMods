@@ -5,6 +5,7 @@ using InscryptionAPI.Saves;
 using InscryptionEditorMod.Cards;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Encounters;
+using InscryptionEditorMod.Items;
 using InscryptionEditorMod.Regions;
 using InscryptionEditorMod.Sigils;
 using InscryptionEditorMod.StarterDecks;
@@ -63,7 +64,7 @@ namespace InscryptionEditorMod.Session
             TestBench.Reset();
             returnScene = SceneLoader.ActiveSceneName;
             Active = true;
-            Types = new List<EditorType> { new RegionEditor(), new CardEditor(), new SigilEditor(), new TribeEditor(), new StarterDeckEditor(), new EncounterEditor() };
+            Types = new List<EditorType> { new RegionEditor(), new CardEditor(), new SigilEditor(), new TribeEditor(), new StarterDeckEditor(), new EncounterEditor(), new ItemEditor() };
             Types[0].CreateNew();
             LoadTable();
         }
