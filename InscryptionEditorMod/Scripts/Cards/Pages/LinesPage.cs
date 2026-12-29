@@ -94,7 +94,7 @@ namespace InscryptionEditorMod.Cards.Pages
             for (int i = 0; i < repeats.Length; i++)
             {
                 int repeat = i;
-                content.Item(repeat == 0 ? "The next time" : $"Time {repeat + 2}", () => SetRepeats(index, GetRepeats(index).Where((_, j) => j != repeat).ToArray()));
+                content.Item(repeat == 0 ? "The next time" : $"Time {repeat + 2}", () => SetRepeats(index, GetRepeats(index).Where((_, j) => j != repeat).ToArray()), keepWithNext: true);
                 AddLines(content, () => GetRepeats(index)[repeat], a =>
                 {
                     string[][] changed = (string[][])GetRepeats(index).Clone();

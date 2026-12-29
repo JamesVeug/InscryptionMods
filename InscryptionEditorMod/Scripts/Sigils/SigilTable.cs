@@ -111,8 +111,9 @@ namespace InscryptionEditorMod.Sigils
             {
                 page.Show(PageRangeType.StatIcons, icon.Id.ToString());
             }
-            else if (document.Kind == SigilKind.Sigil && ability != Ability.None)
+            else if (document.Kind == SigilKind.Sigil && ability != Ability.None && !string.IsNullOrEmpty(AbilitiesUtil.GetInfo(ability).rulebookDescription))
             {
+                // The game can't make a page without a text
                 page.Show(PageRangeType.Abilities, ability);
             }
             else

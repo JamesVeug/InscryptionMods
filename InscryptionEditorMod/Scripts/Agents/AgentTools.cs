@@ -11,9 +11,11 @@ using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Effects.Testing;
 using InscryptionEditorMod.Items.Testing;
+using InscryptionEditorMod.Masks;
 using InscryptionEditorMod.Session;
 using InscryptionEditorMod.Sigils.Testing;
 using InscryptionEditorMod.Testing;
+using InscryptionEditorMod.Tribes;
 using UnityEngine;
 
 namespace InscryptionEditorMod.Agents
@@ -30,6 +32,9 @@ namespace InscryptionEditorMod.Agents
         private const string NoArguments = "{\"type\":\"object\",\"properties\":{}}";
         private const string Discard = "\"discard\":{\"type\":\"boolean\",\"description\":\"Lose changes that are not saved\"}";
         private const string Type = "\"type\":{\"type\":\"string\",\"enum\":[\"region\",\"card\",\"sigil\",\"tribe\",\"starterDeck\",\"encounter\",\"item\",\"mask\"],\"description\":\"The menu. Left out: the one that is open\"}";
+
+        /// <summary>What a test can be. The first one is what every menu has.</summary>
+        private static readonly string[] TestEvents = { "battle", TribeEditor.ChoiceEvent, MaskScene.EventId };
 
         private static MonoBehaviour runner;
 
@@ -150,7 +155,7 @@ namespace InscryptionEditorMod.Agents
                 "\"against\":{\"type\":\"string\",\"description\":\"From editor_list testOpponents: dummies, or an encounter\"},\"difficulty\":{\"type\":\"integer\",\"description\":\"0 to 19, for an encounter. Set by the stage if left out. The game adds 1 to it\"}," +
                 "\"place\":{\"type\":\"string\",\"enum\":[" + string.Join(",", Enum.GetNames(typeof(TestPlace)).Select(a => $"\"{a}\"")) + "],\"description\":\"Where the card starts\"}," +
                 "\"totem\":{\"type\":\"boolean\",\"description\":\"Encounter: Leshy has a totem of its first tribe\"},\"giveCost\":{\"type\":\"boolean\",\"description\":\"Start with the squirrels, bones, energy and gems it costs\"},\"seed\":{\"type\":\"integer\",\"description\":\"The same seed draws the same cards\"}," +
-                "\"event\":{\"type\":\"string\",\"enum\":[\"battle\",\"choice\",\"event\"],\"description\":\"Tribe: choice offers it in a choice between tribes. Mask: battle is the boss, event the event of the map. Play those with the node tools\"}," +
+                "\"event\":{\"type\":\"string\",\"enum\":[" + string.Join(",", TestEvents.Select(a => $"\"{a}\"")) + "],\"description\":\"Tribe: choice offers it in a choice between tribes. Mask: battle is the boss, event the event of the map. Play those with the node tools\"}," +
                 "\"sigil\":{\"type\":\"string\",\"description\":\"Tribe: what the totem gives\"},\"cards\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"Tribe: cards of the game that have it in the test, next to the user's own\"}," +
                 "\"runsGivenUp\":{\"type\":\"integer\",\"description\":\"Starter deck, 0 to 2: with 0 the game adds two hare pelts to it, then an Opossum with a pelt or a Ring Worm\"}}}", false, Test);
             addTool(new Dictionary<string, object>
@@ -344,7 +349,8 @@ namespace InscryptionEditorMod.Agents
 
             if (arguments.Has("event"))
             {
-                setup.Event = arguments.Text("event") == "battle" ? null : arguments.Text("event");
+                string scene = arguments.Text("event");
+                setup.Event = TestEvents.Contains(scene) ? scene == TestEvents[0] ? null : scene : throw new ArgumentException("event has to be " + string.Join(", ", TestEvents));
             }
             type.Tools.SetTest(arguments, setup);
 

@@ -1,7 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using DiskCardGame;
+using InscryptionAPI.Card;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Cards.Talking;
 using TMPro;
@@ -103,6 +105,8 @@ namespace InscryptionEditorMod.Cards
         /// <param name="adjust">Changes how it is drawn, before its styles do.</param>
         public void Show(CardInfo info, string remark = null, Action<CardRenderInfo> adjust = null)
         {
+            info = WithFaceForPaper(info);
+
             // Most styles never take back what they did to a card, so other styles need a new one
             string newStyles = string.Join(",", info.appearanceBehaviour);
             bool giant = info.HasTrait(Trait.Giant);
@@ -135,6 +139,37 @@ namespace InscryptionEditorMod.Cards
                 caption.text = string.IsNullOrEmpty(remark) ? title : $"{title}\n<size=85%><alpha=#B0>{remark}";
             }
         }
+
+        /// <summary>
+        /// A card of P03 that talks has a face for the screens of Act 3. The game looks for it on a card of paper too, and fails.
+        /// </summary>
+        private static CardInfo WithFaceForPaper(CardInfo info)
+        {
+            if (!info.appearanceBehaviour.Contains(CardAppearanceBehaviour.Appearance.DynamicPortrait) || info.AnimatedPortrait == null)
+            {
+                return info;
+            }
+            CardInfo card = WithoutTalk(info);
+            card.appearanceBehaviour = info.appearanceBehaviour.Where(a => a != CardAppearanceBehaviour.Appearance.DynamicPortrait)
+                .Append(CardAppearanceBehaviour.Appearance.AnimatedPortrait).Distinct().ToList();
+            return card;
+        }
+
+        /// <summary>
+        /// A copy of the card that does not talk, for a place where the game finds no face for it.
+        /// </summary>
+        public static CardInfo WithoutTalk(CardInfo info)
+        {
+            // Never destroy this one: a clone of the game still shares its object with the original
+            CardInfo card = (CardInfo)info.Clone();
+            card.Mods = info.Mods;
+            card.specialAbilities = info.specialAbilities.Where(a => !MakesTalk(a)).ToList();
+            return card;
+        }
+
+        // The game's own cards have a chooser that adds the voice
+        private static bool MakesTalk(SpecialTriggeredAbility ability) => ability == SpecialTriggeredAbility.TalkingCardChooser
+            || typeof(TalkingCard).IsAssignableFrom(SpecialTriggeredAbilityManager.AllSpecialTriggers.Find(a => a.Id == ability)?.AbilityBehaviour);
 
         /// <summary>
         /// Shows the card face down, like one that is still to be chosen.

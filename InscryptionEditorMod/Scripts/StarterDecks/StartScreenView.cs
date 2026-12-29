@@ -118,7 +118,7 @@ namespace InscryptionEditorMod.StarterDecks
                 cards[i].transform.localPosition = new Vector3(offset, 0f, 0f);
                 if (cards[i].gameObject.activeSelf)
                 {
-                    cards[i].SetInfo(infos[i]);
+                    cards[i].SetInfo(CardView.WithoutTalk(infos[i]));
                     cards[i].SetEnabled(false);
                 }
             }
