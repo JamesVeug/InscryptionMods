@@ -3,28 +3,32 @@ using System.Collections.Generic;
 using System.Linq;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Editing;
-using InscryptionEditorMod.Sigils;
 using UnityEngine;
 
 namespace InscryptionEditorMod.Effects.Pages
 {
     /// <summary>
-    /// What the sigil does: a list of parts, each with a moment, a condition and the actions for it.
+    /// What a sigil or an item does: a list of parts, each with a moment, a condition and the actions for it.
     /// </summary>
-    internal class EffectPage : BookPage<SigilDocument>
+    internal class EffectPage : BookPage<EffectDocument>
     {
         private const string Trigger = "trigger";
         private const string TriggerType = "triggerType";
         private const string Condition = "activatesForCardsWithCondition";
-        private const string Behaviours = "abilityBehaviour";
         private const int MaxHealthLevel = 10;
+
+        private EffectOwner Owner => Document.Owner;
 
         public override string Title => "Effect";
 
         public override void Build(PageContent content)
         {
             List<Dictionary<string, object>> behaviours = Document.GetBehaviours();
-            if (behaviours.Count == 0)
+            if (!Owner.HasCard)
+            {
+                content.Note("An item is not a card. To do something to a card, let the player pick a slot, or let it happen for each of some cards.");
+            }
+            else if (behaviours.Count == 0)
             {
                 content.Note("A sigil waits for something to happen, and then does something. For example: when it is drawn, give a card to your hand. Start with when.");
             }
@@ -34,7 +38,15 @@ namespace InscryptionEditorMod.Effects.Pages
             }
 
             content.Space();
-            content.Button(behaviours.Count == 0 ? "When does it do something?..." : "Another moment...", () => ShowTriggers(null), "What has to happen for it");
+            List<EffectTrigger> triggers = Document.GetTriggers().ToList();
+            if (triggers.Count == 1)
+            {
+                content.Button(behaviours.Count == 0 ? $"When {triggers[0].Label}..." : "Something else after that", () => PickTrigger(null, triggers[0]), "Another part, which can happen for other cards");
+            }
+            else
+            {
+                content.Button(behaviours.Count == 0 ? "When does it do something?..." : "Another moment...", () => ShowTriggers(null), "What has to happen for it");
+            }
             content.Button("What can be between ( )...", ShowExpressions, "Everything an expression can use. A click copies it, Ctrl + V puts it in a text");
         }
 
@@ -42,12 +54,12 @@ namespace InscryptionEditorMod.Effects.Pages
 
         private void AddBehaviour(PageContent content, Dictionary<string, object> behaviour, int index)
         {
-            string type = SigilDocument.GetTriggerType(behaviour);
-            EffectTrigger trigger = EffectTriggers.Find(type);
-            EffectRows rows = new EffectRows(content, Book, Document, EffectTriggers.GetVariables(behaviour));
-            string key = $"sigil/{index}";
+            string type = EffectTriggers.GetTriggerType(behaviour);
+            EffectTrigger trigger = Owner.Triggers.Find(type);
+            EffectRows rows = new EffectRows(content, Book, Document, Owner.GetVariables(behaviour));
+            string key = $"{Owner.Noun}/{index}";
 
-            content.Heading($"When {EffectTriggers.Describe(type)}");
+            content.Heading($"When {Owner.Triggers.Describe(type)}");
             content.Value("When", trigger?.Label ?? type ?? "Not picked yet", trigger?.Details ?? "Click for a list", () => ShowTriggers(behaviour));
             if (trigger?.HasNumber == true)
             {
@@ -79,7 +91,9 @@ namespace InscryptionEditorMod.Effects.Pages
             {
                 return;
             }
-            rows.AddField(node, field, isButton
+            rows.AddField(node, field, !Owner.HasCard
+                ? new EffectFieldGuide { Label = "Happens", Empty = "Once", Presets = CardlessPresets.Causes, Hint = "Once, or for each card for which this is true. [TriggerCard] is that card. If it is never true, the item can't be used" }
+                : isButton
                 ? new EffectFieldGuide { Label = "Only if", Empty = "Always", Presets = EffectPresets.ActivateConditions, Hint = "A click does nothing if this is not true" }
                 : new EffectFieldGuide { Label = "For", Empty = "Only this card", Presets = EffectPresets.Causes, Hint = "Which card it has to happen to. [TriggerCard] is that card, [BaseCard] the one with this sigil" }, $"{key}/for", 0);
         }
@@ -94,13 +108,12 @@ namespace InscryptionEditorMod.Effects.Pages
         /// <param name="behaviour">The one that gets another trigger. Null for a new one.</param>
         private void ShowTriggers(Dictionary<string, object> behaviour)
         {
-            IEnumerable<EffectTrigger> triggers = EffectTriggers.All.Where(a => a.Id != EffectTriggers.Number || Document.Kind == SigilKind.Number);
             Book.Show(new Picker
             {
                 Title = "When...",
-                Options = triggers.Select(a => new PickerOption(a.Id, a.Label) { Details = a.Details }).ToList(),
-                IsPicked = id => behaviour != null && EffectTriggers.Find(SigilDocument.GetTriggerType(behaviour))?.Id == id,
-                Pick = option => PickTrigger(behaviour, EffectTriggers.Find(option.Id))
+                Options = Document.GetTriggers().Select(a => new PickerOption(a.Id, a.Label) { Details = a.Details }).ToList(),
+                IsPicked = id => behaviour != null && Owner.Triggers.Find(EffectTriggers.GetTriggerType(behaviour))?.Id == id,
+                Pick = option => PickTrigger(behaviour, Owner.Triggers.Find(option.Id))
             });
         }
 
@@ -119,19 +132,14 @@ namespace InscryptionEditorMod.Effects.Pages
                     return;
                 }
 
-                List<object> list = Document.Tree.GetList(Behaviours);
-                if (list == null)
-                {
-                    Document.Tree.Set(Behaviours, list = new List<object>());
-                }
-                list.Add(new Dictionary<string, object> { [Trigger] = EffectPresets.Node(TriggerType, EffectTriggers.ToType(trigger)) });
+                Document.AddBehaviour(new Dictionary<string, object> { [Trigger] = EffectPresets.Node(TriggerType, EffectTriggers.ToType(trigger)) });
             });
             Book.Rebuild();
         }
 
         private void RemoveBehaviour(Dictionary<string, object> behaviour)
         {
-            Document.Change(Refresh.Everything, () => Document.Tree.GetList(Behaviours).Remove(behaviour));
+            Document.Change(Refresh.Everything, () => Document.RemoveBehaviour(behaviour));
             Book.Rebuild();
         }
 
@@ -142,11 +150,11 @@ namespace InscryptionEditorMod.Effects.Pages
         private void AddAction(PageContent content, EffectRows rows, Dictionary<string, object> behaviour, EffectAction action, int index, string key, int count)
         {
             EffectField field = EffectFields.FindAction(action.Name);
-            content.Item($"{index + 1}. {EffectGuide.Summarize(action.Name, action.Node)}", () =>
+            content.Item($"{index + 1}. {Owner.Guide.Summarize(action.Name, action.Node)}", () =>
             {
                 Document.Change(Refresh.Everything, () => EffectActions.Remove(behaviour, action));
                 Book.Rebuild();
-            }, EffectGuide.GetAction(action.Name).Details, () => Book.ToggleExpanded(key));
+            }, Owner.Guide.GetAction(action.Name).Details, () => Book.ToggleExpanded(key));
             if (!Book.IsExpanded(key))
             {
                 return;
@@ -195,16 +203,16 @@ namespace InscryptionEditorMod.Effects.Pages
 
         private string GetKey(Dictionary<string, object> behaviour, EffectAction action)
         {
-            return $"sigil/{Document.GetBehaviours().IndexOf(behaviour)}/{action.Name}/{EffectActions.GetActions(behaviour).FindIndex(a => a.Node == action.Node)}";
+            return $"{Owner.Noun}/{Document.GetBehaviours().IndexOf(behaviour)}/{action.Name}/{EffectActions.GetActions(behaviour).FindIndex(a => a.Node == action.Node)}";
         }
 
         private void ShowActions(Dictionary<string, object> behaviour, EffectTrigger trigger, int index)
         {
-            IEnumerable<EffectField> actions = EffectFields.Actions.Where(a => trigger?.OnlyAction == null ? a.Name != "getStatValues" : a.Name == trigger.OnlyAction);
+            IEnumerable<EffectField> actions = Owner.Guide.Actions.Where(a => trigger?.OnlyAction == null ? a.Name != "getStatValues" : a.Name == trigger.OnlyAction);
             Book.Show(new Picker
             {
                 Title = "Do something",
-                Options = actions.Select(a => new PickerOption(a.Name, EffectGuide.GetAction(a.Name).Label) { Details = EffectGuide.GetAction(a.Name).Details }).OrderBy(a => a.Label).ToList(),
+                Options = actions.Select(a => new PickerOption(a.Name, Owner.Guide.GetAction(a.Name).Label) { Details = Owner.Guide.GetAction(a.Name).Details }).OrderBy(a => a.Label).ToList(),
                 Pick = option => AddNewAction(behaviour, EffectFields.FindAction(option.Id))
             });
         }
@@ -218,7 +226,7 @@ namespace InscryptionEditorMod.Effects.Pages
             }
 
             EffectAction action = null;
-            Document.Change(Refresh.Everything, () => action = EffectActions.Add(behaviour, field, EffectGuide.GetAction(field.Name).Create()));
+            Document.Change(Refresh.Everything, () => action = EffectActions.Add(behaviour, field, Owner.Guide.CreateAction(field.Name, Owner.GetVariables(behaviour))));
             string key = GetKey(behaviour, action);
             if (!Book.IsExpanded(key))
             {
@@ -234,7 +242,7 @@ namespace InscryptionEditorMod.Effects.Pages
             Book.Show(new Picker
             {
                 Title = "What can be between ( )",
-                Options = EffectExpressions.GetOptions(),
+                Options = EffectExpressions.GetOptions(Owner),
                 Pick = option =>
                 {
                     GUIUtility.systemCopyBuffer = option.Id;

@@ -5,7 +5,6 @@ using System.Linq;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Pages;
-using InscryptionEditorMod.Sigils;
 using JLPlugin.Data;
 using TMPro;
 using UnityEngine;
@@ -13,7 +12,7 @@ using UnityEngine;
 namespace InscryptionEditorMod.Effects.Pages
 {
     /// <summary>
-    /// The rows for the fields of one part of a sigil. A click gives the ready-made values, and the button at the end shows what is in the file, to type anything.
+    /// The rows for the fields of one part of an effect. A click gives the ready-made values, and the button at the end shows what is in the file, to type anything.
     /// </summary>
     internal class EffectRows
     {
@@ -26,16 +25,18 @@ namespace InscryptionEditorMod.Effects.Pages
 
         private readonly PageContent content;
         private readonly EditorBook book;
-        private readonly SigilDocument document;
+        private readonly EffectDocument document;
+        private readonly EffectGuide guides;
 
         /// <summary>What expressions can use here.</summary>
         private readonly HashSet<string> variables;
 
-        public EffectRows(PageContent content, EditorBook book, SigilDocument document, HashSet<string> variables)
+        public EffectRows(PageContent content, EditorBook book, EffectDocument document, HashSet<string> variables)
         {
             this.content = content;
             this.book = book;
             this.document = document;
+            guides = document.Owner.Guide;
             this.variables = variables;
         }
 
@@ -48,9 +49,9 @@ namespace InscryptionEditorMod.Effects.Pages
         public void AddFields(Dictionary<string, object> node, Type type, string key, int depth)
         {
             List<EffectField> fields = EffectFields.Of(type);
-            foreach (EffectField field in fields)
+            foreach (EffectField field in fields.Where(a => guides.IsUsed(type, a) || node.Get(a.Name) != null))
             {
-                AddField(node, field, EffectGuide.GetField(type, field), $"{key}/{field.Name}", depth);
+                AddField(node, field, guides.GetField(type, field), $"{key}/{field.Name}", depth);
             }
             foreach (string unknown in node.Keys.Where(a => !fields.Exists(b => string.Equals(a, b.Name, StringComparison.OrdinalIgnoreCase))).ToList())
             {
@@ -89,7 +90,7 @@ namespace InscryptionEditorMod.Effects.Pages
         {
             string text = JsonTree.ToText(value);
             bool hasChoices = guide.Presets != null || guide.Names != null || guide.IsPicture;
-            string shown = EffectGuide.DescribeValue(guide, value);
+            string shown = guides.DescribeValue(guide, value);
 
             // What has no words of its own is shown as it is in the file, on lines of its own because it is often long
             bool isRaw = !string.IsNullOrEmpty(text) && shown == text && (!hasChoices || EffectGuide.IsExpression(text));
@@ -105,7 +106,7 @@ namespace InscryptionEditorMod.Effects.Pages
         private void AddObject(object value, Type type, EffectFieldGuide guide, string key, int depth, Action<object> set)
         {
             Dictionary<string, object> node = value as Dictionary<string, object>;
-            AddRow(guide.Label, EffectGuide.DescribeValue(guide, value), depth, guide.Hint, () => ShowChoices(guide, value, set), () =>
+            AddRow(guide.Label, guides.DescribeValue(guide, value), depth, guide.Hint, () => ShowChoices(guide, value, set), () =>
             {
                 if (node == null && !book.IsExpanded(key))
                 {
@@ -125,14 +126,14 @@ namespace InscryptionEditorMod.Effects.Pages
             EffectField first = EffectFields.Of(field.Type)[0];
 
             // A list of sigils shows the names, a list of slots shows the slots
-            EffectFieldGuide item = guide.Presets != null ? guide : EffectGuide.GetField(field.Type, first);
+            EffectFieldGuide item = guide.Presets != null ? guide : guides.GetField(field.Type, first);
             for (int i = 0; i < list.Count; i++)
             {
                 int index = i;
                 string itemKey = $"{key}/{i}";
                 Dictionary<string, object> itemNode = list[i] as Dictionary<string, object> ?? new Dictionary<string, object>();
-                string label = guide.Presets != null ? EffectGuide.DescribeValue(guide, itemNode)
-                    : EffectGuide.DescribeValue(item, itemNode.Get(first.Name)) is string name && name != item.Empty ? name : "A list";
+                string label = guide.Presets != null ? guides.DescribeValue(guide, itemNode)
+                    : guides.DescribeValue(item, itemNode.Get(first.Name)) is string name && name != item.Empty ? name : "A list";
                 AddItem($"{guide.Label}: {label}", depth, () => Change(() =>
                 {
                     list.RemoveAt(index);
@@ -232,7 +233,7 @@ namespace InscryptionEditorMod.Effects.Pages
                 options.AddRange(guide.Names());
             }
 
-            book.Show(new Picker
+            Picker picker = new Picker
             {
                 Title = guide.Label,
                 Options = options,
@@ -253,7 +254,12 @@ namespace InscryptionEditorMod.Effects.Pages
                         ShowNames(presets[index], set);
                     }
                 }
-            });
+            };
+            if (options.Count == 0)
+            {
+                picker.EmptyText = "Nothing yet. Let the player pick a slot first, or let this happen for each of some cards.";
+            }
+            book.Show(picker);
         }
 
         /// <summary>The second step for a value with a blank in it.</summary>
@@ -269,7 +275,7 @@ namespace InscryptionEditorMod.Effects.Pages
 
         private void ShowPictures(EffectFieldGuide guide, Action<object> set)
         {
-            Picker picker = OwnFiles.CreatePicker(guide.Label, EditorStorage.GetImages(SigilStorage.Folder), true, path => set(document.AddActionPicture(path)));
+            Picker picker = OwnFiles.CreatePicker(guide.Label, EditorStorage.GetImages(document.Folder), true, path => set(document.AddActionPicture(path)));
             book.Show(picker);
         }
 

@@ -13,36 +13,10 @@ using UnityEngine;
 namespace InscryptionEditorMod.Sigils.Testing
 {
     /// <summary>
-    /// Something that can be made to happen in the sandbox.
-    /// </summary>
-    internal class SandboxCause
-    {
-        /// <summary>What agents call it.</summary>
-        public string Id;
-        public string Label;
-        public Func<IEnumerator> Run;
-
-        /// <summary>A sigil could react to it.</summary>
-        public bool IsForSigil = true;
-
-        public SandboxCause(string id, string label, Func<IEnumerator> run)
-        {
-            Id = id;
-            Label = label;
-            Run = run;
-        }
-    }
-
-    /// <summary>
     /// What the buttons of the sandbox do. They call the same code of the game as a real battle, so sigils react the same way.
     /// </summary>
     internal class SandboxCauses
     {
-        private const int GivenBones = 5;
-
-        // The middle first, so there is a slot on both sides of it
-        private static readonly int[] SlotOrder = { 1, 2, 0, 3 };
-
         /// <summary>For agents, who want to know them before there is a sandbox.</summary>
         public static readonly string[] Ids =
         {
@@ -96,20 +70,18 @@ namespace InscryptionEditorMod.Sigils.Testing
                 },
                 new List<SandboxCause>
                 {
-                    new SandboxCause("resources", "Bones and energy", GiveResources) { IsForSigil = false },
-                    new SandboxCause("clear", "Clear the table", Clear) { IsForSigil = false }
+                    SandboxTable.GiveResourcesCause,
+                    SandboxTable.ClearCause
                 }
             };
         }
-
-        public SandboxCause Find(string id) => Groups.SelectMany(a => a).FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.OrdinalIgnoreCase));
 
         #region Cards
 
         /// <summary>The card with the sigil that things happen to, or null.</summary>
         private PlayableCard Card
         {
-            get => SlotOrder.Select(a => Board.GetSlots(!OnLeshysSide)[a].Card).FirstOrDefault(a => a != null && !a.Dead && a.Info.name == cardName);
+            get => SandboxTable.SlotOrder.Select(a => Board.GetSlots(!OnLeshysSide)[a].Card).FirstOrDefault(a => a != null && !a.Dead && a.Info.name == cardName);
         }
 
         private IEnumerator Draw()
@@ -121,7 +93,7 @@ namespace InscryptionEditorMod.Sigils.Testing
         private IEnumerator Play()
         {
             List<CardSlot> slots = Board.GetSlots(!OnLeshysSide);
-            CardSlot free = SlotOrder.Select(a => slots[a]).FirstOrDefault(a => a.Card == null);
+            CardSlot free = SandboxTable.SlotOrder.Select(a => slots[a]).FirstOrDefault(a => a.Card == null);
             if (free == null)
             {
                 log.AddProblem("There is no free slot. Clear the table first");
@@ -302,33 +274,9 @@ namespace InscryptionEditorMod.Sigils.Testing
 
         #endregion
 
-        #region The table
-
-        private static IEnumerator GiveResources()
-        {
-            ResourcesManager resources = Singleton<ResourcesManager>.Instance;
-            yield return resources.AddBones(GivenBones);
-            yield return resources.AddMaxEnergy(ResourcesManager.MAX_ENERGY - resources.PlayerMaxEnergy);
-            yield return resources.AddEnergy(resources.PlayerMaxEnergy - resources.PlayerEnergy);
-        }
-
-        private static IEnumerator Clear()
-        {
-            yield return Board.ClearBoard();
-            Level();
-            yield return new WaitForSeconds(0.3f);
-        }
-
-        /// <summary>
-        /// Puts the scale back, because the battle would end when it tips over.
-        /// </summary>
-        public static void Level() => Singleton<LifeManager>.Instance.SetNumWeightsImmediate(0, 0);
-
         private static IEnumerator Nothing()
         {
             yield break;
         }
-
-        #endregion
     }
 }

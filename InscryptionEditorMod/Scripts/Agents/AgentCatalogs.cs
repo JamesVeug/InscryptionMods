@@ -39,10 +39,14 @@ namespace InscryptionEditorMod.Agents
             ["fog"] = () => ToOptions(LookPage.GetFogProfiles()),
             ["sounds"] = () => ToOptions(LookPage.GetLoops()),
             ["starterDecks"] = StarterDeckStorage.GetOptions,
-            ["sigilTriggers"] = EffectCatalogs.GetTriggers,
-            ["sigilActions"] = EffectCatalogs.GetActions,
-            ["sigilValues"] = EffectCatalogs.GetValues,
-            ["sigilExpressions"] = EffectExpressions.GetOptions,
+            ["sigilTriggers"] = () => EffectCatalogs.GetTriggers(EffectOwner.Sigil),
+            ["sigilActions"] = () => EffectCatalogs.GetActions(EffectOwner.Sigil),
+            ["sigilValues"] = () => EffectCatalogs.GetValues(EffectOwner.Sigil),
+            ["sigilExpressions"] = () => EffectExpressions.GetOptions(EffectOwner.Sigil),
+            ["itemTriggers"] = () => EffectCatalogs.GetTriggers(EffectOwner.Item),
+            ["itemActions"] = () => EffectCatalogs.GetActions(EffectOwner.Item),
+            ["itemValues"] = () => EffectCatalogs.GetValues(EffectOwner.Item),
+            ["itemExpressions"] = () => EffectExpressions.GetOptions(EffectOwner.Item),
             ["testDecks"] = TestDecks.GetOptions,
             ["testOpponents"] = TestOpponents.GetOptions
         };

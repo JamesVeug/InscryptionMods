@@ -10,6 +10,7 @@ using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Session;
+using InscryptionEditorMod.Effects.Testing;
 using InscryptionEditorMod.Sigils.Testing;
 using InscryptionEditorMod.Testing;
 using UnityEngine;

@@ -7,7 +7,6 @@ using InscryptionAPI.Card;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Effects;
 using JLPlugin.Data;
-using TinyJson;
 
 namespace InscryptionEditorMod.Sigils
 {
@@ -61,7 +60,7 @@ namespace InscryptionEditorMod.Sigils
         {
             try
             {
-                Dictionary<string, object> tree = Read(path);
+                Dictionary<string, object> tree = EffectFiles.Read(path);
                 string name = tree.GetText("name");
                 return new SigilFile
                 {
@@ -79,18 +78,7 @@ namespace InscryptionEditorMod.Sigils
             }
         }
 
-        /// <summary>
-        /// Everything that is in the file. JSONLoader's own reader is used, because it allows more than others, like comments.
-        /// </summary>
-        public static Dictionary<string, object> Read(string path)
-        {
-            return path.FromFilePath<object>() as Dictionary<string, object> ?? throw new FormatException("It is not valid JSON. A comma or a bracket may be missing");
-        }
-
-        public static string ToId(string guid, string name) => $"{ToGuid(guid)}_{name}";
-
-        /// <summary>JSONLoader takes its own GUID for a sigil without one.</summary>
-        public static string ToGuid(string guid) => string.IsNullOrEmpty(guid) ? JLPlugin.Plugin.PluginGuid : guid;
+        public static string ToId(string guid, string name) => $"{EffectFiles.ToGuid(guid)}_{name}";
 
         /// <summary>
         /// Cards write the GUID and the name as one word. JSONLoader splits that at the last underscore or dot, so a name can't have those.
@@ -132,20 +120,6 @@ namespace InscryptionEditorMod.Sigils
             return !File.Exists(GetFilePath(Folder, ToId(guid, name))) && FindOwn(ToId(guid, name)) == null
                 && !AbilityManager.AllAbilities.Exists(a => string.Equals(a.Info.rulebookName, name, StringComparison.OrdinalIgnoreCase) && !SigilDocument.IsPreview(a.ModGUID, a.Info.rulebookName))
                 && !SpecialTriggeredAbilityManager.AllSpecialTriggers.Exists(a => string.Equals(a.AbilityName, name, StringComparison.OrdinalIgnoreCase) && !SigilDocument.IsPreview(a.ModGUID, a.AbilityName));
-        }
-
-        /// <summary>
-        /// The file with a picture: next to the sigil, or anywhere in the plugins folder, like JSONLoader does.
-        /// </summary>
-        /// <returns>Null if there is none.</returns>
-        public static string FindPicture(string file, string folder)
-        {
-            if (string.IsNullOrEmpty(file) || file.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
-            {
-                return null;
-            }
-            string path = Path.Combine(folder, file);
-            return File.Exists(path) ? path : Directory.GetFiles(Paths.PluginPath, Path.GetFileName(file), SearchOption.AllDirectories).FirstOrDefault();
         }
 
         /// <summary>

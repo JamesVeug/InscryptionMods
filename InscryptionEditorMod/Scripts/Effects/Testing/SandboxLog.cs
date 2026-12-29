@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DiskCardGame;
-using InscryptionEditorMod.Sigils;
 using JLPlugin;
 using JLPlugin.Data;
 using UnityEngine;
@@ -16,7 +15,7 @@ namespace InscryptionEditorMod.Effects.Testing
     }
 
     /// <summary>
-    /// Everything that JSONLoader does with the sigil that is tried, in words.
+    /// Everything that JSONLoader does with the sigil or item that is tried, in words.
     /// </summary>
     internal class SandboxLog
     {
@@ -29,6 +28,7 @@ namespace InscryptionEditorMod.Effects.Testing
         private static readonly Color ExpressionColor = new Color(0.75f, 0.75f, 0.75f);
         private static readonly Color ErrorColor = new Color(1f, 0.45f, 0.4f);
 
+        private readonly EffectOwner owner;
         private readonly List<AbilityBehaviourData> behaviours;
 
         public List<SandboxLine> Lines { get; } = new List<SandboxLine>();
@@ -36,17 +36,14 @@ namespace InscryptionEditorMod.Effects.Testing
         /// <summary>How many lines there have been, also those that are gone.</summary>
         public int Count { get; private set; }
 
-        /// <summary>How often the sigil has started to do something.</summary>
+        /// <summary>How often it has started to do something.</summary>
         public int Triggers { get; private set; }
 
-        /// <param name="card">Has the sigil. Other sigils made with JSONLoader would only be confusing.</param>
-        public SandboxLog(SigilDocument document)
+        /// <param name="behaviours">Of what is tried, as they are in the game. Other things made with JSONLoader would only be confusing.</param>
+        public SandboxLog(EffectOwner owner, List<AbilityBehaviourData> behaviours)
         {
-            Ability ability = SigilTestCard.FindAbility(document);
-            SpecialTriggeredAbility special = SigilTestCard.FindSpecialAbility(document) ?? SpecialTriggeredAbility.None;
-            SigilData data = document.Kind == SigilKind.Sigil ? SigilData.GetAbilityArguments(ability)
-                : SigilDicts.PowerStatArgumentList.TryGetValue(special, out Tuple<Type, SigilData, SpecialStatIcon> stat) ? stat.Item2 : SigilData.GetAbilityArguments(special);
-            behaviours = data?.abilityBehaviour ?? new List<AbilityBehaviourData>();
+            this.owner = owner;
+            this.behaviours = behaviours ?? new List<AbilityBehaviourData>();
         }
 
         public void Start() => ConfigilLog.Logged += OnLogged;
@@ -70,16 +67,16 @@ namespace InscryptionEditorMod.Effects.Testing
             {
                 case ConfigilLogKind.Trigger:
                     Triggers++;
-                    Add($"  When {EffectTriggers.Describe(entry.Subject)}{DescribeCard(entry.Result)}", TriggerColor);
+                    Add($"  When {owner.Triggers.Describe(entry.Subject)}{DescribeCard(entry.Result)}", TriggerColor);
                     break;
                 case ConfigilLogKind.ConditionFailed:
-                    Add($"  Not when {EffectTriggers.Describe(entry.Subject)}{DescribeCard(entry.Result)}: {GetCondition(entry.Subject)} is not true", SkippedColor);
+                    Add($"  Not when {owner.Triggers.Describe(entry.Subject)}{DescribeCard(entry.Result)}: {GetCondition(entry.Subject)} is not true", SkippedColor);
                     break;
                 case ConfigilLogKind.Action:
-                    Add($"    {EffectGuide.GetAction(entry.Subject).Label}", ActionColor);
+                    Add($"    {owner.Guide.GetAction(entry.Subject).Label}", ActionColor);
                     break;
                 case ConfigilLogKind.Skipped:
-                    Add($"    Skipped: {EffectGuide.GetAction(entry.Subject).Label}. Only if {entry.Result}", SkippedColor);
+                    Add($"    Skipped: {owner.Guide.GetAction(entry.Subject).Label}. Only if {entry.Result}", SkippedColor);
                     break;
                 case ConfigilLogKind.Expression:
                     Add($"      {entry.Subject} = {entry.Result ?? "null"}", ExpressionColor);
@@ -90,7 +87,7 @@ namespace InscryptionEditorMod.Effects.Testing
             }
         }
 
-        private static string GetCondition(string trigger) => trigger == EffectTriggers.Activate ? "Only if" : "For";
+        private string GetCondition(string trigger) => !owner.HasCard ? "Happens" : trigger == EffectTriggers.Activate ? "Only if" : "For";
 
         private static string DescribeCard(string card) => string.IsNullOrEmpty(card) ? string.Empty : $" ({card})";
 

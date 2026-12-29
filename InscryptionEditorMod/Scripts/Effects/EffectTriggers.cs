@@ -5,7 +5,7 @@ using System.Linq;
 namespace InscryptionEditorMod.Effects
 {
     /// <summary>
-    /// Something that can happen in a battle, which a sigil can react to.
+    /// Something that can happen in a battle, which a sigil or an item can react to.
     /// </summary>
     internal class EffectTrigger
     {
@@ -24,20 +24,22 @@ namespace InscryptionEditorMod.Effects
 
         /// <summary>Works out numbers instead of doing something, so it only has one kind of action. Null for the others.</summary>
         public string OnlyAction;
+
+        /// <summary>It is only here to say what a file means that has it.</summary>
+        public bool Hidden;
     }
 
     /// <summary>
     /// The triggers of JSONLoader, in the words of a player.
     /// </summary>
-    internal static class EffectTriggers
+    internal class EffectTriggers
     {
         public const string Activate = "OnActivate";
         public const string Number = "GetStatValues";
         private const string HealthLevel = "OnHealthLevel";
         private const int UsualHealthLevel = 1;
 
-        public static readonly EffectTrigger[] All =
-        {
+        public static readonly EffectTriggers OfSigils = new EffectTriggers("JSONLoader has no such trigger",
             new EffectTrigger { Id = "OnResolveOnBoard", Label = "it comes on the board", Details = "After it has been played, or was put there by another card." },
             new EffectTrigger { Id = "OnAddedToHand", Label = "it is drawn", Details = "After it has come into your hand, from a deck or from another card." },
             new EffectTrigger { Id = Activate, Label = "you click the sigil", Details = "The sigil becomes a button on your own cards. The page Use has what a click costs." },
@@ -67,19 +69,37 @@ namespace InscryptionEditorMod.Effects
                 Id = "Passive", Label = "it is on the board, all the time", OnlyAction = "buffCards",
                 Details = "Gives power and health to the card in a slot for as long as this card is there. The game works it out again all the time, so only a slot, a condition and numbers work."
             },
-            new EffectTrigger { Id = Number, Label = "its number is shown", OnlyAction = "getStatValues", Details = "Only for a symbol that takes the place of power or health. It gives the number, which is worked out all the time." }
-        };
+            new EffectTrigger { Id = Number, Label = "its number is shown", OnlyAction = "getStatValues", Details = "Only for a symbol that takes the place of power or health. It gives the number, which is worked out all the time." });
+
+        /// <summary>Nothing happens to an item, so all others never run for one.</summary>
+        public static readonly EffectTriggers OfItems = new EffectTriggers("it never happens to an item",
+            new EffectTrigger { Id = Activate, Label = "you use it", Details = "After a click on it in the pack, during your turn. Then it is gone." },
+            new EffectTrigger { Id = "OnLoad", Label = "it is put on the table", Details = "Also at the start of every battle and each time the game loads.", Hidden = true });
+
+        private readonly string unknown;
+
+        public EffectTrigger[] All { get; }
+
+        /// <param name="unknown">Why another trigger does nothing.</param>
+        private EffectTriggers(string unknown, params EffectTrigger[] all)
+        {
+            this.unknown = unknown;
+            All = all;
+        }
 
         /// <summary>The trigger for a triggerType, also if that has a number behind it. Null if JSONLoader has no such trigger.</summary>
-        public static EffectTrigger Find(string triggerType)
+        public EffectTrigger Find(string triggerType)
         {
             return triggerType == null ? null : All.FirstOrDefault(a => a.HasNumber ? triggerType.StartsWith(a.Id, StringComparison.Ordinal) : a.Id == triggerType);
         }
 
-        public static string Describe(string triggerType)
+        /// <returns>Why this trigger does nothing, or null.</returns>
+        public string FindProblem(string triggerType) => Find(triggerType) == null ? unknown : null;
+
+        public string Describe(string triggerType)
         {
             EffectTrigger trigger = Find(triggerType);
-            return trigger == null ? string.IsNullOrEmpty(triggerType) ? "..." : $"{triggerType} (JSONLoader has no such trigger)"
+            return trigger == null ? string.IsNullOrEmpty(triggerType) ? "..." : $"{triggerType} ({unknown})"
                 : trigger.HasNumber ? $"it is hit and has {GetNumber(triggerType)} health or less" : trigger.Label;
         }
 
@@ -95,27 +115,7 @@ namespace InscryptionEditorMod.Effects
         /// <summary>What is in the file when it is picked.</summary>
         public static string ToType(EffectTrigger trigger) => trigger.HasNumber ? WithNumber(trigger, UsualHealthLevel) : trigger.Id;
 
-        /// <summary>
-        /// What expressions can use in one part of a sigil.
-        /// </summary>
         /// <param name="behaviour">An item of abilityBehaviour.</param>
-        public static HashSet<string> GetVariables(Dictionary<string, object> behaviour)
-        {
-            Dictionary<string, object> node = behaviour.GetObject("trigger");
-            HashSet<string> variables = new HashSet<string>(Find(node?.GetText("triggerType"))?.Variables ?? new string[0]) { "BaseCard" };
-            if (node?.GetText("activatesForCardsWithCondition") != null)
-            {
-                variables.Add("TriggerCard");
-            }
-            if (behaviour.GetList("chooseSlots")?.Count > 0)
-            {
-                variables.Add("ChosenSlot(1)");
-            }
-            if (behaviour.GetList("drawCards")?.Count > 0)
-            {
-                variables.Add("LastDrawnCard");
-            }
-            return variables;
-        }
+        public static string GetTriggerType(Dictionary<string, object> behaviour) => behaviour.GetObject("trigger")?.GetText("triggerType");
     }
 }

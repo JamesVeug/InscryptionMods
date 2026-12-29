@@ -48,6 +48,9 @@ namespace InscryptionEditorMod.Effects
         /// <summary>The same for only one of its fields, for the page of that field.</summary>
         public EffectPreset Pick(string field) => new EffectPreset(label, ((Dictionary<string, object>)value).Get(field), Needs, Names);
 
+        /// <summary>Whether there is an expression with this in it.</summary>
+        public bool Mentions(string variable) => value != null && JsonTree.ToText(value).Contains("[" + variable);
+
         /// <returns>What the value means in words, or null if it is not this one.</returns>
         public string Describe(object other)
         {
@@ -130,7 +133,7 @@ namespace InscryptionEditorMod.Effects
         private const string CardAcross = "GetSlot([BaseCard.Slot.Index], ![BaseCard.OpponentCard], 'Card')";
         private const string SameSide = "[TriggerCard.OpponentCard] = [BaseCard.OpponentCard]";
 
-        private static readonly Func<List<PickerOption>> Counts = () => Enumerable.Range(0, 11).Select(a => new PickerOption(a.ToString())).ToList();
+        public static readonly Func<List<PickerOption>> Counts = () => Enumerable.Range(0, 11).Select(a => new PickerOption(a.ToString())).ToList();
 
         public static readonly EffectPreset[] Conditions =
         {
@@ -354,17 +357,17 @@ namespace InscryptionEditorMod.Effects
         /// </summary>
         public static string Describe(IEnumerable<EffectPreset> presets, object value) => presets?.Select(a => a.Describe(value)).FirstOrDefault(a => a != null);
 
-        private static EffectPreset[] PickField(EffectPreset[] presets, string field, string nothing)
+        public static EffectPreset[] PickField(EffectPreset[] presets, string field, string nothing)
         {
             return presets.Select(a => a.Pick(field)).Where(a => !a.IsNothing).Prepend(new EffectPreset(nothing, null)).ToArray();
         }
 
-        private static EffectPreset Slot(string label, string index, string side, string needs = null) => new EffectPreset(label, Node("index", index, "isOpponentSlot", side), needs);
+        public static EffectPreset Slot(string label, string index, string side, string needs = null) => new EffectPreset(label, Node("index", index, "isOpponentSlot", side), needs);
 
         // Older versions of JSONLoader only look at the condition if there is a number too
-        private static EffectPreset RandomSlot(string label, string condition) => new EffectPreset(label, Node("index", "0", RandomSlotField, condition));
+        public static EffectPreset RandomSlot(string label, string condition) => new EffectPreset(label, Node("index", "0", RandomSlotField, condition));
 
-        private static EffectPreset CopyOf(string label, string card, string needs = null) => new EffectPreset(label, Node("targetCard", card), needs);
+        public static EffectPreset CopyOf(string label, string card, string needs = null) => new EffectPreset(label, Node("targetCard", card), needs);
 
         private static EffectPreset RandomCard(string label, string condition, Func<List<PickerOption>> names = null) => new EffectPreset(label, Node("randomCardOnCondition", condition), null, names);
 
