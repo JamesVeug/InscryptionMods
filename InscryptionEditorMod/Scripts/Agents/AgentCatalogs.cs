@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using InscryptionEditorMod.Book;
+using InscryptionEditorMod.Bosses;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Regions;
 using InscryptionEditorMod.Regions.Pages;
@@ -32,7 +33,9 @@ namespace InscryptionEditorMod.Agents
             ["metaCategories"] = GameLists.GetMetaCategories,
             ["items"] = GameLists.GetItems,
             ["encounters"] = GameLists.GetEncounters,
-            ["bosses"] = FightsPage.GetBosses,
+            ["bosses"] = () => FightsPage.GetBosses().Concat(BossCatalog.GetBosses()).GroupBy(a => a.Id).Select(a => a.First()).ToList(),
+            ["masks"] = BossCatalog.GetMasks,
+            ["scenery"] = BossCatalog.GetScenery,
             ["props"] = () => ToOptions(PropCatalog.GetNames()),
             ["particles"] = () => ToOptions(LookPage.GetParticles(EditorSession.Active ? RegionEditor.Instance.Document.Name : null)),
             ["fog"] = () => ToOptions(LookPage.GetFogProfiles()),

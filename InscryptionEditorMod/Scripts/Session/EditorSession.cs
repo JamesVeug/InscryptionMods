@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DiskCardGame;
 using InscryptionAPI.Saves;
+using InscryptionEditorMod.Bosses;
 using InscryptionEditorMod.Cards;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Encounters;
@@ -63,7 +64,7 @@ namespace InscryptionEditorMod.Session
             TestBench.Reset();
             returnScene = SceneLoader.ActiveSceneName;
             Active = true;
-            Types = new List<EditorType> { new RegionEditor(), new CardEditor(), new SigilEditor(), new TribeEditor(), new StarterDeckEditor(), new EncounterEditor() };
+            Types = new List<EditorType> { new RegionEditor(), new CardEditor(), new SigilEditor(), new TribeEditor(), new StarterDeckEditor(), new EncounterEditor(), new BossEditor() };
             Types[0].CreateNew();
             LoadTable();
         }

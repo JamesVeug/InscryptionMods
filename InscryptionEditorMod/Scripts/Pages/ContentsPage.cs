@@ -12,16 +12,19 @@ namespace InscryptionEditorMod.Pages
     /// </summary>
     public class ContentsPage : BookPage
     {
+        /// <summary>So that all of them fit on the first sheet.</summary>
+        private const int MenusPerRow = 2;
+
         public override string Title => "Editor";
         public override string Tab => "Menu";
 
         public override void Build(PageContent content)
         {
             content.Note("What do you want to make? Point at one to read what it is for.");
-            foreach (EditorType type in EditorSession.Types)
+            List<PageButton> menus = EditorSession.Types.Select(CreateButton).ToList();
+            for (int i = 0; i < menus.Count; i += MenusPerRow)
             {
-                bool started = type.IsOpen && (type != EditorSession.Types[0] || type.Document.HasUnsavedChanges);
-                content.Button(started ? $"{type.Title}: {type.Document.Name}" : type.Title, () => EditorController.Instance.Select(type), type.Description);
+                content.Buttons(menus.Skip(i).Take(MenusPerRow).ToArray());
             }
 
             content.Heading("Your mod");
@@ -31,6 +34,16 @@ namespace InscryptionEditorMod.Pages
 
             content.Space();
             content.Button("Leave the editor", () => AskToLeave(Book));
+        }
+
+        /// <summary>
+        /// The menus with something open are marked.
+        /// </summary>
+        private static PageButton CreateButton(EditorType type)
+        {
+            bool started = type.IsOpen && (type != EditorSession.Types[0] || type.Document.HasUnsavedChanges);
+            string hint = started ? $"Go on with {type.Document.Name}. {type.Description}" : type.Description;
+            return new PageButton(type.Title, () => EditorController.Instance.Select(type), hint) { Active = started };
         }
 
         private static string Path => "BepInEx/plugins/" + System.IO.Path.GetFileName(Plugin.ModFolder);

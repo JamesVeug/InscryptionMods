@@ -130,7 +130,7 @@ namespace InscryptionEditorMod.Agents
                     List<string> missing = AgentCatalogs.FindUnknown(catalog, names);
                     if (missing.Count > 0)
                     {
-                        unknown[field] = missing;
+                        unknown[field] = unknown.TryGetValue(field, out object others) ? ((List<string>)others).Concat(missing).Distinct().ToList() : missing;
                     }
                 }
             }

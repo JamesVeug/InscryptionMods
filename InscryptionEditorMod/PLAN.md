@@ -1,6 +1,6 @@
 # Plan: from Region Editor to InscryptionEditorMod
 
-**Status 2026-12-29: steps 1 to 8 are done. Every other menu waits until James asks for it.**
+**Status 2026-12-30: steps 1 to 9 are done. Every other menu waits until James asks for it.**
 
 Every menu is its own step, in any order, except where "Needs" says otherwise.
 
@@ -14,7 +14,7 @@ Every menu is its own step, in any order, except where "Needs" says otherwise.
 | 6 | Starter Decks | small | 3 | done |
 | 7 | Sigils | large | 4 (its test card) | done |
 | 8 | Tribes | small | 4 (its test card) | done, without the list of traits |
-| 9 | Bosses | largest | 5, new loader in JSONLoader | waits |
+| 9 | Bosses | largest | 5, new loader in JSONLoader | done |
 | 10 | Regions: play its battles and boss | small | 3 | waits |
 | 11+ | The further menus | see below | 3 | waits |
 
@@ -67,7 +67,7 @@ A key stops a test at any time.
 | Must be handled | How |
 |---|---|
 | Losing blows out a candle and can end the run | Intercept `PlayerLostBattleSequence`: show the result instead |
-| Final bosses load the credits or the menu (**not done yet**, belongs to step 9) | Intercept `TransitionFromFinalBoss`, `EndAscensionRun` and the Royal's own version |
+| Final bosses load the credits or the menu | Done for bosses of a file: `TestPatches` ends the test at `TransitionFromFinalBoss`. Royal has his own version, but he can't be opened or tested |
 | Winning can lead to a rare card choice | Skip `PostBattleSpecialNode`, unless the test is of a whole region |
 | **Real achievements can unlock** | Block `AchievementManager.Unlock` while the editor is open |
 | The save | Already blocked in `SessionPatches`; check it again for every new test |
@@ -121,6 +121,7 @@ These are drafts from `InscryptionMCP\STRATEGIES.md`. **They have not been playe
 - **Edit:** candles, an encounter per phase, mask, music, table scenery, dialogue, starting cards, and what happens between phases (from a fixed list: clear the board, replace cards, add cards, change the scales).
 - **Test:** start at any phase, with any of the 10 decks at the stage before the boss. Watch only the introduction or one phase change. Skip dialogue.
 - **JSONLoader first:** a new `_boss.jldr2` with one general opponent and battle sequence. Bosses are C# classes today; nothing loads them from a file. Tricks as special as the pickaxe or the moon remain C#.
+- **Done 2026-12-30.** JSONLoader has it on its branch `james/editor-bosses`. Only the Prospector, the Angler, and the Trapper and the Trader open as a copy, without what only their code does. Dialogue is not skipped in a test, only what leads up to a later phase.
 
 ### Starter Decks
 - **Edit:** cards, icon, name, unlock level.
@@ -167,7 +168,8 @@ In `E:\Git\InscryptionJSONLoader`, which still has the region work uncommitted.
 - [x] Encounters: the missing difficulty and turn fields, `Register`, and links to regions whichever loads first.
 - [x] Tribes: that export, `Register`, a field for totem tops and one for the displayed name.
 - [x] Sigils: `actionOrder` for one sigil only, `Register`, and a log of what a sigil does (`ConfigilLog`).
-- [ ] New loaders: boss, dialogue, pelt, death card, boon, challenge.
+- [x] A new loader for bosses.
+- [ ] New loaders: dialogue, pelt, death card, boon, challenge.
 
 Masks, tribes and tracks cannot be removed through the API, so those are changed in place. Textures are found by file name across all mods and the first one wins: the editor must save every picture with the mod's prefix.
 

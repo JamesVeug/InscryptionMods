@@ -321,12 +321,12 @@ namespace InscryptionEditorMod.Book
         /// </summary>
         /// <param name="icon">A Texture2D or a Sprite to show in front of it.</param>
         /// <param name="keepWithNext">For the title of the rows below it, which is not left alone at the end of a sheet.</param>
-        public void Item(string label, Action remove, string hint = null, Action click = null, Func<object> icon = null, bool keepWithNext = false)
+        public void Item(string label, Action remove, string hint = null, Action click = null, Func<object> icon = null, bool keepWithNext = false, float indent = 0.4f)
         {
             float height = icon == null ? 1f : IconSize + 0.05f;
             Add(height, (page, y) =>
             {
-                Rect rect = new Rect(Left + 0.4f, y, Width - 1.6f, height);
+                Rect rect = new Rect(Left + indent, y, Width - 1.2f - indent, height);
                 float iconWidth = 0f;
                 if (icon != null)
                 {
