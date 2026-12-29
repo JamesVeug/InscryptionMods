@@ -111,7 +111,7 @@ namespace InscryptionEditorMod.Sigils
             ["showMessage"] = new SigilActionGuide
             {
                 Label = "Let Leshy say something", Details = "A line at the bottom of the screen, by Leshy or another character.",
-                Create = () => SigilPresets.Node("message", "How interesting."), Summarize = a => $"Say: {a.GetText("message") ?? "nothing"}"
+                Create = () => SigilPresets.Node("message", "How interesting."), Summarize = _ => "Say the line on the page Leshy"
             },
             ["chooseSlots"] = new SigilActionGuide
             {

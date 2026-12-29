@@ -62,9 +62,6 @@ namespace InscryptionEditorMod.Sigils.Pages
                 content.TextField("Priority", () => Tree.GetText("priority"), a => Document.Set("priority", int.TryParse(a, out int number) ? number : (object)null), "The file has this, but JSONLoader does not use it");
             }
 
-            content.Heading("The first time it is seen");
-            content.LongTextField(() => Tree.GetText("abilityLearnedDialogue") ?? string.Empty, SetDialogue, null, "Click to type what Leshy says. Empty: nothing");
-
             if (Document.IsButton || Tree.Get(Cost) != null)
             {
                 AddCost(content);
@@ -74,14 +71,6 @@ namespace InscryptionEditorMod.Sigils.Pages
         public static void AddFlag(PageContent content, SigilDocument document, string label, string field, bool usual, string hint)
         {
             content.Toggle(label, () => document.Tree.GetFlag(field) ?? usual, a => document.Tree.Set(field, a), Refresh.Contents, hint);
-        }
-
-        private void SetDialogue(string text)
-        {
-            if (text != (Tree.GetText("abilityLearnedDialogue") ?? string.Empty))
-            {
-                Document.Set("abilityLearnedDialogue", text.Length == 0 ? null : text);
-            }
         }
 
         #region Categories

@@ -11,6 +11,7 @@ New:
 - **Starter decks**: make, copy and edit them, with an icon that you draw, import or take from another deck. See opening hands next to those of the game's decks, and play a first battle with what the game adds to a new run
 - What sigils, tribes and traits do is shown where you pick them. Sigils can be limited to those of the game or of mods
 - Talking cards: a face with moving eyes and mouth, emotions, a voice, and lines for every moment the game has. The card on the table says them, and an existing talking card opens with all of it
+- What Leshy says is on the page **Leshy** of regions, cards and sigils: write his lines and hear them at once
 - Try a card in a battle before you save it: in your hand, on the board, on Leshy's side or evolved, against dummies or any encounter
 - 10 decks to test with, each with a version for every region, and your own
 - Everything is saved as JSONLoader files

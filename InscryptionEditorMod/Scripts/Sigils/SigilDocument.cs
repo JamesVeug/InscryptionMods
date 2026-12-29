@@ -32,6 +32,7 @@ namespace InscryptionEditorMod.Sigils
     /// </summary>
     internal class SigilDocument : EditorDocument
     {
+        private const string Behaviours = "abilityBehaviour";
         private const string BlankName = "My Sigil";
         private const string BlankDescription = "Does nothing yet for [creature].";
         private const string Texture = "texture";
@@ -201,7 +202,7 @@ namespace InscryptionEditorMod.Sigils
         /// <summary>The parts of the effect: what happens when.</summary>
         public List<Dictionary<string, object>> GetBehaviours()
         {
-            return (Tree.GetList("abilityBehaviour") ?? new List<object>()).OfType<Dictionary<string, object>>().ToList();
+            return (Tree.GetList(Behaviours) ?? new List<object>()).OfType<Dictionary<string, object>>().ToList();
         }
 
         public static string GetTriggerType(Dictionary<string, object> behaviour) => behaviour.GetObject("trigger")?.GetText("triggerType");
@@ -235,6 +236,20 @@ namespace InscryptionEditorMod.Sigils
         /// Changes one value at the top of the file, as one step to undo.
         /// </summary>
         public void Set(string name, object value) => Change(Refresh.Everything, () => Tree.Set(name, value));
+
+        /// <summary>Adds a part to the effect. For use in <see cref="EditorDocument.Change"/>.</summary>
+        public void AddBehaviour(Dictionary<string, object> behaviour)
+        {
+            List<object> list = Tree.GetList(Behaviours);
+            if (list == null)
+            {
+                Tree.Set(Behaviours, list = new List<object>());
+            }
+            list.Add(behaviour);
+        }
+
+        /// <summary>Takes a part out of the effect. For use in <see cref="EditorDocument.Change"/>.</summary>
+        public void RemoveBehaviour(Dictionary<string, object> behaviour) => Tree.GetList(Behaviours).Remove(behaviour);
 
         public void SetKind(SigilKind kind)
         {

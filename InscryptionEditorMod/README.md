@@ -25,12 +25,13 @@ Click a number to type it.
 
 The card lies on the table. Next to it you always see how it looks with an added sigil, without its tail and with its second portrait, and the cards it evolves into, leaves behind and has inside. When a sigil is missing for one of those, it says which.
 
-- **Card**: name, what Leshy says, and where it is found.
+- **Card**: name, and where it is found.
 - **Stats**: power, health and cost.
 - **Sigils** and **Kind**: sigils, hidden abilities, tribes, traits and [giant cards](#giant-cards). The lists to pick from tell what each does, and the boxes at the top show or hide those of the game and those of mods.
 - **Pictures**: portrait, emission (what glows when the card gets a sigil), decals and the style of the card.
 - **Draw**: draw the portrait and the emission pixel by pixel, or import an image and go on with that.
 - **Face** and **Lines**: for a [talking card](#talking-cards).
+- **Leshy**: what he says the first time that the card is offered.
 - **Changes**: what it evolves into, leaves behind or has inside. Picking a card adds the sigil it needs for that.
 
 ### Portraits
@@ -78,6 +79,7 @@ A sigil is a list of *when this happens, do that*. It lies on the table on a car
 - **Sigil**: name, what the rulebook says, and what kind it is: a sigil, a hidden ability, or a number that changes in the game like that of the Ant.
 - **Effect**: pick when something happens, for which cards, and what the sigil does then: give cards, damage a slot, change power and health, move, attack, let the player pick a slot... Every field has ready-made choices. **( )** next to it takes any expression, like `([BaseCard.Attack] * 2)`, and there is a list of what can be in one.
 - **Use**: where it can be found, how strong it is, and what a click on it costs.
+- **Leshy**: what he says the first time that the sigil does something, and the lines in its effect: when they are said, by whom, and with which emotion. **Hear it** says a line now.
 - **Icons** and **Draw**: draw the icon, or import a PNG of 49x49. Cards of Act 2 have a small one of 17x17, or 22x10 for a sigil that you click. The card shows an icon in black.
 - **Sandbox**: a table with the card and a button for everything that can happen to it: draw, play, attack, be hit, die, be sacrificed, a turn that starts or ends, a click. Next to it stands what the sigil did, which condition was not true, and what each expression gave.
 - **Try it**: a battle with the sigil on a card, like that of a card.
@@ -116,7 +118,7 @@ The start screen shows cards with their picture for Act 2. A card without one is
 - **Props**: what stands on the map, and the values its random places and sizes come from. Use props of the game, of your mods, or your own.
 - **Fights**: which bosses and encounters can appear, and the last battle before the boss.
 - **Cards**: tribes, likely cards, terrain and items.
-- **Leshy**: what he says when you arrive from another region.
+- **Leshy**: what he says when you arrive from another region, the first time and later. **Hear it** says the lines now.
 
 ## Encounters
 

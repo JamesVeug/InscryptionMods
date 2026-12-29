@@ -33,6 +33,8 @@ namespace InscryptionEditorMod.Sigils
     {
         public const string Activate = "OnActivate";
         public const string Number = "GetStatValues";
+        private const string Trigger = "trigger";
+        private const string TriggerType = "triggerType";
         private const string HealthLevel = "OnHealthLevel";
         private const int UsualHealthLevel = 1;
 
@@ -96,13 +98,21 @@ namespace InscryptionEditorMod.Sigils
         public static string ToType(SigilTrigger trigger) => trigger.HasNumber ? WithNumber(trigger, UsualHealthLevel) : trigger.Id;
 
         /// <summary>
+        /// A new item of abilityBehaviour, in which nothing happens yet.
+        /// </summary>
+        public static Dictionary<string, object> CreateBehaviour(SigilTrigger trigger)
+        {
+            return new Dictionary<string, object> { [Trigger] = SigilPresets.Node(TriggerType, ToType(trigger)) };
+        }
+
+        /// <summary>
         /// What expressions can use in one part of a sigil.
         /// </summary>
         /// <param name="behaviour">An item of abilityBehaviour.</param>
         public static HashSet<string> GetVariables(Dictionary<string, object> behaviour)
         {
-            Dictionary<string, object> node = behaviour.GetObject("trigger");
-            HashSet<string> variables = new HashSet<string>(Find(node?.GetText("triggerType"))?.Variables ?? new string[0]) { "BaseCard" };
+            Dictionary<string, object> node = behaviour.GetObject(Trigger);
+            HashSet<string> variables = new HashSet<string>(Find(node?.GetText(TriggerType))?.Variables ?? new string[0]) { "BaseCard" };
             if (node?.GetText("activatesForCardsWithCondition") != null)
             {
                 variables.Add("TriggerCard");

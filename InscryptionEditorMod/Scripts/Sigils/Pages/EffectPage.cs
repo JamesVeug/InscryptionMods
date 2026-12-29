@@ -15,7 +15,6 @@ namespace InscryptionEditorMod.Sigils.Pages
         private const string Trigger = "trigger";
         private const string TriggerType = "triggerType";
         private const string Condition = "activatesForCardsWithCondition";
-        private const string Behaviours = "abilityBehaviour";
         private const int MaxHealthLevel = 10;
 
         public override string Title => "Effect";
@@ -118,19 +117,14 @@ namespace InscryptionEditorMod.Sigils.Pages
                     return;
                 }
 
-                List<object> list = Document.Tree.GetList(Behaviours);
-                if (list == null)
-                {
-                    Document.Tree.Set(Behaviours, list = new List<object>());
-                }
-                list.Add(new Dictionary<string, object> { [Trigger] = SigilPresets.Node(TriggerType, SigilTriggers.ToType(trigger)) });
+                Document.AddBehaviour(SigilTriggers.CreateBehaviour(trigger));
             });
             Book.Rebuild();
         }
 
         private void RemoveBehaviour(Dictionary<string, object> behaviour)
         {
-            Document.Change(Refresh.Everything, () => Document.Tree.GetList(Behaviours).Remove(behaviour));
+            Document.Change(Refresh.Everything, () => Document.RemoveBehaviour(behaviour));
             Book.Rebuild();
         }
 
@@ -151,7 +145,11 @@ namespace InscryptionEditorMod.Sigils.Pages
                 return;
             }
 
-            if (field.Kind == SigilFieldKind.CustomActions)
+            if (SigilLeshyPage.IsLine(action))
+            {
+                content.Button("To the page Leshy", () => Book.Turn(Book.Pages.OfType<SigilLeshyPage>().First()), "The text is there, with all other lines");
+            }
+            else if (field.Kind == SigilFieldKind.CustomActions)
             {
                 rows.AddCustomActions(action.Node, key, 1);
             }

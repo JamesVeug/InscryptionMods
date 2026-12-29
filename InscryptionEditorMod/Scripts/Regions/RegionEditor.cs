@@ -56,7 +56,7 @@ namespace InscryptionEditorMod.Regions
                 new ImportPage(),
                 new FightsPage(),
                 new CardsPage(),
-                new DialoguePage()
+                new RegionLeshyPage()
             };
         }
 

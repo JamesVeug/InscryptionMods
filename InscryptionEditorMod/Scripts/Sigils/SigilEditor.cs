@@ -57,6 +57,7 @@ namespace InscryptionEditorMod.Sigils
                 new SigilPage(),
                 new EffectPage(),
                 new UsePage(),
+                new SigilLeshyPage(),
                 new IconsPage(),
                 drawPage,
                 sandboxPage,

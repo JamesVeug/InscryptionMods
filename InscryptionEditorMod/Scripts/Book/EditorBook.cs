@@ -29,6 +29,7 @@ namespace InscryptionEditorMod.Book
         private const float TabWidth = 3.6f;
         private const float TabHeight = 1.7f;
         private const float TabGap = 0.35f;
+        private const float TabsTop = 0.6f;
         private const float OpenTabExtra = 0.5f;
         private const float TabOffset = 1.3f;
 
@@ -352,12 +353,15 @@ namespace InscryptionEditorMod.Book
 
         private void DrawTabs()
         {
+            // Many tabs are less high, so the last one stays on the screen
+            float step = Mathf.Min(TabHeight + TabGap, (PageHeight - TabsTop) / pages.Count);
+            float height = step - TabGap;
             for (int i = 0; i < pages.Count; i++)
             {
                 BookPage tabPage = pages[i];
                 bool open = tabPage == CurrentPage;
                 float width = open ? TabWidth + OpenTabExtra : TabWidth;
-                Rect rect = new Rect(-width - TabOffset, 0.6f + i * (TabHeight + TabGap), width, TabHeight);
+                Rect rect = new Rect(-width - TabOffset, TabsTop + i * step, width, height);
                 tabs.Box(new Rect(rect.x, rect.y, rect.width + 0.4f, rect.height), open ? OpenTabColor : TabColor);
                 tabs.Text(tabPage.Tab, new Rect(rect.x + 0.3f, rect.y, rect.width - 0.4f, rect.height), 0.78f, color: open ? PageSurface.Ink : TabTextColor);
                 tabs.Area(rect, null, () => Turn(tabPage));

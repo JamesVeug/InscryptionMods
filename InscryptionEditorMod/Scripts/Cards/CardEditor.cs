@@ -53,6 +53,7 @@ namespace InscryptionEditorMod.Cards
                 drawPage,
                 facePage,
                 linesPage,
+                new CardLeshyPage(),
                 new ChangesPage(),
                 new TryPage(),
                 new DecksPage()
