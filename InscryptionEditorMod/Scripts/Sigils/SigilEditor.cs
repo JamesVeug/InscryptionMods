@@ -7,6 +7,9 @@ using InscryptionEditorMod.Agents;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Cards;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Effects;
+using InscryptionEditorMod.Effects.Pages;
+using InscryptionEditorMod.Effects.Testing;
 using InscryptionEditorMod.Pages;
 using InscryptionEditorMod.Session;
 using InscryptionEditorMod.Sigils.Pages;
@@ -20,7 +23,7 @@ namespace InscryptionEditorMod.Sigils
     /// <summary>
     /// The menu for sigils. The sigil is in the game as it is now, on a card on the table and on a page of the rulebook.
     /// </summary>
-    internal class SigilEditor : EditorType<SigilDocument>
+    internal class SigilEditor : EditorType<SigilDocument>, ISandboxEditor
     {
         private const float FileCheckInterval = 1f;
         private const string CodeHint = "Made in code: only its name, text and icons can be copied";
@@ -72,7 +75,7 @@ namespace InscryptionEditorMod.Sigils
         /// </summary>
         public override List<PickerOption> GetNames()
         {
-            List<SigilFile> files = SigilStorage.GetFiles();
+            List<EffectFile> files = SigilStorage.GetFiles();
             Dictionary<string, PickerOption> sigils = GameLists.GetSigils().ToDictionary(a => a.Id);
             List<PickerOption> options = files.OrderByDescending(a => a.IsOwn).ThenBy(a => a.Name).Select(a =>
             {
@@ -193,8 +196,8 @@ namespace InscryptionEditorMod.Sigils
                 return;
             }
 
-            LastLog = SigilSandbox.Instance == null ? LastLog : SigilSandbox.Instance.GetLines();
-            SigilSandbox.End();
+            LastLog = EffectSandbox.Instance == null ? LastLog : EffectSandbox.Instance.GetLines();
+            EffectSandbox.End();
             restoreSetup();
             restoreSetup = null;
             showSandboxPage = true;
@@ -214,6 +217,19 @@ namespace InscryptionEditorMod.Sigils
             (setup.Deck, setup.Opponent, setup.Place, setup.GiveCost) = (TestSetup.OnlyThisCard, TestOpponents.Nothing, TestPlace.OpeningHand, false);
             TestBench.Start(this);
             SigilSandbox.Begin(Current);
+        }
+
+        public void StartSandbox(AgentArguments arguments)
+        {
+            if (arguments.Has("card"))
+            {
+                Current.SetTestCard(SandboxTool.FindCard(arguments.Text("card")));
+            }
+            if (arguments.Has("other"))
+            {
+                Current.OtherCard = SandboxTool.FindCard(arguments.Text("other"));
+            }
+            StartSandbox();
         }
 
         #endregion

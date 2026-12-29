@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 
-namespace InscryptionEditorMod.Sigils
+namespace InscryptionEditorMod.Effects
 {
     /// <summary>
     /// A JSON file as it is: objects are dictionaries and lists are lists. Nothing in it gets lost, also what JSONLoader does not know.

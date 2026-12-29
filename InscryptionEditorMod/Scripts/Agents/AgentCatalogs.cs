@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Effects;
+using InscryptionEditorMod.Items;
 using InscryptionEditorMod.Masks;
 using InscryptionEditorMod.Regions;
 using InscryptionEditorMod.Regions.Pages;
@@ -41,10 +43,15 @@ namespace InscryptionEditorMod.Agents
             ["starterDecks"] = StarterDeckStorage.GetOptions,
             ["masks"] = MaskCatalog.GetMasks,
             ["maskModels"] = MaskCatalog.GetModels,
-            ["sigilTriggers"] = SigilCatalogs.GetTriggers,
-            ["sigilActions"] = SigilCatalogs.GetActions,
-            ["sigilValues"] = SigilCatalogs.GetValues,
-            ["sigilExpressions"] = SigilExpressions.GetOptions,
+            ["sigilTriggers"] = () => EffectCatalogs.GetTriggers(EffectOwner.Sigil),
+            ["sigilActions"] = () => EffectCatalogs.GetActions(EffectOwner.Sigil),
+            ["sigilValues"] = () => EffectCatalogs.GetValues(EffectOwner.Sigil),
+            ["sigilExpressions"] = () => EffectExpressions.GetOptions(EffectOwner.Sigil),
+            ["itemTriggers"] = () => EffectCatalogs.GetTriggers(EffectOwner.Item),
+            ["itemActions"] = () => EffectCatalogs.GetActions(EffectOwner.Item),
+            ["itemValues"] = () => EffectCatalogs.GetValues(EffectOwner.Item),
+            ["itemExpressions"] = () => EffectExpressions.GetOptions(EffectOwner.Item),
+            ["itemSounds"] = ItemSounds.GetOptions,
             ["testDecks"] = TestDecks.GetOptions,
             ["testOpponents"] = TestOpponents.GetOptions
         };

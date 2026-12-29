@@ -6,6 +6,7 @@ using DiskCardGame;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Effects;
 using JLPlugin.Data;
 using JLPlugin.V2.Data;
 using UnityEngine;
@@ -27,17 +28,14 @@ namespace InscryptionEditorMod.Sigils
     }
 
     /// <summary>
-    /// The sigil that is being edited: the file itself, as a tree of values.
-    /// JSONLoader's own class is not used for it, because that would lose what it does not know and fill in what was left out.
+    /// The sigil that is being edited.
     /// </summary>
-    internal class SigilDocument : EditorDocument
+    internal class SigilDocument : EffectDocument
     {
         private const string BlankName = "My Sigil";
         private const string BlankDescription = "Does nothing yet for [creature].";
         private const string Texture = "texture";
         private const string PixelTexture = "pixelTexture";
-        private const string Appearance = "changeAppearance";
-        private const string InlinePicture = "base64:";
 
         /// <summary>Of the icon on a card and in the rulebook.</summary>
         public static readonly Vector2Int IconSize = new Vector2Int(49, 49);
@@ -45,14 +43,12 @@ namespace InscryptionEditorMod.Sigils
         private static readonly Vector2Int UsualPixelSize = new Vector2Int(17, 17);
         private static readonly Vector2Int ButtonPixelSize = new Vector2Int(22, 10);
 
-        /// <summary>Where the pictures are that actions use, by the name they have in the file.</summary>
-        private readonly Dictionary<string, string> actionPictures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
         /// <summary>The sigil that is in the game for the table or a test, or null. The same for all documents, because only one is open.</summary>
         private static (string Guid, string Name)? registered;
 
-        /// <summary>Everything in the file. It only changes through <see cref="EditorDocument.Change"/>.</summary>
-        public Dictionary<string, object> Tree { get; private set; }
+        public override EffectOwner Owner => EffectOwner.Sigil;
+
+        public override string Folder => SigilStorage.Folder;
 
         /// <summary>Null if there is none, or if its file is missing.</summary>
         public EditorPicture Icon { get; private set; }
@@ -60,7 +56,7 @@ namespace InscryptionEditorMod.Sigils
         /// <summary>For Act 2.</summary>
         public EditorPicture PixelIcon { get; private set; }
 
-        public string Guid => SigilStorage.ToGuid(Tree.GetText("GUID"));
+        public string Guid => EffectFiles.ToGuid(Tree.GetText("GUID"));
 
         /// <summary>The name in the rulebook.</summary>
         public string EnglishName => Tree.GetText("name") ?? string.Empty;
@@ -68,12 +64,10 @@ namespace InscryptionEditorMod.Sigils
         /// <summary>What cards call it in their files.</summary>
         public override string Name => SigilStorage.ToId(Guid, EnglishName);
 
-        public override object Values => Tree;
-
         public SigilKind Kind => Tree.GetFlag("isSpecialAbility") == true ? SigilKind.Hidden : Tree.GetFlag("isPowerStat") == true ? SigilKind.Number : SigilKind.Sigil;
 
         /// <summary>It is a button that the player clicks.</summary>
-        public bool IsButton => GetBehaviours().Exists(a => GetTriggerType(a) == SigilTriggers.Activate);
+        public bool IsButton => GetBehaviours().Exists(a => EffectTriggers.GetTriggerType(a) == EffectTriggers.Activate);
 
         public Vector2Int PixelSize => IsButton ? ButtonPixelSize : UsualPixelSize;
 
@@ -83,16 +77,11 @@ namespace InscryptionEditorMod.Sigils
         /// <summary>The card across from it in the sandbox. It is not saved.</summary>
         public string OtherCard { get; set; } = SigilTestCard.Usual;
 
-        /// <summary>What a copy could not take over, to tell the player. Null if nothing is missing.</summary>
-        public string Missing { get; private set; }
-
-        /// <summary>Why JSONLoader can't load it as it is now, or null.</summary>
-        public string Problem { get; private set; }
-
-        private SigilDocument(Dictionary<string, object> tree)
+        private SigilDocument(Dictionary<string, object> tree) : base(tree)
         {
-            Tree = tree;
         }
+
+        public override IEnumerable<EffectTrigger> GetTriggers() => base.GetTriggers().Where(a => a.Id != EffectTriggers.Number || Kind == SigilKind.Number);
 
         #region Opening
 
@@ -116,7 +105,7 @@ namespace InscryptionEditorMod.Sigils
         /// <param name="copyId">The id for a copy. Null picks one.</param>
         public static SigilDocument Open(string id, string copyId = null)
         {
-            SigilFile file = SigilStorage.GetFiles().Find(a => a.Id == id);
+            EffectFile file = SigilStorage.GetFiles().Find(a => a.Id == id);
             SigilDocument document = file != null ? FromFile(file.Path) : FromGame(id);
             if (file != null && file.IsOwn && copyId == null)
             {
@@ -134,17 +123,10 @@ namespace InscryptionEditorMod.Sigils
         private static SigilDocument FromFile(string path)
         {
             string folder = Path.GetDirectoryName(path);
-            SigilDocument document = new SigilDocument(SigilStorage.Read(path));
+            SigilDocument document = new SigilDocument(EffectFiles.Read(path));
             document.Icon = LoadPicture(document.Tree.GetText(Texture), folder);
             document.PixelIcon = LoadPicture(document.Tree.GetText(PixelTexture), folder);
-            foreach (string picture in document.GetActionPictures())
-            {
-                string found = SigilStorage.FindPicture(picture, folder);
-                if (found != null)
-                {
-                    document.actionPictures[picture] = found;
-                }
-            }
+            document.FindActionPictures(folder);
             return document;
         }
 
@@ -173,47 +155,6 @@ namespace InscryptionEditorMod.Sigils
             return document;
         }
 
-        private static EditorPicture LoadPicture(string file, string folder)
-        {
-            if (string.IsNullOrEmpty(file))
-            {
-                return null;
-            }
-            if (file.StartsWith(InlinePicture, StringComparison.Ordinal))
-            {
-                Texture2D texture = new Texture2D(1, 1);
-                return texture.LoadImage(Convert.FromBase64String(file.Substring(InlinePicture.Length))) ? new EditorPicture(texture) : null;
-            }
-
-            string path = SigilStorage.FindPicture(file, folder);
-            EditorPicture picture = path == null ? null : EditorPicture.Load(path);
-            if (picture == null)
-            {
-                Plugin.Log.LogWarning($"Could not load picture {file}");
-            }
-            return picture;
-        }
-
-        #endregion
-
-        #region Reading
-
-        /// <summary>The parts of the effect: what happens when.</summary>
-        public List<Dictionary<string, object>> GetBehaviours()
-        {
-            return (Tree.GetList("abilityBehaviour") ?? new List<object>()).OfType<Dictionary<string, object>>().ToList();
-        }
-
-        public static string GetTriggerType(Dictionary<string, object> behaviour) => behaviour.GetObject("trigger")?.GetText("triggerType");
-
-        /// <summary>The names of the pictures that actions put on cards.</summary>
-        private List<string> GetActionPictures()
-        {
-            return GetBehaviours().SelectMany(a => a.GetList(Appearance) ?? new List<object>()).OfType<Dictionary<string, object>>()
-                .SelectMany(a => (a.GetList("addDecals") ?? new List<object>()).Append(a.Get("changePortrait")))
-                .Select(JsonTree.ToText).Where(a => !string.IsNullOrEmpty(a) && !a.StartsWith(InlinePicture, StringComparison.Ordinal)).Distinct().ToList();
-        }
-
         #endregion
 
         #region Changes
@@ -230,11 +171,6 @@ namespace InscryptionEditorMod.Sigils
                 PixelIcon = pixelIcon;
             });
         }
-
-        /// <summary>
-        /// Changes one value at the top of the file, as one step to undo.
-        /// </summary>
-        public void Set(string name, object value) => Change(Refresh.Everything, () => Tree.Set(name, value));
 
         public void SetKind(SigilKind kind)
         {
@@ -269,17 +205,6 @@ namespace InscryptionEditorMod.Sigils
             });
         }
 
-        /// <summary>
-        /// Makes a picture of the player's own known, so an action can use it. Saving puts it next to the sigil.
-        /// </summary>
-        /// <returns>What it is called in the file.</returns>
-        public string AddActionPicture(string path)
-        {
-            string file = Path.GetFileName(path);
-            actionPictures[file] = path;
-            return file;
-        }
-
         public void SetTestCard(string name)
         {
             TestCard = name;
@@ -308,7 +233,7 @@ namespace InscryptionEditorMod.Sigils
         /// Changes the other half of what cards call it.
         /// </summary>
         /// <returns>What is wrong with it, or null.</returns>
-        public string SetGuid(string guid)
+        public override string SetGuid(string guid)
         {
             guid = guid.Trim();
             if (guid == Guid)
@@ -367,9 +292,9 @@ namespace InscryptionEditorMod.Sigils
             try
             {
                 Dictionary<string, object> tree = JsonTree.Copy(Tree);
-                foreach (string translation in translated ? new List<string>() : tree.Keys.Where(IsTranslation).ToList())
+                if (!translated)
                 {
-                    tree.Set(translation, null);
+                    EffectFiles.RemoveTranslations(tree, "name", "description");
                 }
                 SigilStorage.Register(WriteTo(SigilStorage.TestFolder, tree));
             }
@@ -392,7 +317,7 @@ namespace InscryptionEditorMod.Sigils
 
             (string guid, string name) = registered.Value;
             registered = null;
-            SigilFile own = SigilStorage.FindOwn(SigilStorage.ToId(guid, name));
+            EffectFile own = SigilStorage.FindOwn(SigilStorage.ToId(guid, name));
             if (own != null)
             {
                 SigilStorage.Register(own.Path);
@@ -402,12 +327,6 @@ namespace InscryptionEditorMod.Sigils
                 SigilData.Unregister(guid, name);
                 GameLists.ForgetSigils();
             }
-        }
-
-        /// <summary>"name_es" and "description_ko".</summary>
-        private static bool IsTranslation(string field)
-        {
-            return field.StartsWith("name_", StringComparison.OrdinalIgnoreCase) || field.StartsWith("description_", StringComparison.OrdinalIgnoreCase);
         }
 
         #endregion
@@ -442,31 +361,6 @@ namespace InscryptionEditorMod.Sigils
             WriteActionPictures(folder);
             File.WriteAllText(path, JsonTree.Write(tree));
             return path;
-        }
-
-        private static void WritePicture(string folder, Dictionary<string, object> tree, string field, EditorPicture picture, string file)
-        {
-            // Without a picture the file keeps the name of one that is missing. One that has not changed stays as it is
-            string current = tree.GetText(field);
-            if (picture == null || current != null && picture.File != null && !picture.Drawn && EditorStorage.IsSameFile(picture.File, Path.Combine(folder, current)))
-            {
-                return;
-            }
-            picture.Save(Path.Combine(folder, file));
-            tree.Set(field, file);
-        }
-
-        private void WriteActionPictures(string folder)
-        {
-            foreach (string file in GetActionPictures().Where(actionPictures.ContainsKey))
-            {
-                string target = Path.Combine(folder, file);
-                if (!EditorStorage.IsSameFile(actionPictures[file], target))
-                {
-                    Directory.CreateDirectory(Path.GetDirectoryName(target));
-                    File.Copy(actionPictures[file], target, true);
-                }
-            }
         }
 
         #endregion

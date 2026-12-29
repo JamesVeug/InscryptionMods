@@ -143,7 +143,7 @@ Suggested in this order. The first five already have a loader in JSONLoader.
 
 | # | Menu | Supported by | How it is tested |
 |---|---|---|---|
-| 1 | **Items** | JSONLoader | On the table in your pack: use it in a battle against dummies, as often as you like |
+| 1 | **Items** (done) | JSONLoader | On the table in your pack: use it in a battle against dummies, as often as you like |
 | 2 | **Talking Cards** (done, as two pages of Cards) | JSONLoader | The card in the hand; buttons for each line, face and event |
 | 3 | **Masks** (done 2026-12-29) | JSONLoader | Leshy puts it on, across the table; turn it around |
 | 4 | **Music** (gramophone tracks) | JSONLoader | Play, loop point, volume; hear it under a battle |
@@ -168,6 +168,7 @@ In `E:\Git\InscryptionJSONLoader`, which still has the region work uncommitted.
 - [x] Tribes: that export, `Register`, a field for totem tops and one for the displayed name.
 - [x] Masks: `Register`, and the names of masks and models of mods that load later.
 - [x] Sigils: `actionOrder` for one sigil only, `Register`, and a log of what a sigil does (`ConfigilLog`).
+- [x] Items: `Register`, own names for bottles, cards of mods that load later, picking a slot, and export in the form that loads again.
 - [ ] New loaders: boss, dialogue, pelt, death card, boon, challenge.
 
 Masks, tribes and tracks cannot be removed through the API, so those are changed in place. Textures are found by file name across all mods and the first one wins: the editor must save every picture with the mod's prefix.

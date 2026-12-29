@@ -1,11 +1,11 @@
-Make and edit cards, sigils, tribes, starter decks, encounters, masks and regions inside the game, and see every change at once. Pick **Editor** in the menu of Kaycee's Mod. Your runs and your save are not touched.
+Make and edit cards, sigils, tribes, starter decks, encounters, items, masks and regions inside the game, and see every change at once. Pick **Editor** in the menu of Kaycee's Mod. Your runs and your save are not touched.
 
 Everything is saved as [JSONLoader](https://thunderstore.io/c/inscryption/p/MADH95Mods/JSONCardLoader/) files. Players need JSONLoader 2.8.0 or later to use them, but not this editor.
 
 ## Start
 
 1. Fill in the **short name** of your mod on the first page. It goes in front of the names of what you make, so they never clash with those of other mods.
-2. Pick **Regions**, **Cards**, **Sigils**, **Tribes**, **Starter Decks**, **Encounters** or **Masks**.
+2. Pick **Regions**, **Cards**, **Sigils**, **Tribes**, **Starter Decks**, **Encounters**, **Items** or **Masks**.
 3. Start with **New**, or **Open...** any that is in the game. Those of the game and of mods open as a copy, the original stays as it is.
 4. **Save**. It is in the game right away.
 
@@ -132,6 +132,20 @@ What Leshy plays in the battles of the map. The table shows the plan: a column f
 
 A saved encounter can also be picked on the page Fights of a region.
 
+## Items
+
+What you carry in your pack: an item with an effect, or a card in a bottle. It stands on the table with its model, above its page of the rulebook.
+
+- **Item**: name, which of the two it is, what the rulebook says, and what Leshy says when you find it for the first time.
+- **Effect**: what happens when you use it, made of the same parts as a sigil. An item is not a card, so to do something to a card, let the player pick a slot, or let it happen for each of your cards, of Leshy's, or of a tribe. For a bottle: the card in it.
+- **Use**: whether it is only found in some regions, how rare it is, and its sounds.
+- **Look** and **Draw**: one of three stones, and the icon on it. Draw that, or import a PNG of 100x150.
+- **Try it**: a battle with the item in your pack. You get it back each time you have used it, and nobody wins or loses. A panel has buttons to use it and to put cards on the table, and says what the item did, step by step.
+
+Any item of a mod that is made with JSONLoader opens as a copy with all it does, and so do the bottles of the game. Of other items only the name, texts, icon, sounds and numbers can be copied.
+
+A saved item can be picked on the page Cards of a region.
+
 ## Masks
 
 What Leshy puts on his face for a fight or an event. The mask hangs above the table: hold the mouse button next to the book to turn it, and use the mouse wheel to make it larger.
@@ -177,7 +191,7 @@ Put them in `BepInEx/plugins/MyMod/Import`. The book has buttons that open the f
 
 ## Share your mod
 
-Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Sigils`, `Tribes`, `StarterDecks`, `Encounters`, `Masks`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
+Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Sigils`, `Tribes`, `StarterDecks`, `Encounters`, `Items`, `Masks`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
 
 Sigils, props, cards, encounters and bosses of other mods are used by name, so add those mods to the dependencies too. A region or an encounter leaves out what is missing, with a warning in the log.
 

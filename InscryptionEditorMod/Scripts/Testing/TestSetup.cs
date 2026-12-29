@@ -93,8 +93,11 @@ namespace InscryptionEditorMod.Testing
         /// <summary>All the cards of the player, to try that deck.</summary>
         public DeckInfo Deck;
 
-        /// <summary>What is in the pack with <see cref="Deck"/>.</summary>
+        /// <summary>What is in the pack, instead of the items of the test deck.</summary>
         public List<string> Items;
+
+        /// <summary>Cards on the player's side from the start. Null for none.</summary>
+        public List<CardInfo> Board;
 
         /// <summary>What Leshy plays, to try that encounter.</summary>
         public EncounterBlueprintData Encounter;
