@@ -159,7 +159,7 @@ namespace InscryptionEditorMod.Sigils
             {
                 ["GUID"] = Plugin.ModPrefix,
                 ["name"] = string.IsNullOrEmpty(info.rulebookName) ? Names.Spaced(info.name) : info.rulebookName,
-                ["description"] = ability.BaseRulebookDescription ?? string.Empty,
+                ["description"] = string.IsNullOrEmpty(ability.BaseRulebookDescription) ? BlankDescription : ability.BaseRulebookDescription,
                 ["metaCategories"] = info.metaCategories.Select(a => (object)RegionSerializeInfo.EnumToString(a)).ToList(),
                 ["powerLevel"] = info.powerLevel,
                 ["canStack"] = info.canStack,

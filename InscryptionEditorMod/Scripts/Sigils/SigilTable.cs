@@ -123,7 +123,9 @@ namespace InscryptionEditorMod.Sigils
             RuleBookController rulebook = Singleton<RuleBookController>.Instance;
             StatIconManager.FullStatIcon icon = document.Kind == SigilKind.Number ? SigilTestCard.FindIcon(document) : null;
             Ability ability = SigilTestCard.FindAbility(document);
-            if (rulebook == null || document.Kind != SigilKind.Sigil && icon == null || document.Kind == SigilKind.Sigil && ability == Ability.None)
+            // The game can't make a page without a text
+            if (rulebook == null || document.Kind != SigilKind.Sigil && icon == null
+                || document.Kind == SigilKind.Sigil && (ability == Ability.None || string.IsNullOrEmpty(AbilitiesUtil.GetInfo(ability).rulebookDescription)))
             {
                 return;
             }

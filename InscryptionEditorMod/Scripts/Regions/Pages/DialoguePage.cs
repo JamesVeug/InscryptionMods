@@ -32,7 +32,7 @@ namespace InscryptionEditorMod.Regions.Pages
             for (int i = 0; i < GetVisits().Length; i++)
             {
                 int index = i;
-                content.Item($"Visit {index + 2}", () => SetVisits(GetVisits().Where((_, j) => j != index).ToArray()));
+                content.Item($"Visit {index + 2}", () => SetVisits(GetVisits().Where((_, j) => j != index).ToArray()), keepWithNext: true);
                 AddLines(content, () => GetVisits()[index], a =>
                 {
                     string[][] visits = (string[][])GetVisits().Clone();

@@ -59,7 +59,11 @@ namespace InscryptionEditorMod.Sigils.Pages
 
         private void SetDescription(string text)
         {
-            if (text != Document.Tree.GetText("description"))
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                Book.Notify("The rulebook can't show a sigil without a text.");
+            }
+            else if (text != Document.Tree.GetText("description"))
             {
                 Document.Set("description", text);
             }

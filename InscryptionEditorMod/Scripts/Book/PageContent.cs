@@ -320,7 +320,8 @@ namespace InscryptionEditorMod.Book
         /// Something in a list, with a cross to remove it.
         /// </summary>
         /// <param name="icon">A Texture2D or a Sprite to show in front of it.</param>
-        public void Item(string label, Action remove, string hint = null, Action click = null, Func<object> icon = null)
+        /// <param name="keepWithNext">For the title of the rows below it, which is not left alone at the end of a sheet.</param>
+        public void Item(string label, Action remove, string hint = null, Action click = null, Func<object> icon = null, bool keepWithNext = false)
         {
             float height = icon == null ? 1f : IconSize + 0.05f;
             Add(height, (page, y) =>
@@ -341,7 +342,7 @@ namespace InscryptionEditorMod.Book
                 {
                     Arrow(page, new Rect(Right - 1f, y, 1f, height), "X", remove, "Remove");
                 }
-            });
+            }, keepWithNext);
         }
 
         public void Button(string label, Action click, string hint = null) => Buttons(new PageButton(label, click, hint));

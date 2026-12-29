@@ -34,7 +34,6 @@ copy_mod() { # its folder in the profile
 }
 
 use_api() { # its checkout. The patcher in monomod changes the game's own code, so it has to be of the same version
-  build "$1" InscryptionAPI.sln
   cp "$1/InscryptionAPI/bin/Release/InscryptionAPI.dll" "$1/InscryptionCommunityPatch/bin/Release/InscryptionCommunityPatch.dll" "$PLUGINS/API_dev-API/"
   cp "$1/InscryptionAPI/Thunderstore-Package-Elements/monomod/Assembly-CSharp.APIPatcher.mm.dll" "$TEST_PROFILE/BepInEx/monomod/API_dev-API/"
 }
@@ -45,7 +44,12 @@ start() {
 
   stop >/dev/null 2>&1
   build "$JSONLOADER" JSONLoader.csproj
-  build "$EDITOR_DIR" InscryptionEditorMod.csproj -p:DeployToThunderstore=false
+  local references=("-p:JsonLoaderDll=$(cygpath -w "$JSONLOADER/bin/Release/netframework4.7.2/JSONLoader.dll")")
+  if [ -n "$INSCRYPTION_API" ]; then
+    build "$INSCRYPTION_API" InscryptionAPI.sln
+    references+=("-p:InscryptionApiDll=$(cygpath -w "$INSCRYPTION_API/InscryptionAPI/bin/Release/InscryptionAPI.dll")")
+  fi
+  build "$EDITOR_DIR" InscryptionEditorMod.csproj -p:DeployToThunderstore=false "${references[@]}"
 
   mkdir -p "$PLUGINS"
   # Without the API's patchers and monomod the game hangs while it starts
