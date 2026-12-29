@@ -141,7 +141,7 @@ What Leshy puts on his face for a fight or an event. The mask hangs above the ta
   - **Sometimes**: each time he picks one of the mask of the game and all masks that are worn sometimes. If another mask always replaces it, this one never comes.
   - **Only from code** is a new mask next to those of the game. Nothing puts it on by itself, and no JSONLoader file can: that takes a mod with code, see below.
 - **Look**: a flat mask, or the carved model of one of the game's masks.
-- **Draw**: the mask as you see it from the front, so what you draw is where you see it. On a flat mask the eraser makes a hole. On a model it brings back the wood.
+- **Draw**: the mask as you see it from the front, so what you draw is where you see it. On a flat mask the eraser makes a hole. On a model it brings back the wood. With a low opacity the grain of the wood stays visible, and what you draw next to the mask is left out.
 - **Try it**: Leshy puts it on, right across the table. Or play the fight or the event where he wears it, saved or not.
 
 | Mask | Worn |

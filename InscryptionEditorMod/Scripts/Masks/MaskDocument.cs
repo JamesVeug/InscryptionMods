@@ -211,6 +211,8 @@ namespace InscryptionEditorMod.Masks
                 canvas.Load(paint.Texture, size.x, size.y);
                 paint = new EditorPicture(canvas.Copy(paint.Texture.name)) { Drawn = true };
             }
+            Texture2D finished = Shape.Finish(paint.Texture, Sheet?.Texture);
+            paint = finished == paint.Texture ? paint : new EditorPicture(finished) { Drawn = true };
             Change(Refresh.Everything, () =>
             {
                 Paint = paint;

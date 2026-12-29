@@ -61,6 +61,31 @@ namespace InscryptionEditorMod.Masks
         /// <param name="sheet">Null for an empty one.</param>
         public abstract Texture2D Apply(Texture2D picture, Texture2D before, Texture2D sheet);
 
+        /// <summary>
+        /// Makes what was just drawn the way that it will be seen in the game.
+        /// </summary>
+        /// <param name="before">The sheet that was drawn on, or null for an empty one.</param>
+        /// <returns>The same picture if it already is.</returns>
+        public Texture2D Finish(Texture2D sheet, Texture2D before)
+        {
+            Color32[] pixels = sheet.GetPixels32();
+            Color32[] old = before == null ? new Color32[pixels.Length] : before.GetPixels32();
+            bool changed = false;
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                if (pixels[i].a > 0 && !IsSame(pixels[i], old[i]))
+                {
+                    Color32 finished = Finish(i, pixels[i], old[i]);
+                    changed |= !IsSame(finished, pixels[i]);
+                    pixels[i] = finished;
+                }
+            }
+            return changed ? CreateTexture(SheetSize, pixels) : sheet;
+        }
+
+        /// <param name="place">Which pixel of the sheet.</param>
+        protected abstract Color32 Finish(int place, Color32 drawn, Color32 before);
+
         protected static bool IsSame(Color32 a, Color32 b) => a.a == 0 && b.a == 0 || a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
 
         protected static Texture2D CreateTexture(Vector2Int size, Color32[] pixels)
@@ -85,6 +110,16 @@ namespace InscryptionEditorMod.Masks
             public override Texture2D CreateSheet(Texture2D picture)
             {
                 return picture.width == Size.x && picture.height == Size.y ? Pictures.Copy(picture) : Pictures.Resize(picture, Size.x, Size.y);
+            }
+
+            /// <summary>
+            /// The game shows a pixel or a hole, nothing in between. So thin paint mixes with what is there.
+            /// </summary>
+            protected override Color32 Finish(int place, Color32 drawn, Color32 before)
+            {
+                Color32 color = before.a < 128 ? drawn : Color32.Lerp(before, drawn, drawn.a / 255f);
+                color.a = 255;
+                return color;
             }
 
             public override Texture2D Apply(Texture2D picture, Texture2D before, Texture2D sheet)
@@ -143,6 +178,9 @@ namespace InscryptionEditorMod.Masks
         /// <summary>The picture that the model has itself.</summary>
         private readonly Color32[] original;
 
+        /// <summary>That on the front.</summary>
+        private readonly Color32[] bare;
+
         private readonly float[] front;
         private readonly Rect area;
         private readonly float pixelsPerUnit;
@@ -191,7 +229,8 @@ namespace InscryptionEditorMod.Masks
             }
             WidenEdges();
 
-            Behind = CreateTexture(SheetSize, GetFront(original, MapSize, MapSize));
+            bare = GetFront(original, MapSize, MapSize);
+            Behind = CreateTexture(SheetSize, bare);
             InFront = others.Any(a => a.a > 0) ? CreateTexture(SheetSize, others) : null;
         }
 
@@ -200,7 +239,6 @@ namespace InscryptionEditorMod.Masks
         public override Texture2D CreateSheet(Texture2D picture)
         {
             Color32[] seen = GetFront(picture.GetPixels32(), picture.width, picture.height);
-            Color32[] bare = Behind.GetPixels32();
             for (int i = 0; i < seen.Length; i++)
             {
                 if (IsClose(seen[i], bare[i]))
@@ -267,6 +305,11 @@ namespace InscryptionEditorMod.Masks
         {
             return Mathf.Abs(a.r - b.r) <= Tolerance && Mathf.Abs(a.g - b.g) <= Tolerance && Mathf.Abs(a.b - b.b) <= Tolerance;
         }
+
+        /// <summary>
+        /// Takes off what is next to the mask.
+        /// </summary>
+        protected override Color32 Finish(int place, Color32 drawn, Color32 before) => bare[place].a == 0 ? default : drawn;
 
         #endregion
 

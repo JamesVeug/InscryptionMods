@@ -36,6 +36,7 @@ namespace InscryptionEditorMod.Masks
         private Transform holder;
         private GameObject model;
         private CustomMask mask;
+        private MaskDocument shown;
 
         private bool drawing;
         private float aspect;
@@ -76,6 +77,12 @@ namespace InscryptionEditorMod.Masks
 
         public void Show(MaskDocument document)
         {
+            if (shown != document)
+            {
+                shown = document;
+                zoom = 1f;
+                SetAngles(0f, 0f);
+            }
             mask = document.CreatePreview();
             if (model != null)
             {

@@ -35,6 +35,11 @@ namespace InscryptionEditorMod.Masks.Pages
             }
 
             content.Value("Instead of", MaskCatalog.GetTitle(Document.Info.maskType), "Whose mask it is", ShowWorn);
+            if (string.IsNullOrEmpty(Document.Info.maskType))
+            {
+                content.Note("Choose whose mask it replaces. Without that the game leaves this one out.");
+                return;
+            }
             content.Note(MaskCatalog.GetWhere(Document.Info.maskType));
             content.Note(type == 1
                 ? "Each time he picks one of: the mask of the game, this one, and all others that are worn sometimes. They all have the same chance."
