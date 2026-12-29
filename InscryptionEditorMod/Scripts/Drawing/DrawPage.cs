@@ -102,9 +102,9 @@ namespace InscryptionEditorMod.Drawing
         }
 
         /// <summary>
-        /// Allows drawing on more than the usual part of the picture. Only cards have that.
+        /// Allows drawing on more than the usual part of the picture. Only cards and the backs of tribes have that.
         /// </summary>
-        public virtual void SetWhole(bool value) => throw new InvalidOperationException("Only a card can be drawn on as a whole");
+        public virtual void SetWhole(bool value) => throw new InvalidOperationException("Only a card and the back of a tribe can be drawn on as a whole");
 
         /// <summary>
         /// The space for the picture, from the upper left corner of the screen. It becomes as large as fits in there.
@@ -307,7 +307,7 @@ namespace InscryptionEditorMod.Drawing
                 slot.Import();
                 return;
             }
-            PictureFiles.Show(Book, slot.Label, slot.Folder?.Invoke(), path => EditorPicture.Load(path, slot.Size), slot.Picture, slot.SetPicture);
+            PictureFiles.Show(Book, slot.Label, slot.Folder?.Invoke(), slot.LoadFile, slot.Picture, slot.SetPicture);
         }
 
         private void Undo()
@@ -321,7 +321,12 @@ namespace InscryptionEditorMod.Drawing
         /// </summary>
         public void Clear()
         {
-            Slot.SetPicture(null);
+            Slot.Clear();
+            if (Slot.Picture != null)
+            {
+                // Made here, so how much can be drawn on stays the same
+                known.Add(Slot.Picture);
+            }
             Book.Rebuild();
         }
 

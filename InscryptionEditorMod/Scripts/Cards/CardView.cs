@@ -2,9 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using DiskCardGame;
-using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Cards.Talking;
-using TMPro;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -16,16 +14,9 @@ namespace InscryptionEditorMod.Cards
     public class CardView
     {
         private const string CardPrefab = "Prefabs/Cards/SelectableCard";
-        private const float CaptionSize = 2.4f;
-
-        // Three lines, for where the cards are close together
-        private const float CaptionHeight = 0.78f;
 
         // Half the height of a card, and a little space
         private const float CaptionTop = -0.98f;
-
-        // Smaller cards do not get smaller letters than this
-        private const float MinCaptionScale = 0.8f;
 
         private const float CardHeight = 1.9f;
 
@@ -37,8 +28,7 @@ namespace InscryptionEditorMod.Cards
 
         // The animations of a card can set its position and size back, so those are on an object around it
         private readonly Transform holder;
-        private readonly TextMeshPro caption;
-        private readonly string title;
+        private readonly StageCaption caption;
 
         private Card card;
         private string styles;
@@ -62,27 +52,12 @@ namespace InscryptionEditorMod.Cards
         /// <param name="title">Null for no caption.</param>
         public CardView(Transform root, string title)
         {
-            this.title = title;
             holder = new GameObject("Card View").transform;
             holder.SetParent(root, false);
             if (title != null)
             {
-                caption = AddCaption();
+                caption = new StageCaption(holder, title, CaptionTop);
             }
-        }
-
-        private TextMeshPro AddCaption()
-        {
-            TextMeshPro text = new GameObject("Caption").AddComponent<TextMeshPro>();
-            text.transform.SetParent(holder, false);
-            text.transform.localPosition = new Vector3(0f, CaptionTop, 0f);
-            text.rectTransform.pivot = new Vector2(0.5f, 1f);
-            text.font = EditorBook.FindFont();
-            text.alignment = TextAlignmentOptions.Top;
-            text.color = new Color(0.9f, 0.68f, 0.42f);
-            text.enableWordWrapping = true;
-            text.enableAutoSizing = true;
-            return text;
         }
 
         /// <param name="width">How far it is to the next card, for the caption.</param>
@@ -90,13 +65,7 @@ namespace InscryptionEditorMod.Cards
         {
             holder.localPosition = position;
             holder.localScale = Vector3.one * scale;
-            if (caption != null)
-            {
-                float captionScale = Mathf.Max(scale, MinCaptionScale) / scale;
-                caption.rectTransform.sizeDelta = new Vector2(width / scale * 0.95f, CaptionHeight * captionScale);
-                caption.fontSizeMax = CaptionSize * captionScale;
-                caption.fontSizeMin = caption.fontSizeMax * 0.5f;
-            }
+            caption?.Place(scale, width);
         }
 
         /// <param name="remark">A second line for the caption.</param>
@@ -125,15 +94,7 @@ namespace InscryptionEditorMod.Cards
             card.SetInfo(info);
             UpdateTalking();
 
-            SetCaption(remark);
-        }
-
-        private void SetCaption(string remark)
-        {
-            if (caption != null)
-            {
-                caption.text = string.IsNullOrEmpty(remark) ? title : $"{title}\n<size=85%><alpha=#B0>{remark}";
-            }
+            caption?.Show(remark);
         }
 
         /// <summary>
@@ -150,7 +111,7 @@ namespace InscryptionEditorMod.Cards
             // The game shows it mirrored, which gives an empty card if the texture does not repeat
             back.wrapMode = TextureWrapMode.Repeat;
             card.SetCardback(back);
-            SetCaption(remark);
+            caption?.Show(remark);
         }
 
         /// <summary>

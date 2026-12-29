@@ -86,13 +86,13 @@ namespace InscryptionEditorMod.Tribes
 
             if (!isIcon && arguments.Flag("fromIcon"))
             {
-                Document.SetBackFromIcon();
+                Document.SetBack(null);
                 return $"{slot}, made from the icon";
             }
 
             string path = arguments.Flag("remove") ? null : CheckFile(arguments.Text("path"));
             EditorPicture picture = path == null ? null
-                : EditorPicture.Load(path, isIcon ? TribeDocument.IconSize : TribeDocument.BackSize) ?? throw new ArgumentException($"{path} is not a PNG or JPG");
+                : (isIcon ? TribeIcon.Load(path) : TribeBack.Load(path)) ?? throw new ArgumentException($"{path} is not a PNG or JPG");
             if (isIcon)
             {
                 Document.SetIcon(picture);

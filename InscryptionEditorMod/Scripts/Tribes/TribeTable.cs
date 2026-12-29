@@ -8,7 +8,7 @@ using UnityEngine;
 namespace InscryptionEditorMod.Tribes
 {
     /// <summary>
-    /// A card with the icon of the tribe and the back that stands for it in a choice, both large and in the size that they have in the game.
+    /// A card with the icon of the tribe and the back that stands for it in a choice, both large and in the size that they have in the game, and the top of its totem.
     /// </summary>
     public class TribeTable
     {
@@ -25,6 +25,7 @@ namespace InscryptionEditorMod.Tribes
         private CardView largeBack;
         private CardView small;
         private CardView smallBack;
+        private TotemTopView totem;
 
         private bool drawing;
         private float aspect;
@@ -45,6 +46,7 @@ namespace InscryptionEditorMod.Tribes
             largeBack = new CardView(stage.Root, "In a choice");
             small = new CardView(stage.Root, "Game size");
             smallBack = new CardView(stage.Root, "Game size");
+            totem = new TotemTopView(stage.Root, "On a totem");
             Arrange();
         }
 
@@ -74,6 +76,7 @@ namespace InscryptionEditorMod.Tribes
                 float left = -CardStage.HalfHeight * aspect;
                 CardStage.Place(small, new Vector2(left + 1.1f, -3.2f), GameScale * 0.95f, 1.7f);
                 CardStage.Place(smallBack, new Vector2(left + 2.9f, -3.2f), GameScale * 0.95f, 1.7f);
+                totem.Place(new Vector3(left + 4.6f, -3.03f, CardStage.Distance), 0.95f, 1.7f);
                 CardStage.Place(large, Away, 1f, 1f);
                 CardStage.Place(largeBack, Away, 1f, 1f);
             }
@@ -83,6 +86,7 @@ namespace InscryptionEditorMod.Tribes
                 CardStage.Place(largeBack, new Vector2(-4f, 1.2f), 2f, 2.6f);
                 CardStage.Place(small, new Vector2(-1.65f, 2f), GameScale, 1.7f);
                 CardStage.Place(smallBack, new Vector2(-1.65f, -1.1f), GameScale, 1.7f);
+                totem.Place(new Vector3(-6.75f, -2.75f, CardStage.Distance), 1.25f, 2.6f);
             }
         }
 
@@ -98,10 +102,12 @@ namespace InscryptionEditorMod.Tribes
             large.Show(card, remark);
             small.Show(card);
 
-            Texture back = document.GetShownBack();
+            Texture back = document.ShownBack.Texture;
             string madeFrom = document.Back != null ? null : document.Icon == null ? "empty" : "made from the icon";
             largeBack.ShowBack(card, back, document.Info.appearInTribeChoices ? madeFrom : "never offered");
             smallBack.ShowBack(card, back);
+
+            totem.Show(document.Icon?.Texture, document.Info.appearInTotemChoices == true ? null : "never offered");
         }
 
         /// <summary>

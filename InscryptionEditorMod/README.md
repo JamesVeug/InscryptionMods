@@ -88,10 +88,10 @@ A saved sigil can be picked for your cards on their Sigils page.
 
 ## Tribes
 
-A card with the icon and the card back lie on the table, both large and as small as in the game.
+A card with the icon and the card back lie on the table, both large and as small as in the game, next to the top of the tribe's totem.
 
 - **Tribe**: name, and whether it is offered in a choice between tribes and as a totem top. You can always change the name. The id is what cards know the tribe by, so it stays once the tribe is saved.
-- **Pictures** and **Draw**: draw the icon and the card back, or use your own PNG. The icon is 109x149 with a see-through background, the card back 125x190. The frame on the Draw page is where the game has its animals: up to 88 wide, because the edge of the card cuts off more. Without a card back, one is made from the icon.
+- **Pictures** and **Draw**: draw the icon and the card back, or use your own PNG. The sheet for the icon is 88x142, exactly what fits on a card, so you can use all of it. Your own PNG needs a see-through background, and is moved and made smaller until it fits. The saved icon is 109x149 like those of the game, with an empty edge. The card back is made from the icon until you draw on it: only the middle, which is as large as the icon, or with **Whole card** all of its 125x190, with the frame. Your own PNG of 125x190 is the whole back, any other goes in the middle.
 - **Cards**: which of your own cards have the tribe. They change when you save it. You can also pick the tribe for a card on its Kind page in **Cards**.
 - **Try it**: a choice that offers the tribe, or a battle with its totem and a deck of cards that have it. Cards of the game can have the tribe only in the test.
 

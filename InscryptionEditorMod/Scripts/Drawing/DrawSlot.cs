@@ -48,7 +48,13 @@ namespace InscryptionEditorMod.Drawing
         /// <summary>Makes a picture of the canvas, if that is not of the same size.</summary>
         public Func<PixelCanvas, Texture2D> Copy { get; set; }
 
-        /// <summary>Lets the player pick an image, if that needs more than making it fit.</summary>
+        /// <summary>Makes a picture of a file, if that is not just making a larger one fit. Gives null if the file is not an image.</summary>
+        public Func<string, EditorPicture> Read { get; set; }
+
+        /// <summary>Makes an empty picture to start again with, if that is not the same as none.</summary>
+        public Func<EditorPicture> Empty { get; set; }
+
+        /// <summary>Lets the player pick an image, if that needs more than <see cref="LoadFile"/>.</summary>
         public Action Import { get; set; }
 
         /// <summary>How much can be drawn on, in pixels.</summary>
@@ -74,7 +80,12 @@ namespace InscryptionEditorMod.Drawing
 
         public void SetPicture(EditorPicture picture) => set(picture);
 
+        public void Clear() => set(Empty?.Invoke());
+
         public string GetProblem() => Problem?.Invoke();
+
+        /// <returns>Null if the file is not an image.</returns>
+        public EditorPicture LoadFile(string path) => Read != null ? Read(path) : EditorPicture.Load(path, Size);
 
         public void LoadInto(PixelCanvas canvas)
         {

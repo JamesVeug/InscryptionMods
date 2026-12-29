@@ -17,6 +17,9 @@ namespace InscryptionEditorMod.Cards
         /// <summary>From the middle of the screen to its upper edge, at that distance.</summary>
         public const float HalfHeight = 4.68f;
 
+        /// <summary>For anything else than a card that needs the light of the cards. The rest of the table only has the orange lamp.</summary>
+        private const string LitLayer = "CardRenderPlane";
+
         private const float LightIntensity = 0.75f;
 
         private static readonly Color LightColor = new Color(1f, 0.93f, 0.82f);
@@ -41,6 +44,17 @@ namespace InscryptionEditorMod.Cards
         /// <param name="position">From the middle of the screen.</param>
         /// <param name="width">How far it is to the next card, for the caption.</param>
         public static void Place(CardView view, Vector2 position, float scale, float width) => view.Place(new Vector3(position.x, position.y, Distance), scale, width);
+
+        /// <summary>
+        /// Gives a model the same light as the cards.
+        /// </summary>
+        public static void LightLikeCards(GameObject model)
+        {
+            foreach (Transform part in model.GetComponentsInChildren<Transform>(true))
+            {
+                part.gameObject.layer = LayerMask.NameToLayer(LitLayer);
+            }
+        }
 
         public void Create()
         {
