@@ -21,6 +21,9 @@ namespace InscryptionEditorMod.Effects
         /// <summary>Only a card or a turn that an item does not have can give these.</summary>
         private static readonly string[] OfTheCard = { "BaseCard", "TurnsInPlay" };
 
+        /// <summary>What there can be when an item is used. The rest comes from what happens to cards, like the one that attacks.</summary>
+        private static readonly string[] Available = { null, Picked, Each, "LastDrawnCard" };
+
         public static readonly EffectPreset[] Conditions = WithoutCard(EffectPresets.Conditions).Where(a => a.Needs != Each).Concat(new[]
         {
             new EffectPreset("The card has the sigil {0}", "(HasAbility([TriggerCard], Ability('{0}')))", Each, GameLists.GetSigils),
@@ -115,8 +118,8 @@ namespace InscryptionEditorMod.Effects
         };
 
         /// <summary>
-        /// The ones that work without a card. What needs a variable that an item never has does not have to be left out, because the page only shows what there is.
+        /// The ones that work without a card.
         /// </summary>
-        private static EffectPreset[] WithoutCard(EffectPreset[] presets) => presets.Where(a => !Array.Exists(OfTheCard, a.Mentions)).ToArray();
+        private static EffectPreset[] WithoutCard(EffectPreset[] presets) => presets.Where(a => Available.Contains(a.Needs) && !Array.Exists(OfTheCard, a.Mentions)).ToArray();
     }
 }

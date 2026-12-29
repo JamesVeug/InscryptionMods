@@ -7,6 +7,7 @@ using InscryptionEditorMod.Agents;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Cards;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Effects;
 using InscryptionEditorMod.Effects.Pages;
 using InscryptionEditorMod.Effects.Testing;
 using InscryptionEditorMod.Pages;
@@ -74,7 +75,7 @@ namespace InscryptionEditorMod.Sigils
         /// </summary>
         public override List<PickerOption> GetNames()
         {
-            List<SigilFile> files = SigilStorage.GetFiles();
+            List<EffectFile> files = SigilStorage.GetFiles();
             Dictionary<string, PickerOption> sigils = GameLists.GetSigils().ToDictionary(a => a.Id);
             List<PickerOption> options = files.OrderByDescending(a => a.IsOwn).ThenBy(a => a.Name).Select(a =>
             {

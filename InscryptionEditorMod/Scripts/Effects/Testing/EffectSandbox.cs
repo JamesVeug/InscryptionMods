@@ -15,8 +15,6 @@ namespace InscryptionEditorMod.Effects.Testing
     /// </summary>
     internal abstract class EffectSandbox : MonoBehaviour
     {
-        private const float PanelPart = 0.29f;
-
         // For the height of a screen of 1080 lines
         private const int TextSize = 19;
         private const float ButtonHeight = 38f;
@@ -49,12 +47,20 @@ namespace InscryptionEditorMod.Effects.Testing
         protected abstract IReadOnlyList<List<SandboxCause>> Groups { get; }
 
         /// <summary>Something is still going on, or the game waits for the player to pick a slot.</summary>
-        public bool Busy => running != null;
+        public virtual bool Busy => running != null;
 
         /// <summary>The player's turn, in which the buttons work.</summary>
         public bool Ready => !Busy && Singleton<TurnManager>.Instance != null && Singleton<TurnManager>.Instance.IsPlayerMainPhase;
 
         public int LineCount => Log.Count;
+
+        /// <summary>How much of the width of the screen the panel takes.</summary>
+        protected virtual float PanelPart => 0.29f;
+
+        protected virtual bool PanelOnLeft => false;
+
+        /// <summary>Whether it is away for now, because the player needs what is behind it.</summary>
+        protected virtual bool PanelHidden => false;
 
         /// <summary>What is tried can be on both sides of the table.</summary>
         public virtual bool HasSides => false;
@@ -163,7 +169,7 @@ namespace InscryptionEditorMod.Effects.Testing
         }
 
         /// <summary>What is on the table, for agents.</summary>
-        public Dictionary<string, object> Describe()
+        public virtual Dictionary<string, object> Describe()
         {
             List<object> cards = new List<object>();
             foreach (CardSlot slot in Singleton<BoardManager>.Instance.AllSlotsCopy.Where(a => a.Card != null))
@@ -192,13 +198,13 @@ namespace InscryptionEditorMod.Effects.Testing
 
         #region The panel
 
-        private Rect Panel => new Rect(Screen.width * (1f - PanelPart), 0f, Screen.width * PanelPart, Screen.height);
+        private Rect Panel => new Rect(PanelOnLeft ? 0f : Screen.width * (1f - PanelPart), 0f, Screen.width * PanelPart, Screen.height);
 
         protected virtual void Update()
         {
             // Otherwise a click on a button also plays a card behind it
             Vector2 mouse = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
-            bool over = Application.isFocused && Panel.Contains(mouse);
+            bool over = Application.isFocused && !PanelHidden && Panel.Contains(mouse);
             if (over != hasMouse)
             {
                 hasMouse = over;
@@ -213,6 +219,11 @@ namespace InscryptionEditorMod.Effects.Testing
 
         private void OnGUI()
         {
+            if (PanelHidden)
+            {
+                return;
+            }
+
             float scale = Screen.height / 1080f;
             MakeStyles(scale);
 

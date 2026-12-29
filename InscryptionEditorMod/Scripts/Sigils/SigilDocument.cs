@@ -105,7 +105,7 @@ namespace InscryptionEditorMod.Sigils
         /// <param name="copyId">The id for a copy. Null picks one.</param>
         public static SigilDocument Open(string id, string copyId = null)
         {
-            SigilFile file = SigilStorage.GetFiles().Find(a => a.Id == id);
+            EffectFile file = SigilStorage.GetFiles().Find(a => a.Id == id);
             SigilDocument document = file != null ? FromFile(file.Path) : FromGame(id);
             if (file != null && file.IsOwn && copyId == null)
             {
@@ -317,7 +317,7 @@ namespace InscryptionEditorMod.Sigils
 
             (string guid, string name) = registered.Value;
             registered = null;
-            SigilFile own = SigilStorage.FindOwn(SigilStorage.ToId(guid, name));
+            EffectFile own = SigilStorage.FindOwn(SigilStorage.ToId(guid, name));
             if (own != null)
             {
                 SigilStorage.Register(own.Path);

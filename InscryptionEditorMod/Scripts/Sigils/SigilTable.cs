@@ -1,8 +1,8 @@
 using DiskCardGame;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Cards;
+using InscryptionEditorMod.Effects;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace InscryptionEditorMod.Sigils
 {
@@ -17,7 +17,6 @@ namespace InscryptionEditorMod.Sigils
         private static readonly Rect UsedPart = new Rect(-4.1f, 0.75f, 8.2f, 2.5f);
 
         private static readonly Vector3 PagePosition = new Vector3(-4.1f, -3.95f, CardStage.Distance);
-        private static readonly Color PaperColor = new Color(0.62f, 0.5f, 0.34f);
 
         // The three cards are above the whole width of the page
         private static readonly Vector2 CardPosition = new Vector2(-6.6f, 2.1f);
@@ -32,8 +31,7 @@ namespace InscryptionEditorMod.Sigils
         private CardView stones;
         private CardView totem;
         private CardView[] cards;
-        private Transform pageRoot;
-        private Sprite paper;
+        private RulebookView page;
         private float aspect;
         private bool drawing;
 
@@ -45,13 +43,13 @@ namespace InscryptionEditorMod.Sigils
             stones = new CardView(stage.Root, "From the stones");
             totem = new CardView(stage.Root, "From a totem");
             cards = new[] { card, stones, totem };
+            page = new RulebookView(stage.Root, PagePosition, PageScale, UsedPart) { Shown = !drawing };
             aspect = 0f;
         }
 
         public void Clear()
         {
             stage.Clear();
-            pageRoot = null;
         }
 
         /// <param name="nowDrawing">A picture is being drawn at the left, so the cards go below it.</param>
@@ -77,10 +75,7 @@ namespace InscryptionEditorMod.Sigils
                     CardStage.Place(cards[i], CardPosition + new Vector2(i * CardGap, 0f), CardScale, CardGap);
                 }
             }
-            if (pageRoot != null)
-            {
-                pageRoot.gameObject.SetActive(!drawing);
-            }
+            page.Shown = !drawing;
         }
 
         public void Show(SigilDocument document)
@@ -108,64 +103,22 @@ namespace InscryptionEditorMod.Sigils
             totem.Show(SigilTestCard.CreateWithout(document, new CardModificationInfo(ability) { fromTotem = true }), onTotems ? null : "not on random cards");
         }
 
-        /// <summary>
-        /// The page as the game fills it, on paper of the same shape.
-        /// </summary>
         private void ShowPage(SigilDocument document)
         {
-            if (pageRoot != null)
-            {
-                pageRoot.gameObject.SetActive(false);
-                Object.Destroy(pageRoot.gameObject);
-                pageRoot = null;
-            }
-
-            RuleBookController rulebook = Singleton<RuleBookController>.Instance;
             StatIconManager.FullStatIcon icon = document.Kind == SigilKind.Number ? SigilTestCard.FindIcon(document) : null;
             Ability ability = SigilTestCard.FindAbility(document);
-            if (rulebook == null || document.Kind != SigilKind.Sigil && icon == null || document.Kind == SigilKind.Sigil && ability == Ability.None)
+            if (icon != null)
             {
-                return;
+                page.Show(PageRangeType.StatIcons, icon.Id.ToString());
             }
-
-            pageRoot = new GameObject("Rulebook Page").transform;
-            pageRoot.SetParent(stage.Root, false);
-            pageRoot.localPosition = PagePosition;
-            pageRoot.localScale = Vector3.one * PageScale;
-            AddPaper();
-            PageRangeType type = icon == null ? PageRangeType.Abilities : PageRangeType.StatIcons;
-            GameObject page = Object.Instantiate(rulebook.bookInfo.pageRanges.Find(a => a.type == type).rangePrefab, pageRoot);
-            RuleBookPage content = page.GetComponent<RuleBookPage>();
-            if (icon == null)
+            else if (document.Kind == SigilKind.Sigil && ability != Ability.None)
             {
-                content.FillPage(string.Empty, ability);
+                page.Show(PageRangeType.Abilities, ability);
             }
             else
             {
-                content.FillPage(string.Empty, icon.Id.ToString());
+                page.Clear();
             }
-
-            // In the rulebook another camera draws it
-            foreach (Transform part in pageRoot.GetComponentsInChildren<Transform>(true))
-            {
-                part.gameObject.layer = stage.Root.gameObject.layer;
-            }
-            pageRoot.gameObject.SetActive(!drawing);
-        }
-
-        private void AddPaper()
-        {
-            if (paper == null)
-            {
-                paper = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
-            }
-            SpriteRenderer renderer = new GameObject("Paper").AddComponent<SpriteRenderer>();
-            renderer.transform.SetParent(pageRoot, false);
-            renderer.transform.localPosition = new Vector3(UsedPart.center.x, UsedPart.center.y, 0.05f);
-            renderer.transform.localScale = new Vector3(UsedPart.width, UsedPart.height, 1f);
-            renderer.sprite = paper;
-            renderer.color = PaperColor;
-            renderer.sortingOrder = -1;
         }
     }
 }

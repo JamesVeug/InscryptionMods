@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using BepInEx;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Effects;
@@ -10,22 +9,6 @@ using JLPlugin.Data;
 
 namespace InscryptionEditorMod.Sigils
 {
-    /// <summary>
-    /// A file with a sigil, somewhere in the plugins folder.
-    /// </summary>
-    internal class SigilFile
-    {
-        public string Path;
-
-        /// <summary>What cards call it: the GUID, an underscore and the English name.</summary>
-        public string Id;
-        public string Name;
-        public bool IsOwn;
-
-        /// <summary>The folder of the mod it is in.</summary>
-        public string Mod;
-    }
-
     /// <summary>
     /// The folder with the player's sigils, and the files with those of other mods.
     /// </summary>
@@ -42,42 +25,20 @@ namespace InscryptionEditorMod.Sigils
 
         public static string GetFilePath(string folder, string id) => Path.Combine(folder, EditorStorage.ToFileName(id) + FileSuffix);
 
-        public static SigilFile FindOwn(string id) => GetFiles(Folder).Find(a => a.Id == id);
+        public static EffectFile FindOwn(string id) => EffectFiles.GetOwn(FileSuffix, Folder, GetNames).Find(a => a.Id == id);
 
         /// <summary>
         /// Every file with a sigil that JSONLoader can load, the player's own first.
         /// </summary>
-        public static List<SigilFile> GetFiles() => GetFiles(Folder).Concat(GetFiles(Paths.PluginPath).Where(a => !a.IsOwn)).GroupBy(a => a.Id).Select(a => a.First()).ToList();
+        public static List<EffectFile> GetFiles() => EffectFiles.GetAll(FileSuffix, Folder, GetNames);
 
-        private static List<SigilFile> GetFiles(string folder)
+        private static (string Id, string Name) GetNames(Dictionary<string, object> tree)
         {
-            return Directory.Exists(folder)
-                ? Directory.GetFiles(folder, "*" + FileSuffix, SearchOption.AllDirectories).Select(ReadFile).Where(a => a != null).ToList()
-                : new List<SigilFile>();
+            string name = tree.GetText("name");
+            return (ToId(tree.GetText("GUID"), name), name);
         }
 
-        private static SigilFile ReadFile(string path)
-        {
-            try
-            {
-                Dictionary<string, object> tree = EffectFiles.Read(path);
-                string name = tree.GetText("name");
-                return new SigilFile
-                {
-                    Path = path,
-                    Name = name,
-                    Id = ToId(tree.GetText("GUID"), name),
-                    IsOwn = EditorStorage.IsSameFile(Path.GetDirectoryName(path), Folder),
-                    Mod = path.Substring(Paths.PluginPath.Length + 1).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0]
-                };
-            }
-            catch (Exception e)
-            {
-                Plugin.Log.LogWarning($"Could not read {path}: {e.Message}");
-                return null;
-            }
-        }
-
+        /// <summary>What cards call it: the GUID, an underscore and the English name.</summary>
         public static string ToId(string guid, string name) => $"{EffectFiles.ToGuid(guid)}_{name}";
 
         /// <summary>
