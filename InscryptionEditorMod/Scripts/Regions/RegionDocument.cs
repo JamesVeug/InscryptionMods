@@ -150,20 +150,22 @@ namespace InscryptionEditorMod.Regions
             }
         }
 
-        public override void RememberInfo()
+        protected override Action TakeSnapshot()
         {
             string before = Info.ToJSON();
-            RememberUndo(() =>
+            return () =>
             {
                 Info = before.FromJson<RegionSerializeInfo>();
                 RegisterProps();
-            });
+            };
         }
 
         /// <summary>
         /// Makes the picture as it is now the one that undo goes back to.
         /// </summary>
-        public void RememberCanvas(PaintCanvas canvas)
+        public void RememberCanvas(PaintCanvas canvas) => Remember(() => TakeSnapshot(canvas));
+
+        private Action TakeSnapshot(PaintCanvas canvas)
         {
             string baseFile = canvas.BaseFile;
             string baseName = canvas.BaseName;
@@ -172,11 +174,11 @@ namespace InscryptionEditorMod.Regions
             string glowColor = Info.mapEmissionColor;
             Color32[] pixels = canvas.HasBase ? canvas.CopyBase() : null;
 
-            RememberUndo(() =>
+            return () =>
             {
                 canvas.RestoreBase(pixels, baseName, baseFile, tint, brightness);
                 Info.mapEmissionColor = glowColor;
-            });
+            };
         }
 
         public override string ToValidName(string text) => EditorStorage.ToFileName(text);

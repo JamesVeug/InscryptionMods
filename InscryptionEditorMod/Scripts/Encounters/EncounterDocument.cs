@@ -207,14 +207,14 @@ namespace InscryptionEditorMod.Encounters
             Pick(to, Info.turns[to].cardInfo.Count - 1);
         }
 
-        public override void RememberInfo()
+        protected override Action TakeSnapshot()
         {
             string before = JSONParser.ToJSON(Info);
-            RememberUndo(() =>
+            return () =>
             {
                 Info = before.FromJson<EncounterData.EncounterInfo>();
                 Complete();
-            });
+            };
         }
 
         public override string ToValidName(string text) => EncounterStorage.ToValidName(text);

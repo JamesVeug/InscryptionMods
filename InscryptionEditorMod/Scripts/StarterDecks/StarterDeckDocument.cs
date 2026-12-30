@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -178,15 +179,15 @@ namespace InscryptionEditorMod.StarterDecks
         /// <summary>
         /// The icon counts as part of the values, so one undo takes back both.
         /// </summary>
-        public override void RememberInfo()
+        protected override Action TakeSnapshot()
         {
             StarterDeckData before = Copy(Info);
             EditorPicture icon = Icon;
-            RememberUndo(() =>
+            return () =>
             {
                 Info = Copy(before);
                 Icon = icon;
-            });
+            };
         }
 
         private static StarterDeckData Copy(StarterDeckData info)

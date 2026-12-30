@@ -160,13 +160,13 @@ namespace InscryptionEditorMod.Tribes
         /// <summary>
         /// The pictures and the cards count as part of the values, so one undo takes back all of them.
         /// </summary>
-        public override void RememberInfo()
+        protected override Action TakeSnapshot()
         {
             string before = JSONParser.ToJSON(Info);
             EditorPicture icon = Icon;
             EditorPicture back = Back;
             List<string> cards = Cards.ToList();
-            RememberUndo(() =>
+            return () =>
             {
                 // A name that has been saved in the meantime stays
                 (string guid, string name) = (Info.guid, Info.name);
@@ -179,7 +179,7 @@ namespace InscryptionEditorMod.Tribes
                 Icon = icon;
                 Back = back;
                 Cards = cards;
-            });
+            };
         }
 
         /// <param name="picture">Null for none.</param>

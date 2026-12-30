@@ -11,28 +11,20 @@ namespace InscryptionEditorMod.Bosses.Pages
     /// <summary>
     /// How a phase looks and sounds. A later phase only has what is different from the one before.
     /// </summary>
-    public class BossLookPage : BookPage<BossDocument>
+    public class BossLookPage : BossPhasePage
     {
         private const float UsualFog = 0.3f;
-        private const string BeforeHint = "As before: the same as in the phase before";
-
-        private readonly BossTable table;
-
-        private BossPhase Phase => Document.Phase;
-
-        private bool IsLater => Document.PickedPhase > 0;
 
         /// <summary>What it is called when the phase has nothing of its own.</summary>
-        private string Unchanged => IsLater ? "As before" : "As the region";
+        private string Unchanged => IsLater ? AsBefore : "As the region";
 
         public override string Title => "Look";
 
-        public BossLookPage(BossTable table)
+        public BossLookPage(BossTable table) : base(table)
         {
-            this.table = table;
         }
 
-        public override void OnClosed() => table.SetListening(false, Document);
+        public override void OnClosed() => Table.StopListening();
 
         public override void Build(PageContent content)
         {
@@ -40,12 +32,11 @@ namespace InscryptionEditorMod.Bosses.Pages
 
             content.Heading("Leshy");
             AddName(content, "Mask", "What Leshy has on his face. Point at one to see it", BossCatalog.GetMasks, BossCatalog.GetMaskName, a => a.mask, (a, b) => a.mask = b);
-            AddName(content, "Around the table", "What appears at the edges. Point at one to see it", BossCatalog.GetScenery, BossCatalog.GetSceneryName, a => a.scenery, (a, b) => a.scenery = b);
 
             content.Heading("Sound");
             AddSound(content, "Music", "Your own go in the import folder: .wav, .ogg or .mp3. Point at one to hear it", a => a.music, (a, b) => a.music = b);
             AddSound(content, "Below the music", "A second loop, like the wind of the Prospector. It is louder in Leshy's turns", a => a.ambience, (a, b) => a.ambience = b);
-            content.ToolToggle("Listen", table.Listening, a => table.SetListening(a, Document), "Plays both while this page is open");
+            content.ToolToggle("Listen", Table.Listening, a => Table.SetListening(a, Document), "Plays both while this page is open");
 
             content.Heading("Light");
             AddColor(content, "Lamp", "On the table and on Leshy", a => a.boardLightColor, (a, b) => a.boardLightColor = b, () => ExplorableLight.Main);
@@ -58,55 +49,17 @@ namespace InscryptionEditorMod.Bosses.Pages
             AddUnderwater(content);
         }
 
-        /// <summary>
-        /// Something of a list, or nothing, or what the phase before had.
-        /// </summary>
-        private void AddName(PageContent content, string label, string hint, Func<List<PickerOption>> getOptions, Func<string, string> getName, Func<BossPhase, string> get, Action<BossPhase, string> set)
-        {
-            content.Value(label, GetLabel(get(Phase), getName), IsLater ? $"{hint}. {BeforeHint}" : hint, () => Book.Show(new Picker
-            {
-                Title = label,
-                Options = GetEmptyOptions().Concat(getOptions()).ToList(),
-                IsPicked = a => a == (get(Phase) ?? string.Empty),
-                Hover = option =>
-                {
-                    BossPhase look = Document.GetLook();
-                    set(look, Resolve(option.Id, get));
-                    table.ShowLook(look);
-                },
-                Pick = option => Document.Change(Refresh.Look, () => set(Phase, ToValue(option.Id))),
-                Closed = Document.RefreshAll
-            }));
-        }
-
         private void AddSound(PageContent content, string label, string hint, Func<BossPhase, string> get, Action<BossPhase, string> set)
         {
             content.Value(label, GetLabel(get(Phase), BossCatalog.GetSoundName), IsLater ? $"{hint}. {BeforeHint}" : hint, () => Book.Show(new Picker
             {
                 Title = label,
-                Options = GetEmptyOptions().Concat(BossCatalog.GetOwnSounds()).Concat(BossCatalog.GetSounds()).ToList(),
+                Options = GetEmptyOptions(IsLater).Concat(BossCatalog.GetOwnSounds()).Concat(BossCatalog.GetSounds()).ToList(),
                 IsPicked = a => a == (Document.GetPath(get(Phase)) ?? string.Empty),
-                Hover = option => table.PlaySounds(Document.GetPath(Resolve(option.Id, get)), null),
+                Hover = option => Table.PlaySounds(Document.GetPath(Resolve(option.Id, get)), null),
                 Pick = option => Document.Change(Refresh.Sound, () => set(Phase, BossCatalog.IsSound(option.Id) ? Document.AddFile(option.Id) : ToValue(option.Id))),
-                Closed = () => table.UpdateSounds(Document)
+                Closed = () => Table.UpdateSounds(Document)
             }));
-        }
-
-        private string GetLabel(string value, Func<string, string> getName) => value == null ? IsLater ? Unchanged : "None" : value == BossData.None ? "None" : getName(value);
-
-        private List<PickerOption> GetEmptyOptions()
-        {
-            return IsLater
-                ? new List<PickerOption> { new PickerOption(string.Empty, "As before", "The same as in the phase before"), new PickerOption(BossData.None, "None") }
-                : new List<PickerOption> { new PickerOption(string.Empty, "None") };
-        }
-
-        private static string ToValue(string id) => string.IsNullOrEmpty(id) ? null : id;
-
-        /// <summary>What an option stands for in this phase.</summary>
-        private string Resolve(string id, Func<BossPhase, string> get)
-        {
-            return id == BossData.None ? null : string.IsNullOrEmpty(id) ? get(Document.GetLook(Document.PickedPhase - 1)) : id;
         }
 
         /// <param name="usual">The color to start with, if nothing before has one.</param>
@@ -144,7 +97,7 @@ namespace InscryptionEditorMod.Bosses.Pages
                 "Light that moves like waves, as with the Angler");
         }
 
-        /// <summary>The usual light of the table.</summary>
+        /// <summary>The usual light of the Table.</summary>
         private static class ExplorableLight
         {
             public static Color Main => Singleton<DiskCardGame.ExplorableAreaManager>.Instance.MapZoneMainLightColor;

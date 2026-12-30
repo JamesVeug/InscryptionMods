@@ -231,18 +231,18 @@ namespace InscryptionEditorMod.Cards
         /// <summary>
         /// The pictures and the talking part count as part of the values, so one undo takes back all of them.
         /// </summary>
-        public override void RememberInfo()
+        protected override Action TakeSnapshot()
         {
             string before = JSONParser.ToJSON(Info);
             CardPictures pictures = new CardPictures(Pictures);
             CardTalk talk = Talk?.Copy();
-            RememberUndo(() =>
+            return () =>
             {
                 Info = before.FromJson<CardSerializeInfo>();
                 Complete(Info);
                 Pictures = pictures;
                 Talk = talk;
-            });
+            };
         }
 
         /// <summary>

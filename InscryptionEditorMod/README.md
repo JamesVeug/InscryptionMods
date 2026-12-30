@@ -13,11 +13,14 @@ Everything is saved as [JSONLoader](https://thunderstore.io/c/inscryption/p/MADH
 |---|---|
 | Tab | Put the book away, or take it out again |
 | Ctrl + Z | Undo |
+| Ctrl + Y | Redo |
 | Ctrl + S | Save |
 | Mouse wheel | Turn the page. Next to the book: the size of the brush or pencil, in regions the way along the map, or the size of the mask |
 | Shift + arrow on a slider | Larger steps |
 | R | Regions: another random map |
 | F8 | Stop a test battle |
+
+**Save**, **Undo** and **Redo** are also at the top of every page.
 
 Click a number to type it.
 
@@ -138,11 +141,13 @@ A saved encounter can also be picked on the page Fights of a region.
 
 The boss at the end of a region. The table shows what players see: the mask, the candles, the light, what stands around the table, and the cards at the start.
 
-- **Boss**: its name, its icon on the map (PNGs of 49x49, one or more that follow each other), and the regions that have it.
-- **Look**: for each phase the mask, what is around the table, the music and a second loop below it, the light, the fog, and light like under water. In a later phase everything is as before until you change it.
+- **Boss**: its name, its icon as it moves on the map, and the regions that have it. The icon is one or more PNGs of 49x49 that follow each other. Only their shape counts.
+- **Look**: for each phase the mask, the music and a second loop below it, the light, the fog, and light like under water. In a later phase everything is as before until you change it.
+- **Props**: for each phase what stands or hangs around the table: something of the game, like the trees of the Prospector, and as many props of your own as you like. Draw one or import a PNG, then set its place, its size, how it is turned, and from where it comes in when the phase starts.
+- **Draw**: draw the pictures of the icon and watch it move. Click on one at the bottom to draw it, with the one before showing through. Or draw a prop, and see it on the table below the sheet.
 - **Phases**: one to three candles. Each phase has its own encounter, or goes on with the one before. Below it is what happens when the phase starts, from top to bottom: clear the board, clear the cards behind Leshy's, replace cards, add cards, or change the scales.
 - **Cards**: what lies on the table when the battle starts.
-- **Leshy**: what he says before the mask is on, at the start, when a candle goes out, when the new phase is ready, and when you lose or win. **Hear it** says the lines now.
+- **Leshy**: what he says before the mask is on, at the start, when a candle goes out, when the new phase is ready, and when you lose or win, for the first fight and for later ones. **Hear it** says the lines now.
 - **Try it**: the whole battle, from any phase, only the introduction, or only the change to a phase. With one of the 10 decks or your own, as large as it is at that point of a run.
 
 The Prospector, the Angler, and the Trapper and the Trader open as a copy that is as close as these parts allow. What the game has only for them stays with them: the pickaxe, the hooks that take your cards, and the trade. Leshy, Royal and bosses that a mod has in code can't be copied.

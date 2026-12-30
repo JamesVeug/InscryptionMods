@@ -155,7 +155,7 @@ namespace InscryptionEditorMod.Regions.Painting
             Color32[] before = canvas.EndStroke();
             painted = null;
             lastPosition = null;
-            document.RememberUndo(() => canvas.RestorePaint(before));
+            document.Remember(() => canvas.RestorePaint(before), canvas.TakePaintSnapshot);
             document.Changed(Refresh.Textures);
         }
 

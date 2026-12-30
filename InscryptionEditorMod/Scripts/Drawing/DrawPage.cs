@@ -73,7 +73,7 @@ namespace InscryptionEditorMod.Drawing
         public abstract IReadOnlyList<DrawSlot> Slots { get; }
 
         /// <summary>The picture that is being drawn.</summary>
-        public DrawSlot Slot => Slots.FirstOrDefault(a => a.Id == slotId) ?? Slots[0];
+        public DrawSlot Slot => Slots.FirstOrDefault(a => a.Id == slotId) ?? GetOther(slotId);
 
         /// <summary>How the labels of the black and white colors to pick from read.</summary>
         protected virtual (string Black, string White) PaletteLabels => ("Black", "White");
@@ -110,6 +110,12 @@ namespace InscryptionEditorMod.Drawing
         /// More buttons next to those of the pictures.
         /// </summary>
         protected virtual IEnumerable<PageButton> GetButtons() => Enumerable.Empty<PageButton>();
+
+        /// <summary>
+        /// What is open instead of a picture that is not there anymore, for example after undo.
+        /// </summary>
+        /// <param name="id">Null if nothing was open yet.</param>
+        protected virtual DrawSlot GetOther(string id) => Slots[0];
 
         /// <summary>
         /// Called before another picture comes on the canvas, for a menu where that decides how much can be drawn on.
@@ -156,6 +162,7 @@ namespace InscryptionEditorMod.Drawing
                 Select(slot);
                 Book.Turn(this);
                 LoadCanvas();
+                Book.Rebuild();
             }
             return problem;
         }
@@ -213,7 +220,10 @@ namespace InscryptionEditorMod.Drawing
                 new PageButton("Remove picture", Clear, "Start again with an empty one"));
         }
 
-        private void AddSlots(PageContent content)
+        /// <summary>
+        /// The buttons or the list to pick a picture.
+        /// </summary>
+        protected virtual void AddSlots(PageContent content)
         {
             List<PageButton> buttons = GetButtons().ToList();
             if (Slots.Count > MaxButtons)

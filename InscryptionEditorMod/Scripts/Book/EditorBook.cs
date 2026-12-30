@@ -36,7 +36,7 @@ namespace InscryptionEditorMod.Book
         private const float FieldOfView = 30f;
         private const float Distance = 50f;
         private const float RightMargin = 1.5f;
-        private const float MinSideWidth = 6f;
+        private const float SideTop = 1.42f;
         private const float TitleGap = 0.6f;
         private const float HiddenOffset = -32f;
         private const float MoveSpeed = 8f;
@@ -68,6 +68,7 @@ namespace InscryptionEditorMod.Book
         private SpriteRenderer hintPanel;
         private TextMeshPro ruler;
         private PickerPreview preview;
+        private readonly QuickButtons quickButtons = new QuickButtons();
 
         private List<BookPage> pages = new List<BookPage>();
         private Picker picker;
@@ -303,6 +304,10 @@ namespace InscryptionEditorMod.Book
         private void LateUpdate()
         {
             Move();
+            if (picker == null && quickButtons.IsOutdated(Document))
+            {
+                Rebuild();
+            }
             if (needsRebuild && typing == null && pressed == null)
             {
                 RebuildNow();
@@ -372,10 +377,10 @@ namespace InscryptionEditorMod.Book
         private void DrawHeader(string title, string side)
         {
             // The id of a card can be long, so it gets what the title leaves
-            Rect titleRect = new Rect(PageContent.Left, 0.7f, PageContent.Width - (side.Length > 0 ? MinSideWidth : 0f), 1.7f);
+            Rect titleRect = new Rect(PageContent.Left, 0.7f, PageContent.Width - (side.Length > 0 ? QuickButtons.Width + TitleGap : 0f), 1.7f);
             float titleWidth = page.Text(title, titleRect, 1.3f).preferredWidth;
             float sideWidth = PageContent.Width - Mathf.Min(titleRect.width, titleWidth + TitleGap);
-            page.Text(side, new Rect(PageContent.Right - sideWidth, 1.2f, sideWidth, 1f), 0.6f, TextAlignmentOptions.Right, PageSurface.FadedInk);
+            page.Text(side, new Rect(PageContent.Right - sideWidth, SideTop, sideWidth, 1f), 0.6f, TextAlignmentOptions.Right, PageSurface.FadedInk);
             page.Box(new Rect(PageContent.Left, 2.45f, PageContent.Width, 0.12f), PageSurface.Ink);
         }
 
@@ -404,11 +409,16 @@ namespace InscryptionEditorMod.Book
         private void DrawPage()
         {
             DrawHeader(CurrentPage.Title, Document == null ? string.Empty : Document.Name + (Document.HasUnsavedChanges ? " (not saved)" : string.Empty));
+            quickButtons.Draw(this, Document);
 
             PageContent content = new PageContent(this);
             CurrentPage.Build(content);
 
             List<List<Row>> split = Split(content.Rows);
+            if (content.Shown != null)
+            {
+                CurrentPage.PageIndex = split.FindIndex(a => a.Contains(content.Shown));
+            }
             CurrentPage.PageIndex = Mathf.Clamp(CurrentPage.PageIndex, 0, split.Count - 1);
 
             float y = ContentTop;

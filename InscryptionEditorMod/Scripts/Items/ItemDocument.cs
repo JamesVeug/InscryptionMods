@@ -183,15 +183,15 @@ namespace InscryptionEditorMod.Items
 
         #region Changes
 
-        public override void RememberInfo()
+        protected override Action TakeSnapshot()
         {
             Dictionary<string, object> tree = JsonTree.Copy(Tree);
             EditorPicture icon = Icon;
-            RememberUndo(() =>
+            return () =>
             {
                 Tree = tree;
                 Icon = icon;
-            });
+            };
         }
 
         /// <summary>

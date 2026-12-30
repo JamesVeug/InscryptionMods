@@ -76,6 +76,18 @@ namespace InscryptionEditorMod.Session
     }
 
     /// <summary>
+    /// Only the editor itself leaves its table. Loading a run also loads the real save, which would forget the new <see cref="ModdedNumbers"/>.
+    /// </summary>
+    [HarmonyPatch]
+    internal static class ScenePatches
+    {
+        [HarmonyPatch(typeof(SceneLoader), nameof(SceneLoader.Load))]
+        [HarmonyPatch(typeof(MenuController), nameof(MenuController.LoadGameFromMenu))]
+        [HarmonyPrefix]
+        private static bool Load() => !EditorSession.KeepTable();
+    }
+
+    /// <summary>
     /// JSONLoader reloads the game at Shift+R, which is also a capital R.
     /// </summary>
     [HarmonyPatch]

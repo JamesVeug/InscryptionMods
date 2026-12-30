@@ -12,7 +12,8 @@ namespace InscryptionEditorMod.Editing
     {
         private const int MaxUndoSteps = 40;
 
-        private readonly List<Action> undoSteps = new List<Action>();
+        private readonly List<UndoStep> undoSteps = new List<UndoStep>();
+        private readonly List<UndoStep> redoSteps = new List<UndoStep>();
 
         /// <summary>The name in the game and of the file.</summary>
         public abstract string Name { get; }
@@ -29,6 +30,9 @@ namespace InscryptionEditorMod.Editing
         public bool HasUnsavedChanges { get; protected set; }
 
         public bool CanUndo => undoSteps.Count > 0;
+
+        /// <summary>Something was undone, and nothing has changed since.</summary>
+        public bool CanRedo => redoSteps.Count > 0;
 
         /// <summary>The battle it is tried in. It is not saved.</summary>
         public TestSetup Test { get; } = new TestSetup();
@@ -50,7 +54,7 @@ namespace InscryptionEditorMod.Editing
         }
 
         /// <summary>
-        /// Call after a change that <see cref="RememberInfo"/> or <see cref="RememberUndo"/> has been called for.
+        /// Call after a change that <see cref="RememberInfo"/> or <see cref="Remember(Action, Func{Action})"/> has been called for.
         /// </summary>
         public void Changed(Refresh refresh)
         {
@@ -66,27 +70,60 @@ namespace InscryptionEditorMod.Editing
         /// <summary>
         /// Makes the values as they are now the ones that undo goes back to.
         /// </summary>
-        public abstract void RememberInfo();
+        public void RememberInfo() => Remember(TakeSnapshot);
 
-        public void RememberUndo(Action undo)
+        /// <summary>
+        /// Keeps the values as they are now, whatever happens to them later.
+        /// </summary>
+        /// <returns>Puts them back.</returns>
+        protected abstract Action TakeSnapshot();
+
+        /// <summary>
+        /// The same for something that is not part of the values, before it changes.
+        /// </summary>
+        /// <param name="takeSnapshot">Like <see cref="TakeSnapshot"/>.</param>
+        protected void Remember(Func<Action> takeSnapshot) => Remember(takeSnapshot(), takeSnapshot);
+
+        /// <summary>
+        /// For something that has changed already.
+        /// </summary>
+        /// <param name="restore">Puts back what was there before the change.</param>
+        /// <param name="takeSnapshot">Keeps what is there when the change is undone, to redo it.</param>
+        public void Remember(Action restore, Func<Action> takeSnapshot)
         {
-            undoSteps.Add(undo);
+            redoSteps.Clear();
+            undoSteps.Add(new UndoStep(restore, takeSnapshot));
             if (undoSteps.Count > MaxUndoSteps)
             {
                 undoSteps.RemoveAt(0);
             }
         }
 
-        public void Undo()
+        public void Undo() => Step(undoSteps, redoSteps);
+
+        public void Redo() => Step(redoSteps, undoSteps);
+
+        /// <summary>
+        /// Takes back a change that did not work, as if it had never been tried.
+        /// </summary>
+        public void CancelChange()
         {
-            if (undoSteps.Count == 0)
+            Undo();
+            redoSteps.Clear();
+        }
+
+        /// <param name="back">Gets the way back.</param>
+        private void Step(List<UndoStep> steps, List<UndoStep> back)
+        {
+            if (steps.Count == 0)
             {
                 return;
             }
 
-            Action undo = undoSteps[undoSteps.Count - 1];
-            undoSteps.RemoveAt(undoSteps.Count - 1);
-            undo();
+            UndoStep step = steps[steps.Count - 1];
+            steps.RemoveAt(steps.Count - 1);
+            back.Add(new UndoStep(step.TakeSnapshot(), step.TakeSnapshot));
+            step.Restore();
             Changed(Refresh.Everything);
         }
 
@@ -119,5 +156,17 @@ namespace InscryptionEditorMod.Editing
         /// Writes the document and everything it needs to the player's mod folder, and puts it in the game.
         /// </summary>
         public abstract void Save();
+
+        private class UndoStep
+        {
+            public Action Restore { get; }
+            public Func<Action> TakeSnapshot { get; }
+
+            public UndoStep(Action restore, Func<Action> takeSnapshot)
+            {
+                Restore = restore;
+                TakeSnapshot = takeSnapshot;
+            }
+        }
     }
 }

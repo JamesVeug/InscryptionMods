@@ -61,8 +61,7 @@ namespace InscryptionEditorMod.Regions.Pages
                 content.Button("Remove all paint", () =>
                 {
                     PaintCanvas canvas = Canvas;
-                    Color32[] before = canvas.CopyPaint();
-                    Document.RememberUndo(() => canvas.RestorePaint(before));
+                    Document.Remember(canvas.TakePaintSnapshot(), canvas.TakePaintSnapshot);
                     canvas.ClearPaint();
                     Document.Changed(Refresh.Textures);
                     Book.Rebuild();

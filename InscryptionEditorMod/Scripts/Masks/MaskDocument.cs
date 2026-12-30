@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using DiskCardGame;
@@ -170,18 +171,18 @@ namespace InscryptionEditorMod.Masks
         /// <summary>
         /// The pictures count as part of the values, so one undo takes back all of them.
         /// </summary>
-        public override void RememberInfo()
+        protected override Action TakeSnapshot()
         {
             string before = Info.ToJSON();
             (EditorPicture picture, EditorPicture paint) = (Picture, Paint);
             Dictionary<string, (EditorPicture, EditorPicture)> looks = new Dictionary<string, (EditorPicture, EditorPicture)>(otherLooks);
-            RememberUndo(() =>
+            return () =>
             {
                 Info = before.FromJson<MaskData>();
                 Complete(Info);
                 (Picture, Paint) = (picture, paint);
                 otherLooks = looks;
-            });
+            };
         }
 
         /// <param name="picture">For the whole model, as it is in the file. Null for the look that the model has itself, or for an empty flat mask.</param>

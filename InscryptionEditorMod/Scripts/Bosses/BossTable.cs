@@ -3,6 +3,7 @@ using System.Linq;
 using DiskCardGame;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Cards;
+using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Regions;
 using JLPlugin.Data;
 using JSONLoader.V2Code;
@@ -24,19 +25,40 @@ namespace InscryptionEditorMod.Bosses
         private const float AmbienceVolume = 0.25f;
 
         // The usual place of the camera in a battle. It turns to have everything next to the book
-        private static readonly Vector3 CameraPosition = new Vector3(0f, 7.65f, -6.86f);
+        internal static readonly Vector3 CameraPosition = new Vector3(0f, 7.65f, -6.86f);
         private const float CameraTilt = 14f;
         private static readonly Vector3 BookOffset = new Vector3(1.3f, 0.4f, -1.7f);
         private const float BookTurn = 17f;
 
+        // For the page with the props
+        private static readonly Vector3 PropsPosition = new Vector3(3f, 8.5f, -15f);
+        private const float PropsMiddle = 2.5f;
+
+        /// <summary>The space next to the book is too small for all of the table, so the camera goes along with a prop, but less far.</summary>
+        private const float PropsFollow = 0.6f;
+
         /// <summary>Above the board, so a card does not lie in it.</summary>
         private const float CardHeight = 0.03f;
 
+        /// <summary>How much of the space behind the board the player sees in a battle.</summary>
+        public const float VisibleWidth = 22f;
+        public const float VisibleHeight = 5.5f;
+
+        /// <summary>How long the table stays without the props before they come back.</summary>
+        private const float PropsPause = 0.4f;
+
         private readonly List<(GameObject Holder, CardView View)> cards = new List<(GameObject, CardView)>();
 
+        private BossDocument document;
         private BossPhase shown;
         private BossSkull skull;
         private GameObject scenery;
+
+        private readonly List<ShownProp> props = new List<ShownProp>();
+
+        /// <summary>When the props come in again, while they are away to show that.</summary>
+        private float? propsReturn;
+
         private Quaternion lampRotation;
         private string music;
         private string ambience;
@@ -60,8 +82,7 @@ namespace InscryptionEditorMod.Bosses
 
         public void Clear()
         {
-            SetListening(false, null);
-            PlaySounds(null, null);
+            StopListening();
             if (shown != null)
             {
                 BossLook.Reset(shown);
@@ -70,6 +91,8 @@ namespace InscryptionEditorMod.Bosses
             Singleton<ExplorableAreaManager>.Instance.HangingLight.transform.rotation = lampRotation;
             SetMask(null);
             Object.Destroy(scenery);
+            ShowProps(new List<BossProp>());
+            propsReturn = null;
             Object.Destroy(skull.gameObject);
             cards.ForEach(a => Object.Destroy(a.Holder));
             cards.Clear();
@@ -84,8 +107,9 @@ namespace InscryptionEditorMod.Bosses
             }
         }
 
-        public void Show(BossDocument document)
+        public void Show(BossDocument newDocument)
         {
+            document = newDocument;
             ShowCandles(document.Info.phases.Count - document.PickedPhase);
             ShowLook(document.GetLook());
 
@@ -108,11 +132,105 @@ namespace InscryptionEditorMod.Bosses
             }
             if (shown?.scenery != look.scenery)
             {
-                Object.Destroy(scenery);
+                Remove(scenery);
                 scenery = look.scenery != null && BossLook.HasScenery(look.scenery) ? Object.Instantiate(ResourceBank.Get<GameObject>(SceneryFolder + look.scenery)) : null;
             }
+            ShowProps(look.props);
             shown = look;
         }
+
+        /// <summary>
+        /// Takes it away at once. It is only destroyed at the end of the frame, and until then a camera can still see it.
+        /// </summary>
+        private static void Remove(GameObject gameObject)
+        {
+            if (gameObject != null)
+            {
+                gameObject.SetActive(false);
+                Object.Destroy(gameObject);
+            }
+        }
+
+        #region Props
+
+        /// <summary>
+        /// A prop that is on the table, and what it was made from to notice when that is different.
+        /// </summary>
+        private class ShownProp
+        {
+            public BossProp Values;
+            public EditorPicture Picture;
+
+            /// <summary>Null while it is away.</summary>
+            public BossPropModel Model;
+        }
+
+        /// <summary>
+        /// Makes only those again that have changed, because this is also for every step of a slider.
+        /// </summary>
+        private void ShowProps(List<BossProp> newProps)
+        {
+            for (int i = props.Count - 1; i >= newProps.Count; i--)
+            {
+                Remove(props[i]);
+                props.RemoveAt(i);
+            }
+            for (int i = 0; i < newProps.Count; i++)
+            {
+                EditorPicture picture = document.GetPicture(newProps[i].image);
+                if (i == props.Count)
+                {
+                    props.Add(new ShownProp());
+                }
+                else if (picture == props[i].Picture && newProps[i].IsSame(props[i].Values))
+                {
+                    continue;
+                }
+
+                // The document changes its own ones
+                Remove(props[i]);
+                props[i].Values = BossDocument.Copy(newProps[i]);
+                props[i].Picture = picture;
+                props[i].Model = picture == null || propsReturn != null ? null : BossPropModel.Create(picture.Texture, props[i].Values, i);
+            }
+        }
+
+        private static void Remove(ShownProp prop)
+        {
+            if (prop.Model != null)
+            {
+                Remove(prop.Model.gameObject);
+                prop.Model = null;
+            }
+        }
+
+        /// <summary>
+        /// Lets the props go away as at the end of a fight, and come in again as at the start.
+        /// </summary>
+        public void PlayProps()
+        {
+            foreach (ShownProp prop in props.Where(a => a.Model != null))
+            {
+                prop.Model.Leave();
+                prop.Model = null;
+                propsReturn = Time.time + BossPropModel.LeaveTime + PropsPause;
+            }
+        }
+
+        public void Update()
+        {
+            if (Time.time >= propsReturn)
+            {
+                propsReturn = null;
+                for (int i = 0; i < props.Count; i++)
+                {
+                    props[i].Model = props[i].Picture == null ? null : BossPropModel.Create(props[i].Picture.Texture, props[i].Values, i);
+                }
+                BossPropModel.Enter(props.Select(a => a.Model).Where(a => a != null).ToList());
+            }
+        }
+
+        #endregion
 
         /// <summary>
         /// Puts it on his face at once. In a battle that takes some seconds.
@@ -167,14 +285,19 @@ namespace InscryptionEditorMod.Bosses
 
         #region Sound
 
-        /// <param name="document">Null to stop.</param>
         public void SetListening(bool listening, BossDocument document)
         {
             Listening = listening;
-            if (document != null)
-            {
-                UpdateSounds(document);
-            }
+            UpdateSounds(document);
+        }
+
+        /// <summary>
+        /// Needs no document, because another menu can be open already when a page is closed.
+        /// </summary>
+        public void StopListening()
+        {
+            Listening = false;
+            PlaySounds(null, null);
         }
 
         /// <summary>
@@ -215,10 +338,54 @@ namespace InscryptionEditorMod.Bosses
 
         #endregion
 
+        #region Camera
+
         public static void GetCamera(bool bookOpen, out Vector3 position, out Quaternion rotation)
         {
             position = bookOpen ? CameraPosition + BookOffset : CameraPosition;
             rotation = Quaternion.Euler(CameraTilt, bookOpen ? BookTurn : 0f, 0f);
         }
+
+        /// <summary>
+        /// Further back, to have everything that stands around the table next to the book.
+        /// </summary>
+        /// <param name="side">How far to the right the prop is that has to be seen best. 0 is the middle.</param>
+        /// <param name="place">As for <see cref="GetDrawCamera"/>, for the middle of the props.</param>
+        public static void GetPropsCamera(float side, Vector2 place, out Vector3 position, out Quaternion rotation)
+        {
+            position = PropsPosition;
+            rotation = LookAt(BossPropModel.Origin + new Vector3(side * PropsFollow, PropsMiddle, 0f) - position, place);
+        }
+
+        /// <summary>
+        /// Looks at one prop, so it is seen in the space that is left below the sheet it is drawn on.
+        /// </summary>
+        /// <param name="prop">Null for one that is not there yet.</param>
+        /// <param name="place">Where the middle of it comes, from -1 to 1. 0,0 is the middle of the screen.</param>
+        public static void GetDrawCamera(BossProp prop, Vector2 place, out Vector3 position, out Quaternion rotation)
+        {
+            position = CameraPosition;
+            Vector3 middle = prop == null ? Vector3.up * BossProp.DefaultHeight * 0.5f
+                : prop.position + Quaternion.Euler(prop.rotation) * Vector3.up * (prop.height ?? BossProp.DefaultHeight) * 0.5f;
+            rotation = LookAt(BossPropModel.Origin + middle - position, place);
+        }
+
+        /// <summary>
+        /// Where a point next to the book is on the screen, from -1 to 1.
+        /// </summary>
+        /// <param name="height">That of the screen, in the units of the point.</param>
+        public static Vector2 GetPlace(Vector2 point, float height) => new Vector2(point.x * 2f / (height * Camera.main.aspect) - 1f, 1f - point.y * 2f / height);
+
+        /// <param name="place">Where on the screen it is then.</param>
+        private static Quaternion LookAt(Vector3 direction, Vector2 place)
+        {
+            Camera camera = Camera.main;
+            float top = Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float turn = Mathf.Atan2(direction.x, direction.z) - Mathf.Atan(place.x * top * camera.aspect);
+            float tilt = Mathf.Atan(place.y * top) - Mathf.Atan2(direction.y, new Vector2(direction.x, direction.z).magnitude);
+            return Quaternion.Euler(tilt * Mathf.Rad2Deg, turn * Mathf.Rad2Deg, 0f);
+        }
+
+        #endregion
     }
 }

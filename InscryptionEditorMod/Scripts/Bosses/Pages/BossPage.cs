@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using InscryptionEditorMod.Book;
+using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Pages;
 using UnityEngine;
@@ -13,14 +14,20 @@ namespace InscryptionEditorMod.Bosses.Pages
     /// </summary>
     public class BossPage : DocumentPage<BossDocument>
     {
-        private const string IconHint = "49 x 49 like the icons of the game. More pictures follow each other, and the game has four that each differ a little. Without any it is the usual icon of a boss";
+        private const string IconHint = "49 x 49 like the icons of the game, which only looks at the shape. More pictures follow each other, and the game has four that each differ a little";
 
-        // By file, because a page is made again after every change
-        private readonly Dictionary<string, Texture2D> icons = new Dictionary<string, Texture2D>();
+        private const float PreviewHeight = 4.6f;
+
+        private readonly BossDrawPage drawPage;
 
         public override string Title => "Boss";
         protected override string Noun => "boss";
         protected override string NewHint => "Starts with two candles";
+
+        public BossPage(BossDrawPage drawPage)
+        {
+            this.drawPage = drawPage;
+        }
 
         public override void Build(PageContent content)
         {
@@ -30,33 +37,43 @@ namespace InscryptionEditorMod.Bosses.Pages
             content.Heading("On the map");
             List<string> regions = BossCatalog.GetRegions(Document.Name);
             content.Value("Regions", regions.Count == 0 ? "None yet" : string.Join(", ", regions), "Save the boss, then add it on the page Fights of the menu Regions. A new run can have it at the end of that region");
-            for (int i = 0; i < Document.Info.mapIcon.Count; i++)
-            {
-                int index = i;
-                string file = Document.Info.mapIcon[i];
-                content.Item(file, () =>
-                {
-                    Document.Change(Refresh.Contents, () => Document.Info.mapIcon.RemoveAt(index));
-                    Book.Rebuild();
-                }, IconHint, icon: () => GetIcon(file));
-            }
-            content.Buttons(new PageButton("Add an icon...", ShowIcons, IconHint), new PageButton("Import folder", OwnFiles.OpenFolder, "Pictures and sounds that you put in here can be used"));
+            content.Add(PreviewHeight + IconPreview.LabelHeight + 0.3f, DrawIcon);
+            content.Buttons(
+                new PageButton("Draw it here...", () => drawPage.OpenIcon(0), "Pixel by pixel, or go on with an image of your own"),
+                new PageButton("Add an image...", ShowIcons, IconHint),
+                new PageButton("Import folder", OwnFiles.OpenFolder, "Pictures and sounds that you put in here can be used"));
         }
 
-        private Texture2D GetIcon(string file)
+        /// <summary>
+        /// The icon as it moves on the map. Its pictures are next to it if there are more: a single one would look like a second icon that is the same.
+        /// </summary>
+        private void DrawIcon(PageSurface page, float y)
         {
-            string path = Document.GetPath(file);
-            if (!icons.TryGetValue(path, out Texture2D icon))
+            const float Gap = 0.7f;
+            Rect moving = new Rect(PageContent.Left, y + 0.1f, PreviewHeight, PreviewHeight);
+            IconPreview.DrawMoving(page, new Rect(moving.x, moving.y, moving.width, moving.height + IconPreview.LabelHeight), Document);
+            page.Area(moving, Document.HasIcon() ? "This is how it moves on the map. Click to draw it" : "The usual icon of a boss. Click to draw your own", () => drawPage.OpenIcon(0));
+
+            if (Document.Info.mapIcon.Count > 1)
             {
-                icons[path] = icon = File.Exists(path) ? Pictures.Load(path) : null;
+                float left = moving.xMax + Gap;
+                Rect film = new Rect(left, moving.y, PageContent.Right - left, PreviewHeight + IconPreview.LabelHeight);
+                IconPreview.DrawPictures(page, film, Document, -1, drawPage.OpenIcon);
             }
-            return icon;
         }
 
         private void ShowIcons()
         {
-            Book.Show(OwnFiles.CreatePicker("Icon on the map", EditorStorage.GetImages(BossStorage.Folder).ToList(), true,
-                path => Document.Change(Refresh.Contents, () => Document.Info.mapIcon.Add(Document.AddFile(path)))));
+            Book.Show(OwnFiles.CreatePicker("Icon on the map", EditorStorage.GetImages(BossStorage.Folder).ToList(), true, path =>
+            {
+                EditorPicture picture = BossIcon.Load(path);
+                if (picture == null)
+                {
+                    Book.Notify($"{Path.GetFileName(path)} is not a picture");
+                    return;
+                }
+                Document.AddIcon(picture);
+            }));
         }
     }
 }

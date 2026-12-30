@@ -8,7 +8,7 @@ New:
 - **Encounters**: make, copy and edit what Leshy plays in each turn, with random cards, what changes at a higher difficulty, totems and regions. See what he plays at every difficulty and how strong that is, and fight it before you save it
 - **Items**: make, copy and edit them: a card in a bottle, or an effect made of the same parts as a sigil. Draw the icon, see the item with its model and its page of the rulebook, and use it as often as you like in a battle, with a log of what it did
 - **Masks**: make, copy and edit what Leshy puts on his face, flat or on the models of the game's masks. Draw on them as you see them from the front, turn them around, let him put them on across the table, and play the fight or event where he wears them
-- **Bosses**: make, copy and edit the boss at the end of a region: one to three candles, each with its own encounter, mask, music, light, scenery and fog, and a list of what happens to the cards and the scales in between. Write what he says, and fight him from any phase, or only watch the introduction or one change
+- **Bosses**: make, copy and edit the boss at the end of a region: one to three candles, each with its own encounter, mask, music, light, scenery and fog, and a list of what happens to the cards and the scales in between. Write what he says, and fight him from any phase, or only watch the introduction or one change. Draw his icon and see it move as on the map. Draw or import props, place and turn each of them around the table, and let them come in when the fight or a phase starts
 - Draw portraits and emissions in the game, in the usual size or over the whole card, with any color and a mirror: left and right, top and bottom, or both. Pencil and eraser each have their own opacity
 - Giant cards like The Moon, with a picture of your own
 - **Starter decks**: make, copy and edit them, with an icon that you draw, import or take from another deck. See opening hands next to those of the game's decks, and play a first battle with what the game adds to a new run
@@ -17,5 +17,6 @@ New:
 - What Leshy says is on the page **Leshy** of regions, cards, sigils, items and bosses: write his lines and hear them at once
 - Try a card in a battle before you save it: in your hand, on the board, on Leshy's side or evolved, against dummies or any encounter
 - 10 decks to test with, each with a version for every region, and your own
+- Undo and redo for every change, and Save, Undo and Redo at the top of every page
 - Everything is saved as JSONLoader files
 - Tools for AI agents through InscryptionMCP

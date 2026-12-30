@@ -27,6 +27,9 @@ namespace InscryptionEditorMod.Effects.Testing
         // The game ends the battle at 5
         private const int MaxBalance = 5;
 
+        // To see the scale move
+        private const float ScaleTime = 0.6f;
+
         private static readonly Color PanelColor = new Color(0.07f, 0.05f, 0.04f, 0.94f);
 
         private EffectOwner owner;
@@ -114,6 +117,7 @@ namespace InscryptionEditorMod.Effects.Testing
         {
             int since = Log.Count;
             int triggers = Log.Triggers;
+            View view = Singleton<ViewManager>.Instance.CurrentView;
             Stack<IEnumerator> parts = new Stack<IEnumerator>();
             parts.Push(cause.Run());
             while (parts.Count > 0)
@@ -156,7 +160,23 @@ namespace InscryptionEditorMod.Effects.Testing
             {
                 Log.AddRemark($"  The {owner.Noun} did nothing");
             }
+            yield return ReturnView(view);
             running = null;
+        }
+
+        /// <summary>
+        /// The game goes back to the cards at the end of a turn. A single attack would leave the player locked at the scale, where no card can be seen.
+        /// </summary>
+        /// <param name="before">Where the player was looking. Anything there that is not a card, like the pack, is their own choice.</param>
+        private static IEnumerator ReturnView(View before)
+        {
+            ViewManager views = Singleton<ViewManager>.Instance;
+            views.Controller.LockState = ViewLockState.Unlocked;
+            if (views.CurrentView != before && !views.Controller.CurrentControlModeAllowsView(views.CurrentView))
+            {
+                yield return new WaitForSeconds(ScaleTime);
+                views.SwitchToView(Singleton<BoardManager>.Instance.DefaultView);
+            }
         }
 
         protected void KeepBattleGoing()

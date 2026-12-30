@@ -1,4 +1,3 @@
-using System.Linq;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Pages;
 using JLPlugin.Data;
@@ -10,18 +9,15 @@ namespace InscryptionEditorMod.Bosses.Pages
     /// </summary>
     public class BossLeshyPage : LeshyPage<BossDocument>
     {
-        private static readonly string[] FightNames = { "The first one", "The second one", "The third one" };
+        private static readonly string[] FightNames = { "The first one", "Later ones" };
 
-        /// <summary>0 is the first fight against the boss.</summary>
-        private int fight;
+        /// <summary>The page shows what he says when a player meets the boss again.</summary>
+        private bool later;
 
         public override void Build(PageContent content)
         {
-            // Always one more than there is, to begin the lines of another fight
-            int fights = System.Math.Max(Document.CountFights(), fight + 1) + 1;
-            fight = System.Math.Min(fight, fights - 1);
-            content.Choice("Fight", Enumerable.Range(0, fights).Select(a => a < FightNames.Length ? FightNames[a] : $"Number {a + 1}").ToArray(), fight, a => fight = a,
-                "What the boss says the next time a player meets it, also in another run. Without lines of its own, a later fight repeats the first one. Click for the next");
+            content.Choice("Fight", FightNames, later ? 1 : 0, a => later = a == 1,
+                "Later ones are when a player meets the boss again, also in another run: fight 2, then 3 and so on. After the last one that has lines it is one of those at random. Without any he repeats the first fight");
 
             Add(content, "Before the mask", BossData.Arrival, "When the table is ready, before he puts on the mask");
             Add(content, "Introduction", BossData.Intro, "With the mask on, right before the battle");
@@ -34,9 +30,21 @@ namespace InscryptionEditorMod.Bosses.Pages
             Add(content, "You win", BossData.Defeated, "Before his last candle goes out");
         }
 
+        /// <summary>
+        /// A moment in the first fight, or in all later ones with an empty one after them to go on.
+        /// </summary>
         private void Add(PageContent content, string name, string moment, string when)
         {
-            AddLines(content, name, when, () => Document.GetLines(moment, fight), a => Document.SetLines(moment, fight, a));
+            if (!later)
+            {
+                AddLines(content, name, when, () => Document.GetLines(moment, 0), a => Document.SetLines(moment, 0, a));
+                return;
+            }
+            for (int i = 1; i <= Document.CountLaterFights(moment) + 1; i++)
+            {
+                int fight = i;
+                AddLines(content, $"{name}, fight {fight + 1}", when, () => Document.GetLines(moment, fight), a => Document.SetLines(moment, fight, a));
+            }
         }
     }
 }

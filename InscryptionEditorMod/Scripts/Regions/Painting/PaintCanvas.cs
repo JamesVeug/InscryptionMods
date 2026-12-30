@@ -190,7 +190,14 @@ namespace InscryptionEditorMod.Regions.Painting
             Compose();
         }
 
-        public Color32[] CopyPaint() => (Color32[])paint.Clone();
+        private Color32[] CopyPaint() => (Color32[])paint.Clone();
+
+        /// <returns>Puts the paint back as it is now.</returns>
+        public Action TakePaintSnapshot()
+        {
+            Color32[] pixels = CopyPaint();
+            return () => RestorePaint(pixels);
+        }
 
         public void RestorePaint(Color32[] pixels)
         {

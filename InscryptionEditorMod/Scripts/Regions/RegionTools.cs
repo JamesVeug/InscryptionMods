@@ -152,7 +152,7 @@ namespace InscryptionEditorMod.Regions
 
             if (props == null)
             {
-                Document.Undo();
+                Document.CancelChange();
                 throw new ArgumentException($"Could not load {path}. It has to be a PNG, a JPG or an AssetBundle of Unity 2019.4 that no mod has loaded");
             }
             return props;

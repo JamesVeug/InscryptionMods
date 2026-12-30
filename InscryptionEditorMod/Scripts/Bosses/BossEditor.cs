@@ -5,6 +5,7 @@ using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Bosses.Pages;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Pages;
+using InscryptionEditorMod.Session;
 using InscryptionEditorMod.Testing;
 using JLPlugin.Data;
 using UnityEngine;
@@ -16,10 +17,15 @@ namespace InscryptionEditorMod.Bosses
     /// </summary>
     public class BossEditor : EditorType<BossDocument>
     {
+        private const float FileCheckInterval = 1f;
+
         private readonly BossTable table = new BossTable();
+        private readonly BossDrawPage drawPage;
+        private readonly BossPropsPage propsPage;
 
         // What is on the table, to notice when something else has to be
         private int shownPhase;
+        private float nextFileCheck;
 
         public override string Id => "boss";
         public override string Title => "Bosses";
@@ -30,14 +36,18 @@ namespace InscryptionEditorMod.Bosses
         public BossEditor()
         {
             Tools = new BossTools(() => Current);
+            drawPage = new BossDrawPage();
+            propsPage = new BossPropsPage(table, drawPage);
         }
 
         protected override List<BookPage> CreatePages()
         {
             return new List<BookPage>
             {
-                new BossPage(),
+                new BossPage(drawPage),
                 new BossLookPage(table),
+                propsPage,
+                drawPage,
                 new BossPhasesPage(),
                 new BossCardsPage(),
                 new BossLeshyPage(),
@@ -68,14 +78,39 @@ namespace InscryptionEditorMod.Bosses
 
         public override void Update(bool mouseInUse)
         {
+            EditorBook book = EditorController.Instance.Book;
+            if (Time.unscaledTime >= nextFileCheck)
+            {
+                nextFileCheck = Time.unscaledTime + FileCheckInterval;
+                if (Current.ReloadChanged())
+                {
+                    Current.Changed(Refresh.Everything);
+                    book.Notify("Loaded the changed picture");
+                    book.Rebuild();
+                }
+            }
+
             if (Current.TakeRefresh() != Refresh.None || shownPhase != Current.PickedPhase)
             {
                 shownPhase = Current.PickedPhase;
                 table.Show(Current);
             }
+            table.Update();
         }
 
-        public override void GetCamera(bool bookOpen, out Vector3 position, out Quaternion rotation) => BossTable.GetCamera(bookOpen, out position, out rotation);
+        public override void GetCamera(bool bookOpen, out Vector3 position, out Quaternion rotation)
+        {
+            BookPage page = EditorController.Instance.Book.CurrentPage;
+            if (bookOpen && page == drawPage && drawPage.TryGetCamera(out position, out rotation))
+            {
+                return;
+            }
+            if (bookOpen && page == propsPage && propsPage.TryGetCamera(out position, out rotation))
+            {
+                return;
+            }
+            BossTable.GetCamera(bookOpen, out position, out rotation);
+        }
 
         #endregion
 

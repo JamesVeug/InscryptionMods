@@ -80,6 +80,11 @@ namespace InscryptionEditorMod.Session
 
         private void Update()
         {
+            if (EditorSession.TableLost)
+            {
+                EditorSession.RestoreTable();
+                return;
+            }
             if (!Ready || TestBench.Playing)
             {
                 return;
@@ -115,11 +120,22 @@ namespace InscryptionEditorMod.Session
         /// </summary>
         internal void BeginTest()
         {
-            Ready = false;
-            EditorSession.OnTable.Leave();
-            Book.gameObject.SetActive(false);
+            LeaveTable();
             Singleton<InteractionCursor>.Instance.InteractionDisabled = false;
             Singleton<ViewManager>.Instance.Controller.LockState = ViewLockState.Unlocked;
+        }
+
+        /// <summary>
+        /// Takes everything of the editor off the table, if it is there already.
+        /// </summary>
+        internal void LeaveTable()
+        {
+            if (Ready)
+            {
+                Ready = false;
+                EditorSession.OnTable.Leave();
+                Book.gameObject.SetActive(false);
+            }
         }
 
         /// <summary>
@@ -139,6 +155,11 @@ namespace InscryptionEditorMod.Session
             {
                 Book.Open = !Book.Open;
             }
+            else if (control && Document != null && (Input.GetKeyDown(KeyCode.Y) || Input.GetKeyDown(KeyCode.Z) && IsShiftHeld()))
+            {
+                Document.Redo();
+                Book.Rebuild();
+            }
             else if (control && Input.GetKeyDown(KeyCode.Z) && Document != null)
             {
                 Document.Undo();
@@ -153,6 +174,8 @@ namespace InscryptionEditorMod.Session
                 Book.Rebuild();
             }
         }
+
+        private static bool IsShiftHeld() => Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 
         /// <returns>Whether it worked. If not, the book says why.</returns>
         public bool Save()

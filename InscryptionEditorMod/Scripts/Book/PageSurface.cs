@@ -212,9 +212,10 @@ namespace InscryptionEditorMod.Book
         /// <summary>
         /// Shows a picture that can change at any time, stretched to the size of the rect.
         /// </summary>
-        public void Live(Func<Texture> source, Rect rect, int order = BoxOrder)
+        /// <param name="color">What its colors are multiplied with.</param>
+        public void Live(Func<Texture> source, Rect rect, int order = BoxOrder, Color? color = null)
         {
-            GameObject quad = LivePicture.Create(source).gameObject;
+            GameObject quad = LivePicture.Create(source, color ?? Color.white).gameObject;
             Attach(quad);
             quad.transform.localPosition = ToLocal(rect.center, 0.02f + order * 0.005f);
             quad.transform.localScale = new Vector3(rect.width, rect.height, 1f);

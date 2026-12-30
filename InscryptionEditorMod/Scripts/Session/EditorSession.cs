@@ -30,8 +30,12 @@ namespace InscryptionEditorMod.Session
             HarmonyLib.AccessTools.Field(typeof(ModdedSaveManager), "isSystemDirty");
 
         private static string returnScene;
+        private static bool loadingTable;
 
         public static bool Active { get; private set; }
+
+        /// <summary>Something else than the editor wanted to leave the table, see <see cref="KeepTable"/>.</summary>
+        internal static bool TableLost { get; private set; }
 
         /// <summary>Every menu, in the order of the contents page.</summary>
         public static IReadOnlyList<EditorType> Types { get; private set; } = new List<EditorType>();
@@ -66,6 +70,7 @@ namespace InscryptionEditorMod.Session
             TestBench.Reset();
             returnScene = SceneLoader.ActiveSceneName;
             Active = true;
+            TableLost = false;
             Types = new List<EditorType> { new RegionEditor(), new CardEditor(), new SigilEditor(), new TribeEditor(), new StarterDeckEditor(), new EncounterEditor(), new ItemEditor(), new MaskEditor(), new BossEditor() };
             Types[0].CreateNew();
             LoadTable();
@@ -82,7 +87,41 @@ namespace InscryptionEditorMod.Session
             RunState.Run.consumables.Clear();
             RunState.Run.runIntroCompleted = true;
 
+            loadingTable = true;
             LoadingScreenManager.LoadScene(TableScene);
+            loadingTable = false;
+        }
+
+        /// <summary>
+        /// Other mods can start or load a run from anywhere, like the Debug Menu with F9 and F5. That would take the table away under the editor, with everything that is not saved.
+        /// So the editor stays, and gets a new table when the other mod is done.
+        /// </summary>
+        /// <returns>Whether the other scene should not be loaded.</returns>
+        internal static bool KeepTable()
+        {
+            if (!Active || loadingTable)
+            {
+                return false;
+            }
+            TableLost = true;
+            StopGameFlow();
+            return true;
+        }
+
+        /// <summary>
+        /// Goes back to the editor after <see cref="KeepTable"/>, also from a test.
+        /// </summary>
+        internal static void RestoreTable()
+        {
+            TableLost = false;
+            Plugin.Log.LogInfo("Another mod wanted to load a run. Went back to the editor instead");
+            if (TestBench.Playing)
+            {
+                TestBench.Stop();
+                return;
+            }
+            EditorController.Instance.LeaveTable();
+            LoadTable();
         }
 
         public static void Close()
@@ -94,8 +133,7 @@ namespace InscryptionEditorMod.Session
 
             EditorController.Instance.Stop();
 
-            // It would look for the map of the run in the real save, until the table is gone
-            Singleton<GameFlowManager>.Instance.enabled = false;
+            StopGameFlow();
             PauseMenu.pausingDisabled = false;
             AudioController.Instance.StopAllLoops();
 
@@ -114,6 +152,18 @@ namespace InscryptionEditorMod.Session
             Types = new List<EditorType>();
             Active = false;
             SceneLoader.Load(returnScene);
+        }
+
+        /// <summary>
+        /// It would look for the map of the next run or of the one in the real save, until the table is gone.
+        /// </summary>
+        private static void StopGameFlow()
+        {
+            // Not there on the loading screen
+            if (Singleton<GameFlowManager>.Instance != null)
+            {
+                Singleton<GameFlowManager>.Instance.enabled = false;
+            }
         }
 
         /// <summary>

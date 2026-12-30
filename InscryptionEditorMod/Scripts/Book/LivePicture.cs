@@ -11,14 +11,14 @@ namespace InscryptionEditorMod.Book
         private Func<Texture> source;
         private Material material;
 
-        public static LivePicture Create(Func<Texture> source)
+        public static LivePicture Create(Func<Texture> source, Color color)
         {
             GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             DestroyImmediate(quad.GetComponent<Collider>());
 
             LivePicture picture = quad.AddComponent<LivePicture>();
             picture.source = source;
-            picture.material = quad.GetComponent<Renderer>().material = new Material(Shader.Find("Sprites/Default"));
+            picture.material = quad.GetComponent<Renderer>().material = new Material(Shader.Find("Sprites/Default")) { color = color };
             picture.LateUpdate();
             return picture;
         }

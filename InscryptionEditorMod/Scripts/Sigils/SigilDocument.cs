@@ -160,17 +160,17 @@ namespace InscryptionEditorMod.Sigils
 
         #region Changes
 
-        public override void RememberInfo()
+        protected override Action TakeSnapshot()
         {
             Dictionary<string, object> tree = JsonTree.Copy(Tree);
             EditorPicture icon = Icon;
             EditorPicture pixelIcon = PixelIcon;
-            RememberUndo(() =>
+            return () =>
             {
                 Tree = tree;
                 Icon = icon;
                 PixelIcon = pixelIcon;
-            });
+            };
         }
 
         public void SetKind(SigilKind kind)

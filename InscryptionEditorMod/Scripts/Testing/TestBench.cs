@@ -129,11 +129,12 @@ namespace InscryptionEditorMod.Testing
                 return;
             }
 
+            // First, so a problem below can't make every try to go on end here again
+            Playing = false;
             Result.Outcome = outcome;
             Result.Turns = Singleton<TurnManager>.Instance.TurnNumber;
             Result.Event = deckSize == null ? null : string.Join(", ", RunState.Run.playerDeck.Cards.Skip(deckSize.Value).Select(GameLists.GetCardName));
             Object.Destroy(runner.gameObject);
-            Playing = false;
             type.EndTest();
             EditorSession.LoadTable();
         }

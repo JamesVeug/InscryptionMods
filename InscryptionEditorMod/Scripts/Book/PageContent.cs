@@ -45,6 +45,9 @@ namespace InscryptionEditorMod.Book
 
         public List<Row> Rows { get; } = new List<Row>();
 
+        /// <summary>The book turns to the sheet that has this row. Null to stay where it is.</summary>
+        public Row Shown { get; private set; }
+
         private EditorDocument Document => book.Document;
 
         public PageContent(EditorBook book)
@@ -55,6 +58,23 @@ namespace InscryptionEditorMod.Book
         public void Add(float height, Action<PageSurface, float> draw, bool keepWithNext = false)
         {
             Rows.Add(new Row { Height = height, Draw = draw, KeepWithNext = keepWithNext });
+        }
+
+        /// <summary>
+        /// Puts rows on one sheet, for something in a list that is folded out.
+        /// </summary>
+        /// <param name="first">The number of the first one. The last one that was added is the end.</param>
+        /// <param name="show">Turns to that sheet, because folding something out can move it to another.</param>
+        public void KeepTogether(int first, bool show)
+        {
+            for (int i = first; i < Rows.Count - 1; i++)
+            {
+                Rows[i].KeepWithNext = true;
+            }
+            if (show)
+            {
+                Shown = Rows[first];
+            }
         }
 
         public void Space(float height = 0.5f) => Add(height, (_, __) => { });
