@@ -22,8 +22,6 @@ namespace InscryptionEditorMod.Cards
 
         private readonly CardTable table = new CardTable();
         private readonly CardDrawPage drawPage;
-        private readonly FacePage facePage;
-        private readonly LinesPage linesPage;
 
         private float nextFileCheck;
 
@@ -36,9 +34,7 @@ namespace InscryptionEditorMod.Cards
         public CardEditor()
         {
             drawPage = new CardDrawPage(table);
-            facePage = new FacePage(table);
-            linesPage = new LinesPage(table);
-            Tools = new CardTools(() => Current, table, facePage, linesPage);
+            Tools = new CardTools(() => Current);
         }
 
         protected override List<BookPage> CreatePages()
@@ -51,8 +47,6 @@ namespace InscryptionEditorMod.Cards
                 new KindPage(),
                 new PicturesPage(),
                 drawPage,
-                facePage,
-                linesPage,
                 new CardLeshyPage(),
                 new ChangesPage(),
                 new TryPage(),
@@ -112,7 +106,6 @@ namespace InscryptionEditorMod.Cards
             {
                 table.Show(Current);
             }
-            table.Pose = drawing ? drawPage.Pose : book.Open && book.CurrentPage == facePage ? facePage.Pose : default;
             table.Update();
         }
 

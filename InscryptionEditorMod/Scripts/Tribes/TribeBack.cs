@@ -1,7 +1,7 @@
 using System.Linq;
 using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
-using JLPlugin.Data;
+using InscryptionAPI.Helpers;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -31,14 +31,14 @@ namespace InscryptionEditorMod.Tribes
 
         private static Color32[] empty;
 
-        /// <summary>The back of the game with nothing in its frame.</summary>
+        /// <summary>The back of the game with nothing in its frame. JSONLoader has it with its examples.</summary>
         private static Color32[] Empty
         {
             get
             {
                 if (empty == null)
                 {
-                    Texture2D texture = TribeList.CreateCardBack(null);
+                    Texture2D texture = TextureHelper.GetImageAsTexture("default_card_rewardback_blank.png");
                     empty = GetPixels(texture);
                     Object.Destroy(texture);
                 }

@@ -6,8 +6,6 @@ using DiskCardGame;
 using InscryptionAPI.Encounters;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Testing;
-using JLPlugin.Data;
-using TinyJson;
 using UnityEngine;
 using EncounterData = JLPlugin.Data.EncounterData;
 using Object = UnityEngine.Object;
@@ -77,10 +75,10 @@ namespace InscryptionEditorMod.Encounters
             if (EncounterStorage.IsOwnEncounter(encounterName) && copyName == null)
             {
                 string path = EncounterStorage.GetFilePath(encounterName);
-                return new EncounterDocument(EncounterData.FromFile(path)) { FilePath = path };
+                return new EncounterDocument(JsonFile.Read<EncounterData.EncounterInfo>(path)) { FilePath = path };
             }
 
-            EncounterData.EncounterInfo info = EncounterData.FromEncounter(EncounterManager.AllEncountersCopy.First(a => a.name == encounterName));
+            EncounterData.EncounterInfo info = EncounterLoading.FromEncounter(EncounterManager.AllEncountersCopy.First(a => a.name == encounterName));
             info.name = copyName ?? EncounterStorage.GetFreeName(encounterName);
             return new EncounterDocument(info) { Source = encounterName };
         }
@@ -96,16 +94,6 @@ namespace InscryptionEditorMod.Encounters
             Info.dominantTribes = WithoutBlanks(Info.dominantTribes);
             Info.randomReplacementCards = WithoutBlanks(Info.randomReplacementCards);
             Info.redundantAbilities = WithoutBlanks(Info.redundantAbilities);
-            Info.unlockedCardPrerequisites = WithoutBlanks(Info.unlockedCardPrerequisites);
-
-            Info.turnMods ??= new List<EncounterData.TurnModInfo>();
-            Info.turnMods.RemoveAll(a => a == null);
-            foreach (EncounterData.TurnModInfo mod in Info.turnMods)
-            {
-                mod.turn ??= 0;
-                mod.applyAtDifficulty ??= 0;
-                mod.overclockCards ??= true;
-            }
 
             Info.turns ??= new List<EncounterData.TurnInfo>();
             for (int i = 0; i < Info.turns.Count; i++)
@@ -121,8 +109,6 @@ namespace InscryptionEditorMod.Encounters
         private static void Complete(EncounterData.TurnCardInfo card)
         {
             card.card = (card.card ?? string.Empty).Trim();
-            card.minDifficulty ??= 0;
-            card.maxDifficulty = card.maxDifficulty > 0 ? card.maxDifficulty : MaxDifficulty;
             card.randomReplaceChance ??= 0;
             card.difficultyReq ??= 0;
             card.difficultyReplacement = (card.difficultyReplacement ?? string.Empty).Trim();
@@ -209,10 +195,10 @@ namespace InscryptionEditorMod.Encounters
 
         protected override Action TakeSnapshot()
         {
-            string before = JSONParser.ToJSON(Info);
+            EncounterData.EncounterInfo before = JsonFile.Copy(Info);
             return () =>
             {
-                Info = before.FromJson<EncounterData.EncounterInfo>();
+                Info = JsonFile.Copy(before);
                 Complete();
             };
         }
@@ -239,8 +225,7 @@ namespace InscryptionEditorMod.Encounters
             }
 
             Object.Destroy(Preview);
-            Preview = ScriptableObject.CreateInstance<EncounterBlueprintData>();
-            EncounterData.Process(Preview, Info, true, FilePath ?? Name);
+            Preview = EncounterLoading.Create(EncounterLoading.ToFile(Info));
             return true;
         }
 
@@ -252,7 +237,7 @@ namespace InscryptionEditorMod.Encounters
             FilePath = EncounterStorage.GetFilePath(Name);
             Source = null;
             HasUnsavedChanges = false;
-            Register(FilePath);
+            EncounterLoading.Register(FilePath);
         }
 
         /// <summary>
@@ -265,7 +250,7 @@ namespace InscryptionEditorMod.Encounters
                 Directory.Delete(EncounterStorage.TestFolder, true);
             }
             Write(EncounterStorage.TestFolder);
-            return Register(EncounterStorage.GetFilePath(EncounterStorage.TestFolder, Name));
+            return EncounterLoading.Register(EncounterStorage.GetFilePath(EncounterStorage.TestFolder, Name));
         }
 
         /// <summary>
@@ -275,20 +260,18 @@ namespace InscryptionEditorMod.Encounters
         {
             if (EncounterStorage.IsOwnEncounter(Name))
             {
-                Register(EncounterStorage.GetFilePath(Name));
+                EncounterLoading.Register(EncounterStorage.GetFilePath(Name));
             }
             else
             {
-                EncounterData.Unregister(Name);
+                EncounterLoading.Unregister(Name);
             }
         }
-
-        private static EncounterBlueprintData Register(string path) => EncounterData.Register(EncounterData.FromFile(path), path);
 
         private void Write(string folder)
         {
             Directory.CreateDirectory(folder);
-            File.WriteAllText(EncounterStorage.GetFilePath(folder, Name), EncounterData.ToJSON(Info));
+            JsonFile.Write(EncounterStorage.GetFilePath(folder, Name), EncounterLoading.ToFile(Info));
         }
 
         #endregion

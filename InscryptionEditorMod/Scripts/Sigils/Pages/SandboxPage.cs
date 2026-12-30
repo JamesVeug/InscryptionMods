@@ -24,7 +24,7 @@ namespace InscryptionEditorMod.Sigils.Pages
 
         public override void Build(PageContent content)
         {
-            content.Note("A table with your sigil on a card, and a button for everything that can happen to it: draw, play, attack, be hit, die... Next to it stands what the sigil did, step by step, and why something did not happen.");
+            content.Note("A table with your sigil on a card, and a button for everything that can happen to it: draw, play, attack, be hit, die... Next to it stands when the sigil did something.");
 
             content.Heading("The cards");
             content.Value("With the sigil", Names.OfCard(Document.TestCard), "The card that gets it. Its own sigils stay on it", () => ShowCards("With the sigil", Document.TestCard, Document.SetTestCard));

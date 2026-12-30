@@ -136,8 +136,6 @@ namespace InscryptionEditorMod.Encounters.Pages
             EncounterData.TurnCardInfo card = Turns[turn].cardInfo[index];
             content.Value("Card", card.card.Length == 0 ? "None at first" : GetName(card.card), "Click to pick another one", () => ShowCards("Card", card.card, id => SetCard(card, id)));
 
-            content.WholeSlider("From difficulty", () => card.minDifficulty.Value, a => card.minDifficulty = a, 0, EncounterDocument.MaxDifficulty, Refresh.Contents, "It is left out below this");
-            content.WholeSlider("Up to difficulty", () => card.maxDifficulty.Value, a => card.maxDifficulty = Math.Max(1, a), 1, EncounterDocument.MaxDifficulty, Refresh.Contents, "It is left out above this");
             content.WholeSlider("Random card %", () => card.randomReplaceChance.Value, a => card.randomReplaceChance = a, 0, 100, Refresh.Contents, "The chance that it is one of the random cards instead");
             if (card.randomReplaceChance > 0 && Document.Info.randomReplacementCards.Count == 0)
             {
@@ -162,8 +160,6 @@ namespace InscryptionEditorMod.Encounters.Pages
                 new PageButton("Copy", () => Do(() => Document.AddCard(turn, new EncounterData.TurnCardInfo
                 {
                     card = card.card,
-                    minDifficulty = card.minDifficulty,
-                    maxDifficulty = card.maxDifficulty,
                     randomReplaceChance = card.randomReplaceChance,
                     difficultyReq = card.difficultyReq,
                     difficultyReplacement = card.difficultyReplacement

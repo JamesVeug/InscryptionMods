@@ -5,7 +5,6 @@ using System.Linq;
 using InscryptionAPI.Ascension;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Editing;
-using JLPlugin.Data;
 
 namespace InscryptionEditorMod.StarterDecks
 {
@@ -30,7 +29,7 @@ namespace InscryptionEditorMod.StarterDecks
             List<string> own = Directory.Exists(Folder)
                 ? Directory.GetFiles(Folder, "*" + FileSuffix).Select(Path.GetFileName).Select(a => a.Substring(0, a.Length - FileSuffix.Length)).OrderBy(a => a).ToList()
                 : new List<string>();
-            IEnumerable<PickerOption> others = StarterDeckManager.AllStarterDecks.Where(a => !own.Contains(ToFileName(a.Info.name)))
+            IEnumerable<PickerOption> others = StarterDeckManager.AllDecks.Where(a => !own.Contains(ToFileName(a.Info.name)))
                 .Select(a => new PickerOption(a.Info.name, GetTitle(a), "Make a copy of this deck", () => a.Info.iconSprite));
             return own.Select(a =>
             {
@@ -43,7 +42,7 @@ namespace InscryptionEditorMod.StarterDecks
         /// <returns>Null if the game does not have it.</returns>
         public static StarterDeckManager.FullStarterDeck Find(string name)
         {
-            return StarterDeckManager.AllStarterDecks.Find(a => a.Info.name == StarterDeckList.GetFullName(name)) ?? StarterDeckManager.AllStarterDecks.Find(a => a.Info.name == name);
+            return StarterDeckManager.AllDecks.Find(a => a.Info.name == DeckLoading.GetFullName(name)) ?? StarterDeckManager.AllDecks.Find(a => a.Info.name == name);
         }
 
         /// <summary>
@@ -56,7 +55,7 @@ namespace InscryptionEditorMod.StarterDecks
         /// </summary>
         private static string ToFileName(string fullName)
         {
-            string start = StarterDeckList.GetFullName(string.Empty);
+            string start = DeckLoading.GetFullName(string.Empty);
             return fullName.StartsWith(start) ? fullName.Substring(start.Length) : fullName;
         }
 
@@ -83,7 +82,7 @@ namespace InscryptionEditorMod.StarterDecks
 
         private static bool IsFree(string deckName)
         {
-            return !IsOwnDeck(deckName) && !StarterDeckManager.AllStarterDecks.Exists(a => string.Equals(a.Info.name, StarterDeckList.GetFullName(deckName), StringComparison.OrdinalIgnoreCase));
+            return !IsOwnDeck(deckName) && !StarterDeckManager.AllDecks.Exists(a => string.Equals(a.Info.name, DeckLoading.GetFullName(deckName), StringComparison.OrdinalIgnoreCase));
         }
     }
 }

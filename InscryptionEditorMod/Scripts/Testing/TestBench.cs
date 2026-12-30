@@ -4,7 +4,6 @@ using System.Linq;
 using DiskCardGame;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Editing;
-using InscryptionEditorMod.Regions;
 using InscryptionEditorMod.Session;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -44,7 +43,7 @@ namespace InscryptionEditorMod.Testing
         /// <summary>Where it starts.</summary>
         private static TestPlace place;
 
-        /// <summary>The menu brought the encounter or the boss, so <see cref="TestSetup.Opponent"/> does not count.</summary>
+        /// <summary>The menu brought the encounter, so <see cref="TestSetup.Opponent"/> does not count.</summary>
         private static bool ownEncounter;
 
         public static bool AgainstDummies => Playing && !ownEncounter && TestOpponents.IsDummy(Setup.Opponent);
@@ -69,10 +68,10 @@ namespace InscryptionEditorMod.Testing
             {
                 battle = editorType.PrepareTest(Setup);
                 Playing = true;
-                ownEncounter = battle.Encounter != null || battle.Boss != null;
+                ownEncounter = battle.Encounter != null;
                 if (ownEncounter)
                 {
-                    Result.Opponent = battle.BossName ?? battle.Title;
+                    Result.Opponent = battle.Title;
                 }
                 if (battle.Deck != null)
                 {
@@ -95,9 +94,9 @@ namespace InscryptionEditorMod.Testing
             }
 
             EditorController.Instance.BeginTest();
-            MapPreview.SetVisible(true);
+            TableMap.SetVisible(true);
             Singleton<GameMap>.Instance.HideMapImmediate();
-            MapPreview.ShowLook(RunState.CurrentMapRegion);
+            TableMap.ShowLook(RunState.CurrentMapRegion);
             Singleton<ExplorableAreaManager>.Instance.SetHangingLightShadowStrength(1f, 0.25f);
             Singleton<ItemsManager>.Instance.UpdateItems(true);
 
@@ -111,15 +110,10 @@ namespace InscryptionEditorMod.Testing
         /// <summary>
         /// Ends the battle where it is.
         /// </summary>
-        public static void Stop() => End(TestOutcome.Stopped);
-
-        /// <summary>
-        /// The same for a test that is only a part of a battle.
-        /// </summary>
-        public static void End(TestOutcome outcome)
+        public static void Stop()
         {
             Singleton<TurnManager>.Instance.StopAllCoroutines();
-            Finish(outcome);
+            Finish(TestOutcome.Stopped);
         }
 
         public static void Finish(TestOutcome outcome)
@@ -159,7 +153,6 @@ namespace InscryptionEditorMod.Testing
             RunState run = RunState.Run;
             Setup.ApplyLuck();
             run.consumables.Clear();
-            run.currency += battle.Teeth;
             SaveManager.SaveFile.RiggedDraws.Clear();
             if (battle.Deck != null)
             {
@@ -172,15 +165,6 @@ namespace InscryptionEditorMod.Testing
                 AddDeck(run, battle);
             }
 
-            if (battle.Boss != null)
-            {
-                return new BossBattleNodeData
-                {
-                    bossType = battle.Boss.Value,
-                    specialBattleId = BossBattleSequencer.GetSequencerIdForBoss(battle.Boss.Value),
-                    difficulty = Setup.Difficulty
-                };
-            }
             if (battle.Encounter != null)
             {
                 // The game adds the boulders and trees itself, as in a run

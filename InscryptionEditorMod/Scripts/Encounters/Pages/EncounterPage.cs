@@ -22,13 +22,13 @@ namespace InscryptionEditorMod.Encounters.Pages
             AddButtons(content);
 
             content.Heading("Regions");
-            content.Note("Where Leshy can use it. He picks one of the region's encounters for each battle, all with the same chance.");
+            content.Note("Where Leshy can use it. He picks one of the region's encounters for each battle, all with the same chance. With a region of a mod it depends on what is loaded first, so only those of the game are sure to get it.");
             EncounterLists.Add(content, Book, "Regions", "None yet, so it is never met in a run.", "Add or remove regions...", GetRegions, () => Document.Info.regions);
 
             List<string> others = GetOtherRegions();
             if (others.Count > 0)
             {
-                content.Note($"Also in the list of {string.Join(", ", others)}. Remove it there on the page Fights of the menu Regions.");
+                content.Note($"Also in the list of {string.Join(", ", others)}. That comes from another file or mod.");
             }
         }
 
@@ -45,6 +45,6 @@ namespace InscryptionEditorMod.Encounters.Pages
             return GameLists.Regions.FindAll(a => a.encounters.Exists(b => b != null && b.name == Document.Name) && !WasAddedByFile(a)).Select(a => Names.Spaced(a.name)).ToList();
         }
 
-        private bool WasAddedByFile(RegionData region) => Document.Info.regions.Contains(region.name) || JLPlugin.Data.EncounterData.IsAddedTo(Document.Name, region.name);
+        private bool WasAddedByFile(RegionData region) => Document.Info.regions.Contains(region.name);
     }
 }

@@ -56,7 +56,7 @@ namespace InscryptionEditorMod.Tribes
 
         private static bool IsFree(string id)
         {
-            return !IsOwnTribe(id) && !TribeManager.AllModdedTribes.Any(a => string.Equals(GetId(a.guid, a.name), id, StringComparison.OrdinalIgnoreCase));
+            return !IsOwnTribe(id) && !TribeManager.NewTribes.Any(a => string.Equals(GetId(a.guid, a.name), id, StringComparison.OrdinalIgnoreCase));
         }
     }
 }

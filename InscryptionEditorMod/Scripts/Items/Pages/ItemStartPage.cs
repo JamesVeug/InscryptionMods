@@ -21,7 +21,9 @@ namespace InscryptionEditorMod.Items.Pages
 
         public override void Build(PageContent content)
         {
-            AddName(content, "Name", () => Document.EnglishName, "In the rulebook. Regions and saved runs know the item by this name, so give it before you use it");
+            AddName(content, "Name", () => Document.EnglishName, Document.BottledCard == null
+                ? "In the rulebook. Regions and saved runs know the item by this name, so give it before you use it"
+                : "The game calls a bottle after its card");
             if (Document.Missing != null)
             {
                 content.Note(Document.Missing);
@@ -37,12 +39,19 @@ namespace InscryptionEditorMod.Items.Pages
             content.Note(Document.BottledCard == null ? "What it does is on the page Effect." : $"It gives you {Names.OfCard(Document.BottledCard)}. The page Effect has another card.");
 
             content.Heading("What the rulebook says");
-            AddText(content, ItemDocument.RulebookText, "Click to type");
-            content.Note("[define:Squirrel] at the end adds what that card costs and has.");
+            if (Document.BottledCard == null)
+            {
+                AddText(content, ItemDocument.RulebookText, "Click to type");
+                content.Note("[define:Squirrel] at the end adds what that card costs and has.");
+            }
+            else
+            {
+                content.Note("The game writes the page of a bottle itself: which card it gives, and what that card costs and has.");
+            }
 
             content.Heading("For your files");
             content.TextField("Mod", () => Document.Guid, SetGuid, "The GUID of your mod. Another mod can have an item with the same name, so files use both");
-            content.Note($"In the file of a region this item is called {Document.Name}. The page Cards in the menu Regions has it too, after you have saved it.");
+            content.Note($"In other files this item is called {Document.Name}.");
             content.Button("Open the folder of the mod", OwnFiles.OpenModFolder, "The folder Items in it has the files of your items and their icons");
         }
 

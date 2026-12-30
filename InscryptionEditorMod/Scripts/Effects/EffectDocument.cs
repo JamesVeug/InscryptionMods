@@ -113,7 +113,7 @@ namespace InscryptionEditorMod.Effects
             }
         }
 
-        protected static EditorPicture LoadPicture(string file, string folder)
+        private static EditorPicture LoadPicture(string file, string folder)
         {
             if (string.IsNullOrEmpty(file))
             {
@@ -134,6 +134,18 @@ namespace InscryptionEditorMod.Effects
             return picture;
         }
 
+        /// <returns>Null for one that is missing, and for the empty one that is only there because JSONLoader needs it.</returns>
+        protected EditorPicture LoadPicture(Dictionary<string, object> tree, string field, string folder)
+        {
+            EditorPicture picture = LoadPicture(tree.GetText(field), folder);
+            if (picture == null || !picture.IsBlank)
+            {
+                return picture;
+            }
+            tree.Set(field, null);
+            return null;
+        }
+
         /// <param name="field">Gets the name of the file.</param>
         protected static void WritePicture(string folder, Dictionary<string, object> tree, string field, EditorPicture picture, string file)
         {
@@ -145,6 +157,18 @@ namespace InscryptionEditorMod.Effects
             }
             picture.Save(Path.Combine(folder, file));
             tree.Set(field, file);
+        }
+
+        /// <summary>
+        /// Gives a file without a picture an empty one, because JSONLoader can't do without.
+        /// </summary>
+        protected static void WriteBlankPicture(string folder, Dictionary<string, object> tree, string field, Vector2Int size, string file)
+        {
+            if (string.IsNullOrEmpty(tree.GetText(field)))
+            {
+                EditorPicture.CreateBlank(size).Save(Path.Combine(folder, file));
+                tree.Set(field, file);
+            }
         }
 
         protected void WriteActionPictures(string folder)

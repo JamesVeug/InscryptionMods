@@ -26,7 +26,7 @@ namespace InscryptionEditorMod.Effects.Pages
             List<Dictionary<string, object>> behaviours = Document.GetBehaviours();
             if (!Owner.HasCard)
             {
-                content.Note("An item is not a card. To do something to a card, let the player pick a slot, or let it happen for each of some cards.");
+                content.Note("An item is not a card. To do something to a card, let it happen for each of some cards, or take a random slot.");
             }
             else if (behaviours.Count == 0)
             {
@@ -92,7 +92,7 @@ namespace InscryptionEditorMod.Effects.Pages
                 return;
             }
             rows.AddField(node, field, !Owner.HasCard
-                ? new EffectFieldGuide { Label = "Happens", Empty = "Once", Presets = CardlessPresets.Causes, Hint = "Once, or for each card for which this is true. [TriggerCard] is that card. If it is never true, the item can't be used" }
+                ? new EffectFieldGuide { Label = "Happens", Empty = "Once", Presets = CardlessPresets.Causes, Hint = "Once, or for each card for which this is true. [TriggerCard] is that card" }
                 : isButton
                 ? new EffectFieldGuide { Label = "Only if", Empty = "Always", Presets = EffectPresets.ActivateConditions, Hint = "A click does nothing if this is not true" }
                 : new EffectFieldGuide { Label = "For", Empty = "Only this card", Presets = EffectPresets.Causes, Hint = "Which card it has to happen to. [TriggerCard] is that card, [BaseCard] the one with this sigil" }, $"{key}/for", 0);

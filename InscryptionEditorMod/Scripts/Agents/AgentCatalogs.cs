@@ -2,14 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using InscryptionEditorMod.Book;
-using InscryptionEditorMod.Bosses;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Effects;
 using InscryptionEditorMod.Items;
-using InscryptionEditorMod.Masks;
-using InscryptionEditorMod.Regions;
-using InscryptionEditorMod.Regions.Pages;
-using InscryptionEditorMod.Session;
 using InscryptionEditorMod.Sigils;
 using InscryptionEditorMod.StarterDecks;
 using InscryptionEditorMod.Testing;
@@ -23,7 +18,7 @@ namespace InscryptionEditorMod.Agents
     {
         private static readonly Dictionary<string, Func<List<PickerOption>>> Catalogs = new Dictionary<string, Func<List<PickerOption>>>
         {
-            ["regions"] = () => GameLists.Regions.Select(a => new PickerOption(a.name, null, RegionStorage.IsOwnRegion(a.name) ? "The user's own" : null)).ToList(),
+            ["regions"] = () => GameLists.Regions.Select(a => new PickerOption(a.name)).ToList(),
             ["cards"] = GameLists.GetCards,
             ["deckCards"] = GameLists.GetDeckCards,
             ["terrain"] = GameLists.GetTerrainCards,
@@ -36,16 +31,7 @@ namespace InscryptionEditorMod.Agents
             ["metaCategories"] = GameLists.GetMetaCategories,
             ["items"] = GameLists.GetItems,
             ["encounters"] = GameLists.GetEncounters,
-            ["bosses"] = () => FightsPage.GetBosses().Concat(BossCatalog.GetBosses()).GroupBy(a => a.Id).Select(a => a.First()).ToList(),
-            ["masks"] = BossCatalog.GetMasks,
-            ["scenery"] = BossCatalog.GetScenery,
-            ["props"] = () => ToOptions(PropCatalog.GetNames()),
-            ["particles"] = () => ToOptions(LookPage.GetParticles(EditorSession.Active ? RegionEditor.Instance.Document.Name : null)),
-            ["fog"] = () => ToOptions(LookPage.GetFogProfiles()),
-            ["sounds"] = () => ToOptions(LookPage.GetLoops()),
             ["starterDecks"] = StarterDeckStorage.GetOptions,
-            ["masks"] = MaskCatalog.GetMasks,
-            ["maskModels"] = MaskCatalog.GetModels,
             ["sigilTriggers"] = () => EffectCatalogs.GetTriggers(EffectOwner.Sigil),
             ["sigilActions"] = () => EffectCatalogs.GetActions(EffectOwner.Sigil),
             ["sigilValues"] = () => EffectCatalogs.GetValues(EffectOwner.Sigil),
@@ -75,7 +61,5 @@ namespace InscryptionEditorMod.Agents
         {
             return names.Where(a => !string.IsNullOrEmpty(a)).Except(Get(catalog).Select(a => a.Id)).ToList();
         }
-
-        private static List<PickerOption> ToOptions(IEnumerable<string> names) => names.Select(a => new PickerOption(a)).ToList();
     }
 }

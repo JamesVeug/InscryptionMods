@@ -64,7 +64,7 @@ namespace InscryptionEditorMod.Effects
         /// <summary>What only a card that has the effect can give, or something that happens to it.</summary>
         private static readonly string[] OfTheCard =
         {
-            "[BaseCard]", "[TriggerCard]", "[AttackerCard]", "[VictimCard]", "[SacrificeTargetCard]", "[HitSlot]", "[DeathSlot]", "[OldSlot]", "([DamageAmount])", "([TurnsInPlay])", "([BaseCard.TemporaryAbilities])"
+            "[BaseCard]", "[TriggerCard]", "[AttackerCard]", "[VictimCard]", "[SacrificeTargetCard]", "[HitSlot]", "[DeathSlot]", "[OldSlot]", "[ChosenSlot(1)]", "[ChooseableSlot]", "([HitSlot.Card])", "([HitSlot.IsPlayerSlot])", "([DamageAmount])", "([TurnsInPlay])", "([BaseCard.TemporaryAbilities])"
         };
 
         private static readonly (string Text, string Label, string Details)[] OfItems = new[]
@@ -77,7 +77,7 @@ namespace InscryptionEditorMod.Effects
         /// </summary>
         private static string ForItem(string text)
         {
-            return text.Replace("[BaseCard", "[TriggerCard").Replace("[HitSlot", "[ChosenSlot(1)").Replace("[DamageAmount]", "[BoneAmount]").Replace("in what the card does", "in what the item does");
+            return text.Replace("[BaseCard", "[TriggerCard").Replace("[DamageAmount]", "[BoneAmount]").Replace("in what the card does", "in what the item does");
         }
 
         public static List<PickerOption> GetOptions(EffectOwner owner)

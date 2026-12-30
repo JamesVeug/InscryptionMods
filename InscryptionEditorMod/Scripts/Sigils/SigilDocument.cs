@@ -124,9 +124,11 @@ namespace InscryptionEditorMod.Sigils
         private static SigilDocument FromFile(string path)
         {
             string folder = Path.GetDirectoryName(path);
-            SigilDocument document = new SigilDocument(EffectFiles.Read(path));
-            document.Icon = LoadPicture(document.Tree.GetText(Texture), folder);
-            document.PixelIcon = LoadPicture(document.Tree.GetText(PixelTexture), folder);
+            Dictionary<string, object> tree = EffectFiles.Read(path);
+            EffectWorkarounds.Remove(tree, EffectOwner.Sigil);
+            SigilDocument document = new SigilDocument(tree);
+            document.Icon = document.LoadPicture(document.Tree, Texture, folder);
+            document.PixelIcon = document.LoadPicture(document.Tree, PixelTexture, folder);
             document.FindActionPictures(folder);
             return document;
         }
@@ -136,14 +138,14 @@ namespace InscryptionEditorMod.Sigils
         /// </summary>
         private static SigilDocument FromGame(string id)
         {
-            AbilityManager.FullAbility ability = AbilityManager.AllAbilities.Find(a => RegionSerializeInfo.EnumToString(a.Id) == id) ?? throw new InvalidOperationException($"There is no sigil {id}");
+            AbilityManager.FullAbility ability = AbilityManager.AllAbilities.Find(a => Names.OfEnum(a.Id) == id) ?? throw new InvalidOperationException($"There is no sigil {id}");
             AbilityInfo info = ability.Info;
             SigilDocument document = new SigilDocument(new Dictionary<string, object>
             {
                 ["GUID"] = Plugin.ModPrefix,
                 ["name"] = string.IsNullOrEmpty(info.rulebookName) ? Names.Spaced(info.name) : info.rulebookName,
                 ["description"] = string.IsNullOrEmpty(ability.BaseRulebookDescription) ? BlankDescription : ability.BaseRulebookDescription,
-                ["metaCategories"] = info.metaCategories.Select(a => (object)RegionSerializeInfo.EnumToString(a)).ToList(),
+                ["metaCategories"] = info.metaCategories.Select(a => (object)Names.OfEnum(a)).ToList(),
                 ["powerLevel"] = info.powerLevel,
                 ["canStack"] = info.canStack,
                 ["opponentUsable"] = info.opponentUsable,
@@ -325,7 +327,7 @@ namespace InscryptionEditorMod.Sigils
             }
             else
             {
-                SigilData.Unregister(guid, name);
+                SigilLoading.Unregister(guid, name);
                 GameLists.ForgetSigils();
             }
         }
@@ -360,7 +362,14 @@ namespace InscryptionEditorMod.Sigils
             WritePicture(folder, tree, Texture, Icon, $"{start}_icon.png");
             WritePicture(folder, tree, PixelTexture, PixelIcon, $"{start}_pixel.png");
             WriteActionPictures(folder);
-            File.WriteAllText(path, JsonTree.Write(tree));
+
+            // Without these JSONLoader takes a random picture and the word "description"
+            Dictionary<string, object> written = JsonFile.Fit(tree, typeof(SigilData));
+            WriteBlankPicture(folder, written, Texture, IconSize, $"{start}_icon.png");
+            WriteBlankPicture(folder, written, PixelTexture, PixelSize, $"{start}_pixel.png");
+            written.Set("description", written.GetText("description") ?? string.Empty);
+            EffectWorkarounds.Add(written, EffectOwner.Sigil);
+            File.WriteAllText(path, JsonTree.Write(written));
             return path;
         }
 

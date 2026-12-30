@@ -16,10 +16,10 @@ namespace InscryptionEditorMod.Editing
     {
         private List<BookPage> pages;
 
-        /// <summary>What agents call one of these, for example "region".</summary>
+        /// <summary>What agents call one of these, for example "card".</summary>
         public abstract string Id { get; }
 
-        /// <summary>The name of the menu, for example "Regions".</summary>
+        /// <summary>The name of the menu, for example "Cards".</summary>
         public abstract string Title { get; }
 
         public abstract string Description { get; }
@@ -33,9 +33,6 @@ namespace InscryptionEditorMod.Editing
 
         /// <summary>The tools for agents that depend on what is edited.</summary>
         public abstract DocumentTools Tools { get; }
-
-        /// <summary>The region on the table, or null for one of the game.</summary>
-        public virtual RegionData TableRegion => null;
 
         protected abstract List<BookPage> CreatePages();
 
@@ -85,13 +82,6 @@ namespace InscryptionEditorMod.Editing
 
         /// <returns>Whether a key was used.</returns>
         public virtual bool UpdateKeys(bool control) => false;
-
-        /// <summary>
-        /// The mouse wheel was turned over the table.
-        /// </summary>
-        public virtual void TurnWheel(float amount)
-        {
-        }
 
         /// <summary>Where the camera is while the book is open, or put away.</summary>
         public abstract void GetCamera(bool bookOpen, out Vector3 position, out Quaternion rotation);

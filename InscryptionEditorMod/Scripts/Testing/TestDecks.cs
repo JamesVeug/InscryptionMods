@@ -6,7 +6,6 @@ using DiskCardGame;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Editing;
-using TinyJson;
 
 namespace InscryptionEditorMod.Testing
 {
@@ -120,7 +119,7 @@ namespace InscryptionEditorMod.Testing
         /// </summary>
         public static TestDeck Copy(TestDeck deck)
         {
-            TestDeck copy = JSONParser.ToJSON(deck).FromJson<TestDeck>();
+            TestDeck copy = JsonFile.Copy(deck);
             copy.Complete();
             copy.name = GetFreeName(deck.name + " copy");
             Save(copy);
@@ -138,7 +137,7 @@ namespace InscryptionEditorMod.Testing
         public static void Save(TestDeck deck)
         {
             Directory.CreateDirectory(Folder);
-            File.WriteAllText(GetPath(deck.name), JSONParser.ToJSON(deck));
+            JsonFile.Write(GetPath(deck.name), deck);
         }
 
         public static void Delete(TestDeck deck) => File.Delete(GetPath(deck.name));
@@ -179,10 +178,14 @@ namespace InscryptionEditorMod.Testing
 
             foreach (string path in Directory.GetFiles(Folder, "*" + FileSuffix))
             {
-                TestDeck deck = File.ReadAllText(path).FromJson<TestDeck>();
-                if (deck == null)
+                TestDeck deck;
+                try
                 {
-                    Plugin.Log.LogWarning($"Could not read test deck {path}");
+                    deck = JsonFile.Read<TestDeck>(path);
+                }
+                catch (FormatException e)
+                {
+                    Plugin.Log.LogWarning($"Could not read test deck {path}: {e.Message}");
                     continue;
                 }
 
@@ -199,7 +202,7 @@ namespace InscryptionEditorMod.Testing
         {
             using Stream stream = typeof(TestDecks).Assembly.GetManifestResourceStream(BuiltInFile);
             using StreamReader reader = new StreamReader(stream);
-            List<TestDeck> decks = reader.ReadToEnd().FromJson<List<TestDeck>>();
+            List<TestDeck> decks = JsonFile.FromTree<List<TestDeck>>(JsonTree.Read(reader.ReadToEnd()));
             decks.ForEach(a => a.Complete());
             return decks;
         }

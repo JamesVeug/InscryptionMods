@@ -101,13 +101,6 @@ namespace InscryptionEditorMod.Session
             }
 
             bool mouseInUse = Book.HasMouse || Book.IsTyping;
-            float wheel = Input.mouseScrollDelta.y;
-            if (wheel != 0f && !mouseInUse)
-            {
-                EditorSession.OnTable.TurnWheel(wheel);
-                Book.Rebuild();
-            }
-
             // A key may have closed the editor or started a test
             if (Ready && !TestBench.Playing)
             {

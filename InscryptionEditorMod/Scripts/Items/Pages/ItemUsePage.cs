@@ -27,7 +27,7 @@ namespace InscryptionEditorMod.Items.Pages
         public override void Build(PageContent content)
         {
             content.Heading("Where it is found");
-            content.Toggle("Only in some regions", () => Tree.GetFlag("regionSpecific") == true, a => Tree.Set("regionSpecific", a), Refresh.Contents, "A backpack only has it in regions that have it on their page Cards");
+            content.Toggle("Only in some regions", () => Tree.GetFlag("regionSpecific") == true, a => Tree.Set("regionSpecific", a), Refresh.Contents, "A backpack only has it in regions with this item in their own file");
             content.WholeSlider("Rarity", GetPower, a => Tree.Set(ItemDocument.PowerField, a), 0, MaxPower, Refresh.Contents, "How good it is. The higher, the less often it is in a backpack", 99);
             content.Note(DescribePower(GetPower()));
             content.Toggle("Never a random gift", () => Tree.GetFlag("notRandomlyGiven") == true, a => Tree.Set("notRandomlyGiven", a), Refresh.Contents, "For what gives a random item, like the sigil Trinket Bearer. A backpack still has it");

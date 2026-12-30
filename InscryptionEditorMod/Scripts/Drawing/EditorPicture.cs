@@ -47,6 +47,19 @@ namespace InscryptionEditorMod.Drawing
         }
 
         /// <summary>
+        /// A transparent one. JSONLoader needs a picture for some files, also when the player has none yet.
+        /// </summary>
+        public static EditorPicture CreateBlank(Vector2Int size)
+        {
+            Texture2D texture = new Texture2D(size.x, size.y, TextureFormat.RGBA32, false);
+            texture.SetPixels32(new Color32[size.x * size.y]);
+            texture.Apply();
+            return new EditorPicture(texture);
+        }
+
+        public bool IsBlank => System.Array.TrueForAll(Texture.GetPixels32(), a => a.a == 0);
+
+        /// <summary>
         /// A picture that the player picked. A larger one is made to fit.
         /// </summary>
         /// <returns>Null if the file is not an image.</returns>

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using InscryptionEditorMod.Editing;
 
 namespace InscryptionEditorMod.Effects
 {
@@ -41,9 +42,8 @@ namespace InscryptionEditorMod.Effects
                 variables.Add("BaseCard");
             }
 
-            // For an item a condition can also be about something else than cards
             string condition = behaviour.GetObject("trigger")?.GetText("activatesForCardsWithCondition");
-            if (condition != null && (HasCard || condition.Contains("[TriggerCard")))
+            if (condition != null)
             {
                 variables.Add("TriggerCard");
             }

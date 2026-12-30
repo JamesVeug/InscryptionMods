@@ -1,5 +1,5 @@
 using DiskCardGame;
-using InscryptionEditorMod.Regions;
+using InscryptionEditorMod.Session;
 using UnityEngine;
 using UnityEngine.PostProcessing;
 using Object = UnityEngine.Object;
@@ -58,8 +58,8 @@ namespace InscryptionEditorMod.Cards
 
         public void Create()
         {
-            MapPreview.SetVisible(false);
-            MapPreview.PlayAmbientLoop(null);
+            TableMap.SetVisible(false);
+            TableMap.StopAmbientLoop();
 
             // The lamp of the cabin only lights the middle, so the cards get an even light of their own
             ExplorableAreaManager cabin = Singleton<ExplorableAreaManager>.Instance;

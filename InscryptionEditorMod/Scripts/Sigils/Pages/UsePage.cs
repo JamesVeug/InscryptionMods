@@ -112,8 +112,8 @@ namespace InscryptionEditorMod.Sigils.Pages
         {
             // The ones of mods are only known from the sigils that have them
             IEnumerable<string> known = Enum.GetNames(typeof(AbilityMetaCategory)).Except(new[] { nameof(AbilityMetaCategory.NUM_CATEGORIES) })
-                .Append(RegionSerializeInfo.EnumToString(AbilityManager.Part2Modular))
-                .Concat(AbilityManager.AllAbilities.SelectMany(a => a.Info.metaCategories).Select(a => RegionSerializeInfo.EnumToString(a)));
+                .Append(Names.OfEnum(AbilityManager.Part2Modular))
+                .Concat(AbilityManager.AllAbilities.SelectMany(a => a.Info.metaCategories).Select(a => Names.OfEnum(a)));
             Book.Show(new Picker
             {
                 Title = "Where it appears",
@@ -135,8 +135,7 @@ namespace InscryptionEditorMod.Sigils.Pages
             {
                 content.Note("Only a sigil that you click has a cost. This one has no part on the page Effect that starts with a click.");
             }
-            AddCostSlider(content, "Bones", "bonesCost", 13);
-            AddCostSlider(content, "Energy", "energyCost", 6);
+            content.Note("JSONLoader only knows a cost in blood and gems. For bones or energy, use the page Effect: a click only if you have enough, and then less than 0 of them.");
             AddCostSlider(content, "Blood", "bloodCost", 4);
 
             List<string> gems = GetGems();

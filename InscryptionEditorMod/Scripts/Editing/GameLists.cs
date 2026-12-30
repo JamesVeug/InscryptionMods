@@ -140,7 +140,7 @@ namespace InscryptionEditorMod.Editing
         /// <summary>The API gives what mods add a number that has no name in the game.</summary>
         private static bool IsModded<T>(T value) where T : unmanaged, Enum => !Enum.IsDefined(typeof(T), value);
 
-        private static string Id<T>(T value) where T : unmanaged, Enum => RegionSerializeInfo.EnumToString(value);
+        private static string Id<T>(T value) where T : unmanaged, Enum => Names.OfEnum(value);
 
         #endregion
 

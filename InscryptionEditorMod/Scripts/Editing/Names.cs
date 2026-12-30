@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using DiskCardGame;
 using InscryptionAPI.Card;
+using InscryptionAPI.Guid;
 
 namespace InscryptionEditorMod.Editing
 {
@@ -11,6 +12,14 @@ namespace InscryptionEditorMod.Editing
     /// </summary>
     internal static class Names
     {
+        /// <summary>
+        /// What files call a value of the game or of a mod.
+        /// </summary>
+        public static string OfEnum<T>(T value) where T : unmanaged, Enum
+        {
+            return !Enum.IsDefined(typeof(T), value) && GuidManager.TryGetGuidAndKeyEnumValue(value, out string guid, out string name) ? $"{guid}_{name}" : value.ToString();
+        }
+
         /// <summary>
         /// Values that a mod added are saved as the mod's GUID, an underscore and the name.
         /// </summary>
@@ -35,8 +44,6 @@ namespace InscryptionEditorMod.Editing
             string start = prefix + "_";
             return name.StartsWith(start, StringComparison.OrdinalIgnoreCase) ? start + name.Substring(start.Length) : start + name;
         }
-
-        public static string OfProp(string prop) => Spaced(prop.Substring(prop.LastIndexOf('/') + 1));
 
         public static string OfCard(string id)
         {

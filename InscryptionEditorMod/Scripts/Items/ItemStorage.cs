@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using DiskCardGame;
+using InscryptionAPI.Card;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Effects;
 
@@ -36,14 +37,15 @@ namespace InscryptionEditorMod.Items
         }
 
         /// <summary>
-        /// The name in the rulebook. A bottle without one is called after its card.
+        /// The name in the rulebook. The game always calls a bottle after its card.
         /// </summary>
         public static string GetName(Dictionary<string, object> tree)
         {
-            string name = tree.GetText("rulebookName");
             string card = tree.GetText("bottledCardName");
-            return string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(card) ? $"{Names.OfCard(card)} Bottle" : name ?? string.Empty;
+            return string.IsNullOrEmpty(card) ? tree.GetText("rulebookName") ?? string.Empty : $"{GetCardName(card)} Bottle";
         }
+
+        private static string GetCardName(string id) => CardManager.AllCardsCopy.Find(a => a.name == id)?.displayedName ?? id;
 
         /// <summary>What regions and saved runs call it: the GUID, an underscore and the English name.</summary>
         public static string ToId(string guid, string name) => $"{EffectFiles.ToGuid(guid)}_{name}";
@@ -91,11 +93,7 @@ namespace InscryptionEditorMod.Items
         /// </summary>
         public static void Register(string path)
         {
-            JLPlugin.Data.ItemData data = JLPlugin.Data.ItemData.FromFile(path);
-            if (JLPlugin.Data.ItemData.Register(data, Path.GetDirectoryName(path)) == null)
-            {
-                throw new InvalidOperationException($"There is no card {data.bottledCardName} to put in the bottle. Is a mod missing?");
-            }
+            ItemLoading.Register(path);
         }
     }
 }

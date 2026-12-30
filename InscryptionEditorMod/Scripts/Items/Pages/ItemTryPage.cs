@@ -26,7 +26,7 @@ namespace InscryptionEditorMod.Items.Pages
 
         public override void Build(PageContent content)
         {
-            content.Note("A battle with the item in your pack. You get it back each time you have used it, and nobody wins or loses. Next to it stands what the item did, step by step, and why something did not happen.");
+            content.Note("A battle with the item in your pack. You get it back each time you have used it, and nobody wins or loses. Next to it stands when the item did something.");
 
             content.Heading("The table");
             content.Value("On your side", Names.OfCard(Document.YourCard), "A card to use it on", () => ShowCards("On your side", Document.YourCard, a => Document.YourCard = a));

@@ -8,7 +8,6 @@ using InscryptionAPI.Card;
 using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
 using JLPlugin.Data;
-using TinyJson;
 using UnityEngine;
 using Object = UnityEngine.Object;
 using StarterDeckData = JLPlugin.Data.StarterDeckList.StarterDeckInfo;
@@ -24,7 +23,6 @@ namespace InscryptionEditorMod.StarterDecks
         public static readonly Vector2Int IconSize = new Vector2Int(35, 44);
 
         private const string BlankName = "MyDeck";
-        private const string BlankTitle = "My Deck";
 
         /// <summary>A file can have more decks, when somebody else made it. Those are only kept.</summary>
         private StarterDeckData[] others = new StarterDeckData[0];
@@ -54,8 +52,7 @@ namespace InscryptionEditorMod.StarterDecks
         {
             return new StarterDeckDocument(new StarterDeckData
             {
-                name = name ?? StarterDeckStorage.GetFreeName(BlankName),
-                displayedName = name == null ? BlankTitle : Names.Spaced(name.Substring(Plugin.ModPrefix.Length + 1))
+                name = name ?? StarterDeckStorage.GetFreeName(BlankName)
             });
         }
 
@@ -72,20 +69,19 @@ namespace InscryptionEditorMod.StarterDecks
 
             // Only cards and an icon that the game has now can be copied
             StarterDeckManager.FullStarterDeck deck = StarterDeckStorage.Find(deckName) ?? throw new FileNotFoundException($"The game has no deck {deckName}");
-            StarterDeckData info = StarterDeckList.FromDeck(deck);
-            info.displayedName = StarterDeckStorage.GetTitle(deck);
-            info.name = copyName ?? StarterDeckStorage.GetFreeName(info.displayedName);
+            string title = StarterDeckStorage.GetTitle(deck);
+            StarterDeckData info = DeckLoading.FromDeck(deck, copyName ?? StarterDeckStorage.GetFreeName(title));
             Sprite icon = deck.Info.iconSprite;
             return new StarterDeckDocument(info)
             {
-                Source = info.displayedName,
+                Source = title,
                 Icon = icon == null ? null : new EditorPicture(ToIconSize(Pictures.Copy(icon)))
             };
         }
 
         private static StarterDeckDocument FromFile(string path)
         {
-            StarterDeckData[] decks = StarterDeckList.FromFile(path).decks;
+            StarterDeckData[] decks = DeckLoading.FromFile(path);
             if (decks.Length == 0)
             {
                 throw new InvalidDataException("The file has no deck in it");
@@ -94,6 +90,13 @@ namespace InscryptionEditorMod.StarterDecks
             StarterDeckDocument document = new StarterDeckDocument(decks[0]) { FilePath = path, others = decks.Skip(1).ToArray() };
             string icon = string.IsNullOrEmpty(document.Info.iconTexture) ? null : Path.Combine(StarterDeckStorage.Folder, document.Info.iconTexture);
             document.Icon = icon != null && File.Exists(icon) ? LoadIcon(icon) : null;
+            if (document.Icon?.IsBlank == true)
+            {
+                // It is only there because the game needs one
+                document.Icon = null;
+                document.Info.iconTexture = null;
+                return document;
+            }
             if (icon != null && document.Icon == null)
             {
                 Plugin.Log.LogWarning($"Could not load picture {document.Info.iconTexture}");
@@ -107,7 +110,6 @@ namespace InscryptionEditorMod.StarterDecks
         private static void Complete(StarterDeckData info)
         {
             info.cards ??= new string[0];
-            info.displayedName = string.IsNullOrEmpty(info.displayedName) ? info.name : info.displayedName;
             info.unlockLevel = Mathf.Max(0, info.unlockLevel);
         }
 
@@ -195,7 +197,6 @@ namespace InscryptionEditorMod.StarterDecks
             return new StarterDeckData
             {
                 name = info.name,
-                displayedName = info.displayedName,
                 cards = info.cards.ToArray(),
                 iconTexture = info.iconTexture,
                 unlockLevel = info.unlockLevel
@@ -221,23 +222,25 @@ namespace InscryptionEditorMod.StarterDecks
         public override void Save()
         {
             Directory.CreateDirectory(StarterDeckStorage.Folder);
-            if (Icon != null)
+            string file = $"{Name}_icon.png";
+            StarterDeckData written = Copy(Info);
+            if (Icon != null || string.IsNullOrEmpty(Info.iconTexture))
             {
-                string file = $"{Name}_icon.png";
-                Icon.Save(Path.Combine(StarterDeckStorage.Folder, file));
-                Info.iconTexture = file;
+                // JSONLoader can't load a deck without an icon
+                (Icon ?? EditorPicture.CreateBlank(IconSize)).Save(Path.Combine(StarterDeckStorage.Folder, file));
+                written.iconTexture = file;
+                Info.iconTexture = Icon == null ? null : file;
             }
 
             string path = StarterDeckStorage.GetFilePath(Name);
-            StarterDeckList list = new StarterDeckList { decks = others.Prepend(Info).ToArray() };
-            File.WriteAllText(path, list.ToJSON());
+            JsonFile.Write(path, new StarterDeckList { decks = others.Prepend(written).ToArray() });
 
             FilePath = path;
             Source = null;
             HasUnsavedChanges = false;
 
             // What players get, so it is on the start screen after the editor
-            StarterDeckList.Register(StarterDeckList.FromFile(path), path);
+            DeckLoading.Register(path);
         }
     }
 }

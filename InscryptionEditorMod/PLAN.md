@@ -2,6 +2,8 @@
 
 **Status 2026-12-30: steps 1 to 9 and the menus Items and Masks are done. Every other menu waits until James asks for it.**
 
+**This branch, `james/editor-release`, only has Cards, Sigils, Tribes, Starter Decks, Encounters and Items**, for the API and JSONLoader that are on Thunderstore. "Done" below is about `james/editor-all`.
+
 Every menu is its own step, in any order, except where "Needs" says otherwise.
 
 | Step | What | Size | Needs | Status |

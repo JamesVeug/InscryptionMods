@@ -243,18 +243,6 @@ namespace InscryptionEditorMod.Book
         }
 
         /// <summary>
-        /// A color of the document, saved as text.
-        /// </summary>
-        public void Color(string label, Func<string> get, Action<string> set, Refresh refresh, string hint = null)
-        {
-            Color(label, () => ColorText.ToColor(get()), value =>
-            {
-                set(ColorText.ToText(value));
-                Document.Changed(refresh);
-            }, Document.RememberInfo, hint);
-        }
-
-        /// <summary>
         /// Shows the color. A click opens sliders for it below.
         /// </summary>
         public void Color(string label, Func<Color> get, Action<Color> set, Action remember, string hint = null)

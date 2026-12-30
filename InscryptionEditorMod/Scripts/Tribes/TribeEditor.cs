@@ -128,7 +128,7 @@ namespace InscryptionEditorMod.Tribes
             List<CardInfo> cards = names.Select(CardLoader.GetCardByName).ToList();
             return new TestBattle
             {
-                Title = Current.Info.displayedName,
+                Title = Current.Info.name,
                 Card = cards[0],
                 Evolution = CardEditor.GetEvolution(cards[0]),
                 Cards = cards,

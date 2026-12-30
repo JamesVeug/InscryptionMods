@@ -13,12 +13,6 @@ namespace InscryptionEditorMod.Encounters
         public static string Describe(EncounterData.TurnCardInfo card)
         {
             List<string> lines = new List<string>();
-            bool hasMinimum = card.minDifficulty > 0;
-            bool hasMaximum = card.maxDifficulty < EncounterDocument.MaxDifficulty;
-            if (hasMinimum || hasMaximum)
-            {
-                lines.Add(!hasMaximum ? $"from {card.minDifficulty}" : hasMinimum ? $"{card.minDifficulty} to {card.maxDifficulty}" : $"up to {card.maxDifficulty}");
-            }
             if (card.difficultyReplacement.Length > 0)
             {
                 lines.Add(card.card.Length > 0 ? $"{card.difficultyReq}+: {Names.OfCard(card.difficultyReplacement)}" : $"only {card.difficultyReq}+");

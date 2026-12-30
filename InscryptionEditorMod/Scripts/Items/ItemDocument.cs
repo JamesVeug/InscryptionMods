@@ -30,6 +30,9 @@ namespace InscryptionEditorMod.Items
         /// <summary>The sounds of the item, in the order in which they are heard.</summary>
         public static readonly string[] SoundFields = { "placedSoundId", "examineSoundId", "pickupSoundId" };
 
+        /// <summary>What the API gives a stone, in the order of <see cref="SoundFields"/>.</summary>
+        private static readonly string[] StoneSounds = { "stone_object_hit", "stone_object_hit", "stone_object_up" };
+
         private const string BlankName = "My Item";
         private const string BlankText = "Does nothing yet.";
 
@@ -122,8 +125,10 @@ namespace InscryptionEditorMod.Items
         private static ItemDocument FromFile(string path)
         {
             string folder = Path.GetDirectoryName(path);
-            ItemDocument document = new ItemDocument(EffectFiles.Read(path));
-            document.Icon = LoadPicture(document.Tree.GetText(IconField), folder);
+            Dictionary<string, object> tree = EffectFiles.Read(path);
+            EffectWorkarounds.Remove(tree, EffectOwner.Item);
+            ItemDocument document = new ItemDocument(tree);
+            document.Icon = document.LoadPicture(document.Tree, IconField, folder);
             document.FindActionPictures(folder);
             return document;
         }
@@ -134,7 +139,7 @@ namespace InscryptionEditorMod.Items
         private static ItemDocument FromGame(string id)
         {
             ConsumableItemData item = ItemsUtil.GetConsumableByName(id) ?? throw new InvalidOperationException($"There is no item {id}");
-            string card = JLPlugin.Data.ItemData.GetBottledCard(item);
+            string card = ItemLoading.GetBottledCard(item);
             Dictionary<string, object> tree = new Dictionary<string, object>
             {
                 ["GUID"] = Plugin.ModPrefix,
@@ -143,7 +148,7 @@ namespace InscryptionEditorMod.Items
                 [PowerField] = item.powerLevel,
                 ["regionSpecific"] = item.regionSpecific,
                 ["notRandomlyGiven"] = item.notRandomlyGiven,
-                [CategoryField] = RegionSerializeInfo.EnumToString(item.rulebookCategory)
+                [CategoryField] = Names.OfEnum(item.rulebookCategory)
             };
             Dictionary<string, string> texts = new Dictionary<string, string>
             {
@@ -244,6 +249,11 @@ namespace InscryptionEditorMod.Items
             return changed;
         }
 
+        public override string Rename(string text)
+        {
+            return BottledCard != null && ToValidName(text) != Name ? "The game calls a bottle after its card, so this can't change" : base.Rename(text);
+        }
+
         public override string ToValidName(string text) => ItemStorage.ToId(Guid, ItemStorage.ToValidName(text, Guid));
 
         public override string CheckNewName(string name) => ItemStorage.CheckNewName(ItemStorage.ToValidName(name, Guid), Guid);
@@ -339,7 +349,7 @@ namespace InscryptionEditorMod.Items
             }
             else
             {
-                JLPlugin.Data.ItemData.Unregister(name);
+                ItemLoading.Unregister(name);
             }
         }
 
@@ -350,7 +360,12 @@ namespace InscryptionEditorMod.Items
         public override void Save()
         {
             // A file that the player gave another name keeps it
-            bool sameItem = FilePath != null && File.Exists(FilePath) && ItemStorage.FindOwn(Name)?.Path is string path && EditorStorage.IsSameFile(path, FilePath);
+            string path = ItemStorage.FindOwn(Name)?.Path;
+            bool sameItem = path != null && FilePath != null && EditorStorage.IsSameFile(path, FilePath);
+            if (path != null && !sameItem && BottledCard != null)
+            {
+                throw new InvalidOperationException($"you already have a {EnglishName}, and the game can't tell two of them apart");
+            }
             FilePath = WriteTo(ItemStorage.Folder, Tree, sameItem ? FilePath : null);
             Source = null;
             Missing = null;
@@ -378,22 +393,44 @@ namespace InscryptionEditorMod.Items
         {
             Directory.CreateDirectory(folder);
             path = path ?? ItemStorage.GetFilePath(folder, Name);
-            WritePicture(folder, tree, IconField, Icon, $"{EditorStorage.ToFileName(Name)}_icon.png");
+            string iconFile = $"{EditorStorage.ToFileName(Name)}_icon.png";
+            WritePicture(folder, tree, IconField, Icon, iconFile);
 
-            Dictionary<string, object> written = JsonTree.Copy(tree);
+            Dictionary<string, object> written = JsonFile.Fit(tree, typeof(JLPlugin.Data.ItemData));
+            SetUsualValues(written);
             if (BottledCard != null)
             {
                 foreach (string field in EffectFieldNames)
                 {
                     written.Set(field, null);
                 }
+                written.Set(NameField, EnglishName);
             }
             else
             {
                 WriteActionPictures(folder);
+                WriteBlankPicture(folder, written, IconField, IconSize, iconFile);
             }
+            EffectWorkarounds.Add(written, EffectOwner.Item);
             File.WriteAllText(path, JsonTree.Write(written));
             return path;
+        }
+
+        /// <summary>
+        /// What is left out does not stay as usual in JSONLoader: the item would have no sound and no page in the rulebook.
+        /// </summary>
+        private void SetUsualValues(Dictionary<string, object> tree)
+        {
+            ConsumableItemData bottle = BottledCard == null ? null : Resources.Load<ConsumableItemData>("data/consumables/FrozenOpossumBottle");
+            string[] sounds = bottle == null ? StoneSounds : new[] { bottle.placedSoundId, bottle.examineSoundId, bottle.pickupSoundId };
+            Dictionary<string, object> usual = SoundFields.Zip(sounds, (a, b) => (a, b)).ToDictionary(a => a.a, a => (object)a.b);
+            usual[PowerField] = 1;
+            usual[CategoryField] = ItemRulebooks.Ids[0];
+            usual[ModelField] = ItemModels.GetId(0);
+            foreach (KeyValuePair<string, object> value in usual.Where(a => string.IsNullOrEmpty(tree.GetText(a.Key))))
+            {
+                tree.Set(value.Key, value.Value);
+            }
         }
 
         #endregion

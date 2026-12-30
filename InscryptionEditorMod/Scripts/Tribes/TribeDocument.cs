@@ -9,7 +9,6 @@ using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
 using JLPlugin.Data;
 using JLPlugin.V2.Data;
-using TinyJson;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -17,11 +16,11 @@ namespace InscryptionEditorMod.Tribes
 {
     /// <summary>
     /// The tribe that is being edited, in the same form as the file it is saved to.
-    /// Cards know it by its GUID and name, so those stay the same once it is saved. What players and other mods read can always change.
+    /// Cards know it by its GUID and name, so those stay the same once it is saved. Everything else can always change.
     /// </summary>
     public class TribeDocument : EditorDocument
     {
-        public const string BlankTitle = "My Tribe";
+        private const string BlankTitle = "My Tribe";
 
         private EditorPicture backFromIcon;
         private EditorPicture backIcon;
@@ -55,7 +54,6 @@ namespace InscryptionEditorMod.Tribes
         private TribeDocument(TribeList.TribeInfo info)
         {
             Info = info;
-            Complete(info);
         }
 
         #region Opening
@@ -67,9 +65,7 @@ namespace InscryptionEditorMod.Tribes
             {
                 guid = Plugin.ModPrefix,
                 name = GetShortName(name, Plugin.ModPrefix),
-                displayedName = id == null ? BlankTitle : Names.Spaced(GetShortName(name, Plugin.ModPrefix)),
-                appearInTribeChoices = true,
-                appearInTotemChoices = true
+                appearInTribeChoices = true
             });
         }
 
@@ -85,8 +81,8 @@ namespace InscryptionEditorMod.Tribes
             }
 
             Tribe tribe = ImportExportUtils.ParseEnum<Tribe>(id);
-            TribeInfo modded = TribeManager.AllModdedTribes.FirstOrDefault(a => a.tribe == tribe);
-            TribeList.TribeInfo info = TribeList.FromTribe(tribe);
+            TribeManager.TribeInfo modded = TribeManager.GetCustomTribeInfo(tribe);
+            TribeList.TribeInfo info = TribeLoading.FromTribe(tribe);
             info.guid = Plugin.ModPrefix;
             info.name = GetShortName(copyId ?? TribeStorage.GetFreeId(info.name, Plugin.ModPrefix), Plugin.ModPrefix);
 
@@ -103,7 +99,7 @@ namespace InscryptionEditorMod.Tribes
         private static TribeDocument FromFile(string id)
         {
             string path = TribeStorage.GetFilePath(id);
-            TribeList.TribeInfo[] tribes = TribeList.FromFile(path)?.tribes;
+            TribeList.TribeInfo[] tribes = JsonFile.Read<TribeList>(path).tribes;
             if (tribes?.Length != 1)
             {
                 // Saving would lose the others
@@ -141,16 +137,6 @@ namespace InscryptionEditorMod.Tribes
             return picture;
         }
 
-        /// <summary>
-        /// A file can leave out anything.
-        /// </summary>
-        private static void Complete(TribeList.TribeInfo info)
-        {
-            info.displayedName = string.IsNullOrEmpty(info.displayedName) ? info.name : info.displayedName;
-            info.description ??= string.Empty;
-            info.appearInTotemChoices ??= info.appearInTribeChoices;
-        }
-
         private static string GetShortName(string id, string prefix) => id.Substring(prefix.Length + 1);
 
         #endregion
@@ -162,7 +148,7 @@ namespace InscryptionEditorMod.Tribes
         /// </summary>
         protected override Action TakeSnapshot()
         {
-            string before = JSONParser.ToJSON(Info);
+            TribeList.TribeInfo before = JsonFile.Copy(Info);
             EditorPicture icon = Icon;
             EditorPicture back = Back;
             List<string> cards = Cards.ToList();
@@ -170,8 +156,7 @@ namespace InscryptionEditorMod.Tribes
             {
                 // A name that has been saved in the meantime stays
                 (string guid, string name) = (Info.guid, Info.name);
-                Info = before.FromJson<TribeList.TribeInfo>();
-                Complete(Info);
+                Info = JsonFile.Copy(before);
                 if (HasFixedName)
                 {
                     (Info.guid, Info.name) = (guid, name);
@@ -203,22 +188,6 @@ namespace InscryptionEditorMod.Tribes
         }
 
         /// <summary>
-        /// Changes what players read. Until the tribe is saved its id goes along with that.
-        /// </summary>
-        public void SetTitle(string title)
-        {
-            Change(Refresh.Contents, () =>
-            {
-                Info.displayedName = title;
-                string id = ToValidName(title);
-                if (!HasFixedName && CheckNewName(id) == null)
-                {
-                    SetName(id);
-                }
-            });
-        }
-
-        /// <summary>
         /// Takes over what the menu for cards has changed. What was changed here and is not saved yet stays.
         /// </summary>
         public void UpdateCards()
@@ -234,7 +203,7 @@ namespace InscryptionEditorMod.Tribes
         public override string Rename(string text)
         {
             return HasFixedName && ToValidName(text) != Name
-                ? $"Cards know this tribe as {Name}, so that stays. Change the name that players see instead"
+                ? $"Cards know this tribe as {Name}, so that stays"
                 : base.Rename(text);
         }
 
@@ -298,7 +267,7 @@ namespace InscryptionEditorMod.Tribes
             Info.choiceCardBackTexture = Back == null ? Info.choiceCardBackTexture : saved.choiceCardBackTexture;
             FilePath = TribeStorage.GetFilePath(Name);
             Source = null;
-            TribeList.Register(saved, TribeStorage.Folder);
+            TribeLoading.Register(FilePath);
 
             UpdateCards();
             OwnCards.ChangeTribe(Name, Cards.Except(knownCards), knownCards.Except(Cards));
@@ -330,28 +299,27 @@ namespace InscryptionEditorMod.Tribes
             }
             else
             {
-                TribeManager.Remove(ImportExportUtils.ParseEnum<Tribe>(Name));
+                TribeLoading.Unregister(ImportExportUtils.ParseEnum<Tribe>(Name));
             }
         }
 
-        private Tribe Register(string folder) => TribeList.Register(TribeList.FromFile(TribeStorage.GetFilePath(folder, Name)).tribes[0], folder);
+        private Tribe Register(string folder) => TribeLoading.Register(TribeStorage.GetFilePath(folder, Name));
 
         /// <returns>What is in the file.</returns>
         private TribeList.TribeInfo WriteTo(string folder)
         {
             Directory.CreateDirectory(folder);
-            TribeList.TribeInfo info = JSONParser.ToJSON(Info).FromJson<TribeList.TribeInfo>();
-            Complete(info);
+            TribeList.TribeInfo info = JsonFile.Copy(Info);
             info.tribeIcon = WritePicture(folder, "icon", Icon) ?? info.tribeIcon;
             info.choiceCardBackTexture = (Back == null ? WriteBackFromIcon(folder) : WritePicture(folder, "back", Back)) ?? info.choiceCardBackTexture;
-            File.WriteAllText(TribeStorage.GetFilePath(folder, Name), new TribeList { tribes = new[] { info } }.ToJSON());
+            JsonFile.Write(TribeStorage.GetFilePath(folder, Name), new TribeList { tribes = new[] { info } });
             return info;
         }
 
-        /// <returns>Null for a tribe without an icon, and to keep the name of a file that is missing.</returns>
+        /// <returns>Null to keep the name of a file that is missing.</returns>
         private string WriteBackFromIcon(string folder)
         {
-            if (Icon == null || !string.IsNullOrEmpty(Info.choiceCardBackTexture))
+            if (!string.IsNullOrEmpty(Info.choiceCardBackTexture))
             {
                 return null;
             }

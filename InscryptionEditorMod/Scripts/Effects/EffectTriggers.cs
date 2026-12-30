@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using InscryptionEditorMod.Editing;
 
 namespace InscryptionEditorMod.Effects
 {
@@ -48,7 +49,7 @@ namespace InscryptionEditorMod.Effects
             new EffectTrigger { Id = "OnAttack", Label = "it attacks", Details = "Just before it hits, once for every slot it attacks.", Variables = new[] { "HitSlot" } },
             new EffectTrigger { Id = "OnDamage", Label = "it damages a card", Details = "After the damage. Not when it hits the player on the other side.", Variables = new[] { "VictimCard", "DamageAmount" } },
             new EffectTrigger { Id = "OnDamageDirectly", Label = "it damages a player", Details = "When there is no card in its way, so the damage goes to the scale.", Variables = new[] { "HitSlot", "DamageAmount" } },
-            new EffectTrigger { Id = "OnStruck", Label = "it is hit", Details = "After it has taken damage and is still alive.", Variables = new[] { "AttackerCard", "DamageAmount" } },
+            new EffectTrigger { Id = "OnStruck", Label = "it is hit", Details = "After a card has damaged it and it is still alive. Not when an item does.", Variables = new[] { "AttackerCard", "DamageAmount" } },
             new EffectTrigger { Id = HealthLevel, Label = "it is hit and has little health left", Details = "After it has taken damage, if it has this much health or less.", Variables = new[] { "AttackerCard" }, HasNumber = true },
             new EffectTrigger { Id = "OnPreDeath", Label = "it is about to die", Details = "It is still on the board, so its slot is not free yet.", Variables = new[] { "AttackerCard", "DeathSlot" } },
             new EffectTrigger { Id = "OnDie", Label = "it dies", Details = "It has left the board. Not when it is sacrificed.", Variables = new[] { "AttackerCard", "DeathSlot" } },

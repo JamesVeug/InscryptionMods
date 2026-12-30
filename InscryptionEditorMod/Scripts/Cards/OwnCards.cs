@@ -16,7 +16,7 @@ namespace InscryptionEditorMod.Cards
 
         public static List<string> GetWithTribe(string tribe)
         {
-            return CardManager.AllCardsCopy.Where(a => CardStorage.IsOwnCard(a.name) && a.tribes.Exists(b => RegionSerializeInfo.EnumToString(b) == tribe)).Select(a => a.name).ToList();
+            return CardManager.AllCardsCopy.Where(a => CardStorage.IsOwnCard(a.name) && a.tribes.Exists(b => Names.OfEnum(b) == tribe)).Select(a => a.name).ToList();
         }
 
         /// <summary>

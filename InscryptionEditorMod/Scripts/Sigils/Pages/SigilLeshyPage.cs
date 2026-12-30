@@ -1,4 +1,5 @@
 using InscryptionEditorMod.Book;
+using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Effects;
 using InscryptionEditorMod.Effects.Pages;
 

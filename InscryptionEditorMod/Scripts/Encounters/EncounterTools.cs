@@ -29,7 +29,6 @@ namespace InscryptionEditorMod.Encounters
             yield return (nameof(info.dominantTribes), "tribes", info.dominantTribes);
             yield return (nameof(info.redundantAbilities), "sigils", info.redundantAbilities);
             yield return (nameof(info.randomReplacementCards), "cards", info.randomReplacementCards);
-            yield return (nameof(info.unlockedCardPrerequisites), "cards", info.unlockedCardPrerequisites);
             yield return (nameof(info.turns), "cards", info.turns.SelectMany(a => a.cardInfo).SelectMany(a => new[] { a.card, a.difficultyReplacement }));
         }
 

@@ -12,8 +12,8 @@ using UnityEngine;
 namespace InscryptionEditorMod
 {
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
-    [BepInDependency("cyantist.inscryption.api", "2.25.0")]
-    [BepInDependency("MADH.inscryption.JSONLoader", "2.8.0")]
+    [BepInDependency("cyantist.inscryption.api", "2.24.1")]
+    [BepInDependency("MADH.inscryption.JSONLoader", "2.7.2")]
     public class Plugin : BaseUnityPlugin
     {
         public const string PluginGuid = "jamesgames.inscryption.editor";

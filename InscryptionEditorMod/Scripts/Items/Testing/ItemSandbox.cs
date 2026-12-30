@@ -43,12 +43,9 @@ namespace InscryptionEditorMod.Items.Testing
 
         protected override bool PanelOnLeft => true;
 
-        /// <summary>Every slot has to be in reach when one has to be picked.</summary>
-        protected override bool PanelHidden => Activating && Singleton<ViewManager>.Instance.CurrentView == View.Board;
-
         private static ItemsManager Pack => Singleton<ItemsManager>.Instance;
 
-        /// <summary>It is being used, which takes until the player has picked every slot.</summary>
+        /// <summary>It is being used.</summary>
         private static bool Activating => Pack != null && Pack.ActivatingItem;
 
         public static void Begin(ItemDocument document)
@@ -126,7 +123,7 @@ namespace InscryptionEditorMod.Items.Testing
             bool canActivate = slot.Consumable.CanActivate();
             if (!canActivate)
             {
-                Log.AddProblem("  It can't be used now. Its first part does not happen for anything on the table, or there is no slot to pick");
+                Log.AddProblem("  It can't be used now. Its first part does not happen for anything on the table");
             }
 
             // Without a reason to be used it shakes, as in a battle
@@ -146,7 +143,7 @@ namespace InscryptionEditorMod.Items.Testing
         {
             if (FindSlot() != null)
             {
-                Log.AddRemark("  Put back in the pack, because no slot was picked");
+                Log.AddRemark("  It is still in the pack");
             }
             else if (bottledCard != null && Singleton<PlayerHand>.Instance.CardsInHand.Exists(a => a.Info.name == bottledCard))
             {

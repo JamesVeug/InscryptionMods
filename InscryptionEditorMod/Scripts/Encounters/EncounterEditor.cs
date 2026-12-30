@@ -45,7 +45,6 @@ namespace InscryptionEditorMod.Encounters
                 new TurnsPage(),
                 new RandomPage(),
                 new TotemPage(),
-                new RarePage(),
                 previewPage,
                 new EncounterTryPage(),
                 new DecksPage()

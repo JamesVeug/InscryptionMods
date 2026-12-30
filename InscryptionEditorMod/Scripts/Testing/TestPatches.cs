@@ -53,21 +53,6 @@ namespace InscryptionEditorMod.Testing
         }
 
         /// <summary>
-        /// The game ends the run after the last boss.
-        /// </summary>
-        [HarmonyPatch(typeof(Part1BossOpponent), nameof(Part1BossOpponent.TransitionFromFinalBoss))]
-        [HarmonyPrefix]
-        private static bool TransitionFromFinalBoss()
-        {
-            if (!TestBench.Playing)
-            {
-                return true;
-            }
-            TestBench.End(TestOutcome.Won);
-            return false;
-        }
-
-        /// <summary>
         /// Leshy gives up when he has no cards left, which a dummy never has.
         /// </summary>
         [HarmonyPatch(typeof(Opponent), nameof(Opponent.TryOfferSurrender))]

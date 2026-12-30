@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 
-namespace InscryptionEditorMod.Effects
+namespace InscryptionEditorMod.Editing
 {
     /// <summary>
     /// A JSON file as it is: objects are dictionaries and lists are lists. Nothing in it gets lost, also what JSONLoader does not know.
@@ -109,6 +109,17 @@ namespace InscryptionEditorMod.Effects
         }
 
         /// <summary>
+        /// Reads a file or a message. Like JSONLoader it allows comments and a comma too many. Whole numbers are int, others double.
+        /// </summary>
+        public static object Read(string text)
+        {
+            Reader reader = new Reader(text);
+            object value = reader.ReadValue();
+            reader.CheckEnd();
+            return value;
+        }
+
+        /// <summary>
         /// The text for a file, one line for each value.
         /// </summary>
         public static string Write(object value)
@@ -191,6 +202,195 @@ namespace InscryptionEditorMod.Effects
                 }
             }
             text.Append('"');
+        }
+
+        private class Reader
+        {
+            private const string Punctuation = "{}[],:\"";
+
+            private readonly string text;
+            private int position;
+
+            public Reader(string text)
+            {
+                this.text = text;
+            }
+
+            public object ReadValue()
+            {
+                switch (Peek())
+                {
+                    case '{':
+                        return ReadObject();
+                    case '[':
+                        return ReadList();
+                    case '"':
+                        return ReadText();
+                    default:
+                        return ReadWord();
+                }
+            }
+
+            public void CheckEnd()
+            {
+                SkipBlanks();
+                if (position < text.Length)
+                {
+                    throw Error($"There is something after the end: {text[position]}");
+                }
+            }
+
+            private Dictionary<string, object> ReadObject()
+            {
+                Dictionary<string, object> node = new Dictionary<string, object>();
+                position++;
+                while (!TakeEnd('}'))
+                {
+                    if (Peek() != '"')
+                    {
+                        throw Error("A name in quotes is missing");
+                    }
+                    string name = ReadText();
+                    if (Peek() != ':')
+                    {
+                        throw Error($"There is no colon after {name}");
+                    }
+                    position++;
+
+                    // The last one counts, like in JSONLoader
+                    node[node.FindKey(name) ?? name] = ReadValue();
+                }
+                return node;
+            }
+
+            private List<object> ReadList()
+            {
+                List<object> list = new List<object>();
+                position++;
+                while (!TakeEnd(']'))
+                {
+                    list.Add(ReadValue());
+                }
+                return list;
+            }
+
+            /// <summary>
+            /// Goes past the commas in front of the next value.
+            /// </summary>
+            /// <returns>Whether this was the end of the list or object instead.</returns>
+            private bool TakeEnd(char end)
+            {
+                while (Peek() == ',')
+                {
+                    position++;
+                }
+                if (Peek() != end)
+                {
+                    return false;
+                }
+                position++;
+                return true;
+            }
+
+            private string ReadText()
+            {
+                StringBuilder words = new StringBuilder();
+                for (position++; position < text.Length; position++)
+                {
+                    char character = text[position];
+                    if (character == '"')
+                    {
+                        position++;
+                        return words.ToString();
+                    }
+                    words.Append(character == '\\' ? ReadEscaped() : character);
+                }
+                throw Error("A text has no quote at its end");
+            }
+
+            /// <summary>Leaves the position at the last character of it.</summary>
+            private char ReadEscaped()
+            {
+                position++;
+                char character = position < text.Length ? text[position] : throw Error("The file ends in a text");
+                switch (character)
+                {
+                    case 'n':
+                        return '\n';
+                    case 'r':
+                        return '\r';
+                    case 't':
+                        return '\t';
+                    case 'b':
+                        return '\b';
+                    case 'f':
+                        return '\f';
+                    case 'u' when position + 4 < text.Length && int.TryParse(text.Substring(position + 1, 4), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int code):
+                        position += 4;
+                        return (char)code;
+                    default:
+                        return character;
+                }
+            }
+
+            private object ReadWord()
+            {
+                int start = position;
+                while (position < text.Length && !char.IsWhiteSpace(text[position]) && Punctuation.IndexOf(text[position]) < 0 && !IsComment())
+                {
+                    position++;
+                }
+
+                string word = text.Substring(start, position - start);
+                switch (word.ToLowerInvariant())
+                {
+                    case "":
+                        throw Error("A value is missing");
+                    case "null":
+                        return null;
+                    case "true":
+                        return true;
+                    case "false":
+                        return false;
+                }
+                if (int.TryParse(word, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int whole))
+                {
+                    return whole;
+                }
+                return double.TryParse(word, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) ? (object)number : throw Error($"{word} needs quotes around it");
+            }
+
+            /// <summary>The next character that means something.</summary>
+            private char Peek()
+            {
+                SkipBlanks();
+                return position < text.Length ? text[position] : throw Error("It ends too early. A bracket may be missing");
+            }
+
+            private void SkipBlanks()
+            {
+                while (position < text.Length)
+                {
+                    if (IsComment())
+                    {
+                        string end = text[position + 1] == '/' ? "\n" : "*/";
+                        int found = text.IndexOf(end, position + 2, StringComparison.Ordinal);
+                        position = found < 0 ? text.Length : found + end.Length;
+                    }
+                    else if (char.IsWhiteSpace(text[position]) || text[position] == '\uFEFF')
+                    {
+                        position++;
+                    }
+                    else
+                    {
+                        return;
+                    }
+                }
+            }
+
+            private bool IsComment() => text[position] == '/' && position + 1 < text.Length && (text[position + 1] == '/' || text[position + 1] == '*');
+
+            private FormatException Error(string problem) => new FormatException($"{problem} (line {text.Take(position).Count(a => a == '\n') + 1})");
         }
     }
 }

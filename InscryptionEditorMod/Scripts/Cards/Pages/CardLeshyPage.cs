@@ -5,7 +5,7 @@ using InscryptionEditorMod.Pages;
 namespace InscryptionEditorMod.Cards.Pages
 {
     /// <summary>
-    /// What Leshy says about the card. What a talking card says itself is on the page Lines.
+    /// What Leshy says about the card.
     /// </summary>
     public class CardLeshyPage : LeshyPage<CardDocument>
     {

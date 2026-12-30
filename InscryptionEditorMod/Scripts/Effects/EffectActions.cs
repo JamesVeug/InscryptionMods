@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using JLPlugin.Data;
+using InscryptionEditorMod.Editing;
 
 namespace InscryptionEditorMod.Effects
 {
@@ -28,6 +28,17 @@ namespace InscryptionEditorMod.Effects
     {
         private const string ActionOrder = "actionOrder";
 
+        // Enough for seven kinds of actions in one part
+        private const int MaxOrders = 40000;
+
+        /// <summary>
+        /// The order that JSONLoader starts with. It changes its own list whenever a sigil has another order, so that can't be used here.
+        /// </summary>
+        private static readonly string[] UsualOrder =
+        {
+            "chooseSlots", "showMessage", "gainCurrency", "dealScaleDamage", "drawCards", "placeCards", "transformCards", "changeAppearance", "buffCards", "moveCards", "damageSlots", "attackSlots", "customActions"
+        };
+
         public static List<EffectAction> GetActions(Dictionary<string, object> behaviour)
         {
             return GetKinds(behaviour).SelectMany(a => GetActions(behaviour, a)).ToList();
@@ -49,7 +60,62 @@ namespace InscryptionEditorMod.Effects
 
         private static List<string> GetOrder(Dictionary<string, object> behaviour)
         {
-            return AConfigilData.GetActionOrder(behaviour.GetList(ActionOrder)?.Select(JsonTree.ToText).ToList());
+            List<string> order = UsualOrder.ToList();
+            List<string> wanted = (behaviour.GetList(ActionOrder) ?? new List<object>()).Select(JsonTree.ToText).ToList();
+            for (int i = 1; i < wanted.Count; i++)
+            {
+                PutBefore(order, wanted[i - 1], wanted[i]);
+            }
+            return order;
+        }
+
+        /// <summary>
+        /// JSONLoader does not take over actionOrder as it is. It goes through it, and puts each action right in front of the next one if it comes later.
+        /// </summary>
+        private static void PutBefore(List<string> order, string action, string next)
+        {
+            if (order.Contains(next) && order.IndexOf(action) > order.IndexOf(next))
+            {
+                order.Remove(action);
+                order.Insert(order.IndexOf(next), action);
+            }
+        }
+
+        /// <summary>
+        /// Finds the shortest actionOrder that gives this order. An action can be in there more than once.
+        /// </summary>
+        /// <returns>Null if the usual order has them like that.</returns>
+        private static List<string> FindActionOrder(List<string> wanted)
+        {
+            List<string> usual = UsualOrder.Where(wanted.Contains).ToList();
+            if (usual.SequenceEqual(wanted))
+            {
+                return null;
+            }
+
+            Queue<(List<string> Order, List<string> Steps)> open = new Queue<(List<string>, List<string>)>(wanted.Select(a => (usual, new List<string> { a })));
+            HashSet<string> seen = new HashSet<string>();
+            while (open.Count > 0 && seen.Count < MaxOrders)
+            {
+                (List<string> order, List<string> steps) = open.Dequeue();
+                string last = steps[steps.Count - 1];
+                foreach (string next in wanted.Where(a => a != last))
+                {
+                    List<string> changed = order.ToList();
+                    PutBefore(changed, last, next);
+                    if (!seen.Add(string.Join(",", changed.Append(next))))
+                    {
+                        continue;
+                    }
+                    List<string> path = steps.Append(next).ToList();
+                    if (changed.SequenceEqual(wanted))
+                    {
+                        return path;
+                    }
+                    open.Enqueue((changed, path));
+                }
+            }
+            return wanted;
         }
 
         /// <summary>Whether a part can have only one of these, and has it.</summary>
@@ -109,7 +175,7 @@ namespace InscryptionEditorMod.Effects
             }
             kinds.RemoveAt(place);
             kinds.Insert(place + direction, action.Name);
-            behaviour.Set(ActionOrder, kinds.Cast<object>().ToList());
+            behaviour.Set(ActionOrder, FindActionOrder(kinds)?.Cast<object>().ToList());
             return true;
         }
     }

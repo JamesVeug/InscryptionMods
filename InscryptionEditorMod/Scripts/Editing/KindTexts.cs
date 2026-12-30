@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using DiskCardGame;
 using InscryptionAPI.Card;
-using JLPlugin.Data;
 using UnityEngine;
 
 namespace InscryptionEditorMod.Editing
@@ -40,25 +39,18 @@ namespace InscryptionEditorMod.Editing
 
         public static string Describe(Tribe tribe, bool modded)
         {
-            TribeList.TribeInfo info = TribeList.FromTribe(tribe);
-            string text = (info.appearInTotemChoices == false ? "Its totem top is never offered. " : "Totems for this tribe give the card their sigil. ")
-                + (info.appearInTribeChoices ? "The card can also come from a choice between tribes." : "A choice between tribes never offers this one.")
+            bool offered = modded ? TribeManager.GetCustomTribeInfo(tribe)?.tribeChoice == true : tribe != Tribe.Squirrel;
+            string text = "Totems for this tribe give the card their sigil. " + (offered ? "The card can also come from a choice between tribes." : "A choice between tribes never offers this one.")
                 + (tribe == Tribe.Insect ? " The boulders of the Prospector hide insects." : string.Empty);
             return AddCards(text, a => a.IsOfTribe(tribe));
         }
 
-        public static string GetName(Tribe tribe, bool modded)
-        {
-            string name = modded ? FindInfo(tribe)?.displayedName : null;
-            return string.IsNullOrEmpty(name) ? Names.WithoutGuid(RegionSerializeInfo.EnumToString(tribe)) : name;
-        }
+        public static string GetName(Tribe tribe, bool modded) => modded ? TribeManager.GetCustomTribeInfo(tribe)?.name ?? Names.WithoutGuid(Names.OfEnum(tribe)) : tribe.ToString();
 
         public static Sprite GetIcon(Tribe tribe, bool modded)
         {
-            return modded ? FindInfo(tribe)?.icon : ResourceBank.Get<Sprite>("Art/Cards/TribeIcons/tribeicon_" + tribe.ToString().ToLowerInvariant());
+            return modded ? TribeManager.GetCustomTribeInfo(tribe)?.icon : ResourceBank.Get<Sprite>("Art/Cards/TribeIcons/tribeicon_" + tribe.ToString().ToLowerInvariant());
         }
-
-        private static TribeInfo FindInfo(Tribe tribe) => TribeManager.AllModdedTribes.FirstOrDefault(a => a.tribe == tribe);
 
         private static string AddCards(string text, Predicate<CardInfo> has)
         {

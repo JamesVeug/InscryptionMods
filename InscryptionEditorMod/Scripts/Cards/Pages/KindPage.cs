@@ -26,7 +26,7 @@ namespace InscryptionEditorMod.Cards.Pages
             content.Toggle("Giant card", () => CardRules.IsGiant(Info), a => CardRules.SetGiant(Info, a), Refresh.Contents, "One card over Leshy's whole side of the board, like The Moon");
             if (CardRules.IsGiant(Info))
             {
-                content.Note("Only Leshy can play it, in his first slot, so it is not offered and costs nothing. It has no place for tribes and decals. Without Omni Strike it only attacks the first slot.");
+                content.Note("Only Leshy can play it, in his first slot, so it is not offered and costs nothing. It has no place for tribes and decals. Without Omni Strike it only attacks the first slot. The game does not show its portrait yet: that needs a newer API. It is kept in the file.");
             }
             else if (CardRules.IsPartlyGiant(Info))
             {

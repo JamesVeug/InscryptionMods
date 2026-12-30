@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DiskCardGame;
-using JLPlugin;
+using HarmonyLib;
+using InscryptionEditorMod.Editing;
 using JLPlugin.Data;
 using UnityEngine;
 
@@ -15,18 +16,20 @@ namespace InscryptionEditorMod.Effects.Testing
     }
 
     /// <summary>
-    /// Everything that JSONLoader does with the sigil or item that is tried, in words.
+    /// What happens to the sigil or item that is tried, in words. JSONLoader does not say which actions it skips, so only the moments are in here.
     /// </summary>
+    [HarmonyPatch]
     internal class SandboxLog
     {
         private const int MaxLines = 400;
 
         private static readonly Color CauseColor = new Color(1f, 0.85f, 0.6f);
         private static readonly Color TriggerColor = Color.white;
-        private static readonly Color ActionColor = new Color(0.65f, 0.95f, 0.65f);
-        private static readonly Color SkippedColor = new Color(1f, 0.75f, 0.35f);
-        private static readonly Color ExpressionColor = new Color(0.75f, 0.75f, 0.75f);
+        private static readonly Color RemarkColor = new Color(0.75f, 0.75f, 0.75f);
         private static readonly Color ErrorColor = new Color(1f, 0.45f, 0.4f);
+
+        /// <summary>The one that listens, or null.</summary>
+        private static SandboxLog current;
 
         private readonly EffectOwner owner;
         private readonly List<AbilityBehaviourData> behaviours;
@@ -46,50 +49,37 @@ namespace InscryptionEditorMod.Effects.Testing
             this.behaviours = behaviours ?? new List<AbilityBehaviourData>();
         }
 
-        public void Start() => ConfigilLog.Logged += OnLogged;
+        public void Start() => current = this;
 
-        public void Stop() => ConfigilLog.Logged -= OnLogged;
+        public void Stop() => current = null;
 
         public void AddCause(string text) => Add(text, CauseColor);
 
-        public void AddRemark(string text) => Add(text, ExpressionColor);
+        public void AddRemark(string text) => Add(text, RemarkColor);
 
         public void AddProblem(string text) => Add(text, ErrorColor);
 
-        private void OnLogged(ConfigilLogEntry entry)
+        /// <summary>
+        /// JSONLoader comes here once a moment and its condition are right.
+        /// </summary>
+        [HarmonyPatch(typeof(AConfigilData), nameof(AConfigilData.RunActions))]
+        [HarmonyPrefix]
+        private static void BeforeActions(AbilityBehaviourData abilitydata)
         {
-            if (entry.Quiet || entry.Behaviour != null && !behaviours.Exists(a => a.trigger == entry.Behaviour.trigger))
+            if (current != null && current.behaviours.Exists(a => a.trigger == abilitydata.trigger))
             {
-                return;
-            }
-
-            switch (entry.Kind)
-            {
-                case ConfigilLogKind.Trigger:
-                    Triggers++;
-                    Add($"  When {owner.Triggers.Describe(entry.Subject)}{DescribeCard(entry.Result)}", TriggerColor);
-                    break;
-                case ConfigilLogKind.ConditionFailed:
-                    Add($"  Not when {owner.Triggers.Describe(entry.Subject)}{DescribeCard(entry.Result)}: {GetCondition(entry.Subject)} is not true", SkippedColor);
-                    break;
-                case ConfigilLogKind.Action:
-                    Add($"    {owner.Guide.GetAction(entry.Subject).Label}", ActionColor);
-                    break;
-                case ConfigilLogKind.Skipped:
-                    Add($"    Skipped: {owner.Guide.GetAction(entry.Subject).Label}. Only if {entry.Result}", SkippedColor);
-                    break;
-                case ConfigilLogKind.Expression:
-                    Add($"      {entry.Subject} = {entry.Result ?? "null"}", ExpressionColor);
-                    break;
-                case ConfigilLogKind.Error:
-                    Add($"  {entry.Subject}", ErrorColor);
-                    break;
+                current.AddTrigger(abilitydata);
             }
         }
 
-        private string GetCondition(string trigger) => !owner.HasCard ? "Happens" : trigger == EffectTriggers.Activate ? "Only if" : "For";
-
-        private static string DescribeCard(string card) => string.IsNullOrEmpty(card) ? string.Empty : $" ({card})";
+        private void AddTrigger(AbilityBehaviourData behaviour)
+        {
+            Triggers++;
+            object card = null;
+            behaviour.generatedVariables?.TryGetValue("TriggerCard", out card);
+            string name = card is PlayableCard playable && playable != null ? $" ({GameLists.GetCardName(playable.Info)})" : string.Empty;
+            Add($"  When {owner.Triggers.Describe(behaviour.trigger?.triggerType)}{name}", TriggerColor);
+        }
 
         private void Add(string text, Color color)
         {

@@ -5,7 +5,6 @@ using System.Linq;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Effects;
-using JLPlugin.Data;
 
 namespace InscryptionEditorMod.Sigils
 {
@@ -88,7 +87,7 @@ namespace InscryptionEditorMod.Sigils
         /// </summary>
         public static void Register(string path)
         {
-            SigilData.Register(SigilData.FromFile(path), Path.GetDirectoryName(path));
+            SigilLoading.Register(path);
             GameLists.ForgetSigils();
         }
     }

@@ -33,7 +33,7 @@ There are no tests and no linter. A change is checked in the game.
 | `E:\Git\InscryptionMCP` | Starts a test copy of the game with its own save and plays it. Tools from Git Bash: `scripts/mcp.sh <tool> '<json>'`. Read its `README.md` first |
 | `E:\Git\InscryptionMCP\Decompiled\Assembly-CSharp` | The game's code, one file per type. Copyrighted: read it, never copy it into this repository |
 | `E:\Git\InscryptionAPI` | The API's source. Mods build against the released DLL in the profile. Fixes of the game that any mod could need go here |
-| `E:\Git\InscryptionJSONLoader` | James's fork of JSONLoader. The editor needs its branch `james/extended`. Only for what JSONLoader files need: fixes of the game itself go in the API |
+| `E:\Git\InscryptionJSONLoader` | James's fork of JSONLoader. The editor on `james/editor-all` needs its branch `james/extended`; on `james/editor-release` it runs on the released API and JSONLoader. Only for what JSONLoader files need: fixes of the game itself go in the API |
 | `E:\Git\InscryptionStarCraftMods` | James's StarCraft mods. `InscyptionZergMod` has the region Char |
 
 ## Testing in the game
@@ -45,4 +45,4 @@ There are no tests and no linter. A change is checked in the game.
 
 ## Regions
 
-A region is a JSONLoader file, `<name>_region.jldr2`, with its pictures next to it. The skills `region-open`, `region-create`, `region-edit` and `region-save` make and change them in the running game. Use those rather than writing the file by hand: sizes of props differ a hundredfold and only show on the map.
+A region is a JSONLoader file, `<name>_region.jldr2`, with its pictures next to it. The skills `region-open`, `region-create`, `region-edit` and `region-save` make and change them in the running game, with the editor of `james/editor-all`. Use those rather than writing the file by hand: sizes of props differ a hundredfold and only show on the map.

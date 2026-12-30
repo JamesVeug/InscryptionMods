@@ -41,17 +41,6 @@ namespace InscryptionEditorMod.Tribes
 
         public override Dictionary<string, object> Set(Dictionary<string, object> sent)
         {
-            // Until it is saved the id goes along with the name, as in the book
-            string titleKey = sent.Keys.FirstOrDefault(a => SameName(a, nameof(TribeList.TribeInfo.displayedName)));
-            if (titleKey != null && !Document.HasFixedName && !sent.Keys.Any(a => SameName(a, NameField)))
-            {
-                string id = Document.ToValidName(sent[titleKey] as string ?? "");
-                if (Document.CheckNewName(id) == null)
-                {
-                    sent = new Dictionary<string, object>(sent) { [NameField] = id };
-                }
-            }
-
             string key = sent.Keys.FirstOrDefault(a => SameName(a, CardsField));
             if (key == null)
             {

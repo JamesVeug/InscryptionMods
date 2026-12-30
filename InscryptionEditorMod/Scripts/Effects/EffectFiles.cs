@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using BepInEx;
 using InscryptionEditorMod.Editing;
-using TinyJson;
+using JLPlugin.Data;
 
 namespace InscryptionEditorMod.Effects
 {
@@ -30,11 +30,11 @@ namespace InscryptionEditorMod.Effects
     internal static class EffectFiles
     {
         /// <summary>
-        /// Everything that is in the file. JSONLoader's own reader is used, because it allows more than others, like comments.
+        /// Everything that is in the file.
         /// </summary>
         public static Dictionary<string, object> Read(string path)
         {
-            return path.FromFilePath<object>() as Dictionary<string, object> ?? throw new FormatException("It is not valid JSON. A comma or a bracket may be missing");
+            return JsonTree.Read(File.ReadAllText(path)) as Dictionary<string, object> ?? throw new FormatException("It has no { } around it");
         }
 
         /// <summary>
@@ -93,6 +93,20 @@ namespace InscryptionEditorMod.Effects
             }
             string path = Path.Combine(folder, file);
             return File.Exists(path) ? path : Directory.GetFiles(Paths.PluginPath, Path.GetFileName(file), SearchOption.AllDirectories).FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Gives the pictures of actions their whole path when they are next to the file. JSONLoader only looks in the folder of the mods.
+        /// A decal is known by that text, so the action that takes it away gets the same one.
+        /// </summary>
+        public static void FindActionPictures(List<AbilityBehaviourData> behaviours, string folder)
+        {
+            foreach (changeAppearance action in (behaviours ?? new List<AbilityBehaviourData>()).Where(a => a?.changeAppearance != null).SelectMany(a => a.changeAppearance).Where(a => a != null))
+            {
+                action.changePortrait = EditorStorage.FindNextTo(folder, action.changePortrait);
+                action.addDecals = action.addDecals?.Select(a => EditorStorage.FindNextTo(folder, a)).ToList();
+                action.removeDecals = action.removeDecals?.Select(a => EditorStorage.FindNextTo(folder, a)).ToList();
+            }
         }
 
         /// <summary>JSONLoader takes its own GUID for a file without one.</summary>

@@ -29,19 +29,6 @@ namespace InscryptionEditorMod.Session
     }
 
     /// <summary>
-    /// The map shows the region that is being edited.
-    /// </summary>
-    [HarmonyPatch(typeof(RunState), nameof(RunState.CurrentMapRegion), MethodType.Getter)]
-    internal static class RunState_CurrentMapRegion
-    {
-        [HarmonyPriority(Priority.Last)]
-        private static void Postfix(ref RegionData __result)
-        {
-            __result = EditorSession.TableRegion ?? __result;
-        }
-    }
-
-    /// <summary>
     /// The keyboard belongs to the editor, except during a test. Without this, typing would turn the camera, stand up from the table or open the menu.
     /// </summary>
     [HarmonyPatch]

@@ -2,13 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using DiskCardGame;
 using InscryptionAPI.Saves;
-using InscryptionEditorMod.Bosses;
 using InscryptionEditorMod.Cards;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Encounters;
 using InscryptionEditorMod.Items;
-using InscryptionEditorMod.Masks;
-using InscryptionEditorMod.Regions;
 using InscryptionEditorMod.Sigils;
 using InscryptionEditorMod.StarterDecks;
 using InscryptionEditorMod.Testing;
@@ -49,9 +46,6 @@ namespace InscryptionEditorMod.Session
         /// <summary>What is being edited. Null on the contents page.</summary>
         public static EditorDocument Document => Current?.Document;
 
-        /// <summary>The region on the table while the editor has one. During a test it is the game's own.</summary>
-        internal static RegionData TableRegion => Active && !TestBench.Playing ? OnTable.TableRegion ?? Types[0].TableRegion : null;
-
         internal static void Initialize()
         {
             SceneManager.sceneLoaded += OnSceneLoaded;
@@ -71,7 +65,7 @@ namespace InscryptionEditorMod.Session
             returnScene = SceneLoader.ActiveSceneName;
             Active = true;
             TableLost = false;
-            Types = new List<EditorType> { new RegionEditor(), new CardEditor(), new SigilEditor(), new TribeEditor(), new StarterDeckEditor(), new EncounterEditor(), new ItemEditor(), new MaskEditor(), new BossEditor() };
+            Types = new List<EditorType> { new CardEditor(), new SigilEditor(), new TribeEditor(), new StarterDeckEditor(), new EncounterEditor(), new ItemEditor() };
             Types[0].CreateNew();
             LoadTable();
         }

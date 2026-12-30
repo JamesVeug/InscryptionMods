@@ -58,8 +58,8 @@ namespace InscryptionEditorMod.Effects
         private const string Condition = "runOnCondition";
         private const string NotPicked = "Not picked yet";
 
-        /// <summary>These change what the card itself does all the time.</summary>
-        private static readonly string[] ActionsOfACard = { "extraAttacks", "getStatValues" };
+        /// <summary>These change what the card itself does all the time. The released JSONLoader looks for the slot of that card when the player has to pick one.</summary>
+        private static readonly string[] ActionsOfACard = { "extraAttacks", "getStatValues", "chooseSlots" };
 
         /// <summary>These take something from the card itself, or change its icon.</summary>
         private static readonly string[] FieldsOfACard = { "card.retainMods", "strafeData.flipSigil" };
@@ -117,7 +117,7 @@ namespace InscryptionEditorMod.Effects
             {
                 Label = "Put a card on the board", Details = "In any slot, on either side. In a slot that is taken it does nothing, unless the card there may be replaced.",
                 Create = () => With("card", EffectPresets.Node("name", "Squirrel"), "slot", GetSlot(hasCard ? "The slot to its right" : "A random empty slot of yours")),
-                SetTarget = (a, variables) => SetSlot(a, "slot", variables, "The slot the player picked", null), Summarize = a => $"Put {DescribeCard(a)}: {DescribeSlot(a, "slot", "no slot")}"
+                Summarize = a => $"Put {DescribeCard(a)}: {DescribeSlot(a, "slot", "no slot")}"
             },
             ["transformCards"] = new EffectActionGuide
             {
@@ -128,7 +128,7 @@ namespace InscryptionEditorMod.Effects
             {
                 Label = "Damage a slot", Details = "Hurts the card there. If the slot is empty, the damage goes to the scale.",
                 Create = () => With("slot", GetSlot(hasCard ? "The slot across from it" : "A random card of Leshy's"), "damage", "1"),
-                SetTarget = (a, variables) => SetSlot(a, "slot", variables, "The slot the player picked", "The slot of each card"),
+                SetTarget = (a, variables) => SetSlot(a, "slot", variables, "The slot of each card"),
                 Summarize = a => $"{DescribeValue(numbers, a.GetText("damage"), "No")} damage: {DescribeSlot(a, "slot", hasCard ? "its own slot" : "no slot")}"
             },
             ["attackSlots"] = new EffectActionGuide
@@ -137,8 +137,8 @@ namespace InscryptionEditorMod.Effects
                 Create = () => hasCard ? With("victimSlot", GetSlot("The slot across from it")) : new Dictionary<string, object>(),
                 SetTarget = (a, variables) =>
                 {
-                    SetSlot(a, "attackerSlot", variables, "The slot the player picked", "The slot of each card");
-                    SetSlot(a, "victimSlot", variables, "The slot across from the picked one", "The slot across from each card");
+                    SetSlot(a, "attackerSlot", variables, "The slot of each card");
+                    SetSlot(a, "victimSlot", variables, "The slot across from each card");
                 },
                 Summarize = a => $"Attack: {DescribeSlot(a, "victimSlot", "no slot")}"
             },
@@ -157,7 +157,7 @@ namespace InscryptionEditorMod.Effects
             {
                 Label = "Move a card", Details = "To any slot, also on the other side, or one step along the board like the sigil Sprinter.",
                 Create = () => With("strafe", EffectPresets.Node("direction", hasCard ? "normal" : "right")),
-                SetTarget = (a, variables) => SetSlot(a, "moveFromSlot", variables, "The slot the player picked", "The slot of each card"), Summarize = DescribeMove
+                SetTarget = (a, variables) => SetSlot(a, "moveFromSlot", variables, "The slot of each card"), Summarize = DescribeMove
             },
             ["gainCurrency"] = new EffectActionGuide
             {
@@ -200,7 +200,7 @@ namespace InscryptionEditorMod.Effects
         }
 
         /// <summary>
-        /// What a new action starts with. Without a card that has the effect, it is about what the player picks if there is such a thing.
+        /// What a new action starts with. Without a card that has the effect, it is about each card that it happens for, if there are any.
         /// </summary>
         /// <param name="variables">What expressions can use there.</param>
         public Dictionary<string, object> CreateAction(string action, HashSet<string> variables)
@@ -223,12 +223,11 @@ namespace InscryptionEditorMod.Effects
             }
         }
 
-        private void SetSlot(Dictionary<string, object> node, string field, HashSet<string> variables, string picked, string each)
+        private void SetSlot(Dictionary<string, object> node, string field, HashSet<string> variables, string each)
         {
-            string label = variables.Contains("ChosenSlot(1)") ? picked : variables.Contains("TriggerCard") ? each : null;
-            if (label != null)
+            if (variables.Contains("TriggerCard"))
             {
-                node.Set(field, GetSlot(label));
+                node.Set(field, GetSlot(each));
             }
         }
 
@@ -293,7 +292,7 @@ namespace InscryptionEditorMod.Effects
                 ["damageSlots.slot"] = new EffectFieldGuide { Label = "Where", Empty = hasCard ? "Its own slot" : NotPicked, Presets = slots, Hint = slotField.Hint },
                 ["damageSlots.damageSource"] = new EffectFieldGuide { Label = "Dealt by", Empty = hasCard ? "This card" : "No card", Presets = hasCard ? EffectPresets.DamageSources : CardlessPresets.DamageSources, Hint = "Sigils that react to a hit, like Sharp Quills, look at this card" },
 
-                ["attackSlots.attackerSlot"] = new EffectFieldGuide { Label = "Who attacks", Empty = thisCard, Presets = slots, Hint = "The slot of the card that attacks" },
+                ["attackSlots.attackerSlot"] = new EffectFieldGuide { Label = "Who attacks", Empty = thisCard, Presets = hasCard ? slots : CardlessPresets.AttackerSlots, Hint = "The slot of the card that attacks" },
                 ["attackSlots.victimSlot"] = new EffectFieldGuide { Label = "Attacks", Empty = slotField.Empty, Presets = slots, Hint = slotField.Hint },
                 ["extraAttacks.attackingSlot"] = new EffectFieldGuide { Label = "Who attacks", Empty = thisCard, Presets = slots, Hint = "The slot of the card that attacks" },
                 ["extraAttacks.slotsToAttack"] = new EffectFieldGuide { Label = "Attacked slots", Presets = slots, Hint = "All slots it attacks. Add the one across to keep it" },
@@ -308,8 +307,8 @@ namespace InscryptionEditorMod.Effects
 
                 ["gainCurrency.bones"] = new EffectFieldGuide { Label = "Bones", Empty = "None", Presets = numbers, Hint = "Below 0 takes them away" },
                 ["gainCurrency.energy"] = new EffectFieldGuide { Label = "Energy", Empty = "None", Presets = numbers, Hint = "Never more than there is room for" },
-                ["gainCurrency.maxEnergy"] = new EffectFieldGuide { Label = "Room for energy", Empty = "None", Presets = numbers, Hint = "How much energy fits, up to 6. Below 0 takes room away" },
-                ["gainCurrency.foils"] = new EffectFieldGuide { Label = "Teeth", Empty = "None", Presets = numbers, Hint = "Money for the Trapper. Below 0 takes them away" },
+                ["gainCurrency.maxEnergy"] = new EffectFieldGuide { Label = "Room for energy", Empty = "None", Presets = numbers, Hint = "How much energy fits, up to 6. Room can only be added" },
+                ["gainCurrency.foils"] = new EffectFieldGuide { Label = "Teeth", Empty = "None", Presets = numbers, Hint = "Money for the Trapper. They can only be given" },
 
                 ["messageData.message"] = new EffectFieldGuide { Label = "Text", Empty = "Nothing", Hint = "Can have expressions in it, like: " + (hasCard ? "That did ([DamageAmount]) damage" : "You have ([BoneAmount]) bones") },
                 ["messageData.length"] = new EffectFieldGuide { Label = "Seconds", Empty = "2", Presets = new[] { "1", "2", "3", "5" }.Select(a => new EffectPreset(a, a)).ToArray(), Hint = "How long it stays" },

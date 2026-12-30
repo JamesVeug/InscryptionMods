@@ -39,6 +39,20 @@ namespace InscryptionEditorMod.Editing
         }
 
         /// <summary>
+        /// The path of a file that a mod has next to its .jldr2 file. JSONLoader looks up any other by its name in the folders of all mods.
+        /// </summary>
+        public static string FindNextTo(string directory, string file)
+        {
+            // A mistake in a file can leave line breaks or quotes in the name, and Path.Combine stops at those
+            if (string.IsNullOrEmpty(file) || file.StartsWith("base64:") || file.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
+            {
+                return file;
+            }
+            string path = Path.Combine(directory, file);
+            return File.Exists(path) ? path : file;
+        }
+
+        /// <summary>
         /// Everything in the import folder, and what is in the folder of the document itself.
         /// </summary>
         public static IEnumerable<string> GetFiles(string ownFolder)

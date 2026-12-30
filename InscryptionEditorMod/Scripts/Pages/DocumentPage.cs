@@ -11,7 +11,7 @@ namespace InscryptionEditorMod.Pages
     /// </summary>
     public abstract class DocumentPage<TDocument> : BookPage<TDocument> where TDocument : EditorDocument
     {
-        /// <summary>What one of these is called in a sentence, for example "region".</summary>
+        /// <summary>What one of these is called in a sentence, for example "card".</summary>
         protected abstract string Noun { get; }
 
         /// <summary>What a new one starts as.</summary>

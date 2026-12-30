@@ -82,7 +82,7 @@ namespace InscryptionEditorMod.Items
             foreach (ConsumableItemData item in items.Values.Where(a => !withFile.Contains(a.name) && !(IsOpen && a.name == Current.Name)).OrderBy(a => GameLists.GetItemName(a.name)))
             {
                 string label = GameLists.GetItemName(item.name);
-                bool isBottle = JLPlugin.Data.ItemData.GetBottledCard(item) != null;
+                bool isBottle = ItemLoading.GetBottledCard(item) != null;
                 bool isModded = InscryptionAPI.Items.ConsumableItemManager.NewConsumableItemDatas.Contains(item);
                 options.Add(new PickerOption(item.name, isBottle ? label : $"{label} (text and icon)", isBottle ? item.name : CodeHint, () => item.rulebookSprite)
                 {

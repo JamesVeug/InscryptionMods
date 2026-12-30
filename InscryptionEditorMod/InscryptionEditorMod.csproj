@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <Description>In-game editor for Inscryption: cards, sigils, tribes, starter decks, encounters, items, masks, bosses and regions. Saves them as JSONLoader files</Description>
+    <Description>In-game editor for Inscryption: cards, sigils, tribes, starter decks, encounters and items. Saves them as JSONLoader files</Description>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <IsPackable>false</IsPackable>
@@ -10,16 +10,23 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
-  <!-- DLLs are referenced from where they are installed: the API from the Thunderstore Mod Manager profile, the rest from the game.
+  <!-- DLLs are referenced from where they are installed: the API and JSONLoader from the Thunderstore Mod Manager, the rest from the game.
        Override on the command line, e.g. `dotnet build -p:ThunderstoreProfile=MyProfile` or `-p:InscryptionDir=D:\Games\Inscryption` -->
   <PropertyGroup>
     <ThunderstoreProfile Condition="'$(ThunderstoreProfile)' == ''">Default</ThunderstoreProfile>
     <ThunderstoreProfileDir>$(APPDATA)\Thunderstore Mod Manager\DataFolder\Inscryption\profiles\$(ThunderstoreProfile)</ThunderstoreProfileDir>
     <InscryptionDir Condition="'$(InscryptionDir)' == ''">$(Registry:HKEY_CURRENT_USER\Software\Valve\Steam@SteamPath)\steamapps\common\Inscryption</InscryptionDir>
     <InscryptionManagedDir>$(InscryptionDir)\Inscryption_Data\Managed</InscryptionManagedDir>
-    <InscryptionApiDll>$(ThunderstoreProfileDir)\BepInEx\plugins\API_dev-API\InscryptionAPI.dll</InscryptionApiDll>
-    <!-- The editor needs the region support of JSONLoader 2.8.0. Until that is released it is referenced from its own repository -->
-    <JsonLoaderDll Condition="'$(JsonLoaderDll)' == ''">$(MSBuildProjectDirectory)\..\..\InscryptionJSONLoader\bin\Release\netframework4.7.2\JSONLoader.dll</JsonLoaderDll>
+
+    <!-- The versions that players get from Thunderstore, which are also in Plugin.cs and manifest.json. The mod manager keeps every version it has downloaded,
+         so these are used even if the profile has a development build. Without them the ones in the profile are used -->
+    <InscryptionApiVersion>2.24.1</InscryptionApiVersion>
+    <JsonLoaderVersion>2.7.2</JsonLoaderVersion>
+    <ThunderstoreCacheDir>$(APPDATA)\Thunderstore Mod Manager\DataFolder\Inscryption\cache</ThunderstoreCacheDir>
+    <InscryptionApiDll Condition="'$(InscryptionApiDll)' == ''">$(ThunderstoreCacheDir)\API_dev-API\$(InscryptionApiVersion)\plugins\InscryptionAPI.dll</InscryptionApiDll>
+    <InscryptionApiDll Condition="!Exists('$(InscryptionApiDll)')">$(ThunderstoreProfileDir)\BepInEx\plugins\API_dev-API\InscryptionAPI.dll</InscryptionApiDll>
+    <JsonLoaderDll Condition="'$(JsonLoaderDll)' == ''">$(ThunderstoreCacheDir)\MADH95Mods-JSONCardLoader\$(JsonLoaderVersion)\JSONLoader.dll</JsonLoaderDll>
+    <JsonLoaderDll Condition="!Exists('$(JsonLoaderDll)')">$(ThunderstoreProfileDir)\BepInEx\plugins\MADH95Mods-JSONCardLoader\JSONLoader.dll</JsonLoaderDll>
   </PropertyGroup>
 
   <ItemGroup>
@@ -33,10 +40,10 @@
     <Reference Include="Assembly-CSharp" Publicize="true" Private="false">
       <HintPath>$(InscryptionManagedDir)\Assembly-CSharp.dll</HintPath>
     </Reference>
-    <Reference Include="InscryptionAPI" Private="false">
+    <Reference Include="InscryptionAPI" Publicize="true" Private="false">
       <HintPath>$(InscryptionApiDll)</HintPath>
     </Reference>
-    <Reference Include="JSONLoader" Private="false">
+    <Reference Include="JSONLoader" Publicize="true" Private="false">
       <HintPath>$(JsonLoaderDll)</HintPath>
     </Reference>
     <Reference Include="Sirenix.Serialization" Private="false">
@@ -55,9 +62,18 @@
     <EmbeddedResource Include="Scripts\Testing\Decks.json" />
   </ItemGroup>
 
+  <!-- JSONLoader and MonoMod both have the attribute that the publicizer uses. This leaves out the one of MonoMod. -->
+  <Target Name="HideMonoModAttribute" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferencePath Condition="'%(Filename)' == 'MonoMod.Utils'">
+        <Aliases>MonoModUtils</Aliases>
+      </ReferencePath>
+    </ItemGroup>
+  </Target>
+
   <Target Name="CheckApi" BeforeTargets="ResolveAssemblyReferences" Condition="'$(DesignTimeBuild)' != 'true'">
     <Error Condition="!Exists('$(InscryptionApiDll)')" Text="InscryptionAPI not found: $(InscryptionApiDll)" />
-    <Error Condition="!Exists('$(JsonLoaderDll)')" Text="JSONLoader not found: $(JsonLoaderDll). Build it first: dotnet build JSONLoader.csproj -c Release" />
+    <Error Condition="!Exists('$(JsonLoaderDll)')" Text="JSONLoader not found: $(JsonLoaderDll)" />
   </Target>
 
   <!-- Every successful build:

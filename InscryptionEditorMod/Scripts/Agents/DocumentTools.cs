@@ -1,12 +1,10 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Testing;
-using TinyJson;
 
 namespace InscryptionEditorMod.Agents
 {
@@ -27,9 +25,6 @@ namespace InscryptionEditorMod.Agents
         /// <returns>What is in the slot now.</returns>
         public abstract string SetPicture(AgentArguments arguments);
 
-        /// <returns>The names of the props in the file.</returns>
-        public virtual List<string> Import(string path) => throw new InvalidOperationException("Only a region has props of its own. Use editor_picture for a picture");
-
         public virtual void AddStatus(Dictionary<string, object> status)
         {
         }
@@ -44,11 +39,6 @@ namespace InscryptionEditorMod.Agents
         public virtual void SetTest(AgentArguments arguments, TestSetup setup)
         {
         }
-
-        /// <summary>
-        /// Lets what is on the table say something, until it is done.
-        /// </summary>
-        public virtual IEnumerator Talk(AgentArguments arguments) => throw new InvalidOperationException("Only a card can talk");
 
         public static string CheckFile(string path) => File.Exists(path) ? path : throw new ArgumentException($"There is no file {path}");
     }
@@ -84,11 +74,11 @@ namespace InscryptionEditorMod.Agents
             TValues values;
             try
             {
-                values = AgentJson.Write(sent).FromJson<TValues>();
+                values = JsonFile.FromTree<TValues>(sent);
             }
-            catch (FormatException)
+            catch (FormatException e)
             {
-                throw new ArgumentException($"One of these is a number, but was sent as something else: {string.Join(", ", changed.Select(a => a.Name))}");
+                throw new ArgumentException(e.Message);
             }
             FieldInfo empty = changed.Find(a => a.GetValue(values) == null);
             if (empty != null)
@@ -168,7 +158,7 @@ namespace InscryptionEditorMod.Agents
         {
             if (FileFields.Contains(name, StringComparer.OrdinalIgnoreCase))
             {
-                throw new ArgumentException($"{name} belongs to a file. Use editor_picture or editor_import");
+                throw new ArgumentException($"{name} belongs to a file. Use editor_picture");
             }
             return Fields.FirstOrDefault(a => SameName(a.Name, ToFieldName(name)))
                 ?? throw new ArgumentException($"There is no {name}. The fields are {string.Join(", ", Fields.Select(a => a.Name).Except(FileFields))}");

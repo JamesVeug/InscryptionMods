@@ -34,11 +34,11 @@ namespace InscryptionEditorMod.StarterDecks.Pages
             Book.Show(new Picker
             {
                 Title = "Icon of a deck",
-                Options = StarterDeckManager.AllStarterDecks.Where(a => a.Info.iconSprite != null)
+                Options = StarterDeckManager.AllDecks.Where(a => a.Info.iconSprite != null)
                     .Select(a => new PickerOption(a.Info.name, StarterDeckStorage.GetTitle(a), null, () => a.Info.iconSprite)).ToList(),
                 Pick = option =>
                 {
-                    Document.CopyIcon(StarterDeckManager.AllStarterDecks.Find(a => a.Info.name == option.Id));
+                    Document.CopyIcon(StarterDeckManager.AllDecks.Find(a => a.Info.name == option.Id));
                     Book.Rebuild();
                 }
             });

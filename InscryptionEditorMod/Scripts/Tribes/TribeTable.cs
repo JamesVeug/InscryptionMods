@@ -3,6 +3,7 @@ using DiskCardGame;
 using HarmonyLib;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Cards;
+using InscryptionEditorMod.Editing;
 using UnityEngine;
 
 namespace InscryptionEditorMod.Tribes
@@ -94,7 +95,7 @@ namespace InscryptionEditorMod.Tribes
         {
             // Never destroy this one: a clone of the game still shares its object with the original
             CardInfo card = CardLoader.GetCardByName(GetShownCard(document));
-            card.tribes = card.tribes.Where(a => RegionSerializeInfo.EnumToString(a) != document.Name).ToList();
+            card.tribes = card.tribes.Where(a => Names.OfEnum(a) != document.Name).ToList();
 
             // The tribe may not be in the game yet, so the card gets its icon and not the tribe itself
             PreviewIcon.Set(card, document.Icon?.Sprite);
@@ -107,7 +108,7 @@ namespace InscryptionEditorMod.Tribes
             largeBack.ShowBack(card, back, document.Info.appearInTribeChoices ? madeFrom : "never offered");
             smallBack.ShowBack(card, back);
 
-            totem.Show(document.Icon?.Texture, document.Info.appearInTotemChoices == true ? null : "never offered");
+            totem.Show(document.Icon?.Texture);
         }
 
         /// <summary>

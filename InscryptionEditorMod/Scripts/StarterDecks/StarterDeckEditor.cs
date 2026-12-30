@@ -117,7 +117,7 @@ namespace InscryptionEditorMod.StarterDecks
             StarterDeckManager.FullStarterDeck other = own ? null : StarterDeckStorage.Find(setup.Deck);
             IEnumerable<string> cards = own ? Current.Info.cards : other.CardNames;
             NewRun run = NewRun.Create(cards, Current.RunsGivenUp);
-            return new TestBattle { Deck = run.Deck, Items = run.Items, Title = own ? Current.Info.displayedName : StarterDeckStorage.GetTitle(other) };
+            return new TestBattle { Deck = run.Deck, Items = run.Items, Title = own ? Current.Name : StarterDeckStorage.GetTitle(other) };
         }
 
         public override void EndTest()
