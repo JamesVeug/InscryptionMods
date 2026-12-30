@@ -3,20 +3,29 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using DiskCardGame;
+using HarmonyLib;
 using InscryptionAPI.Card;
 using InscryptionEditorMod.Editing;
 using InscryptionEditorMod.Effects;
 using JLPlugin.Data;
 using JLPlugin.SigilCode;
 using TinyJson;
+using Object = UnityEngine.Object;
 
 namespace InscryptionEditorMod.Sigils
 {
     /// <summary>
     /// Puts sigils of files in the game while it runs, as often as they change. JSONLoader only loads them once, when the game starts.
     /// </summary>
+    [HarmonyPatch]
     internal static class SigilLoading
     {
+        private static bool changing;
+
+        /// <summary>What the editor made the API copy the last time.</summary>
+        private static List<AbilityInfo> copies = new List<AbilityInfo>();
+
         /// <summary>
         /// Adds the sigil of a file to the game, or replaces it if JSONLoader or the editor has added one with that GUID and name.
         /// </summary>
@@ -39,22 +48,51 @@ namespace InscryptionEditorMod.Sigils
             int specialIndex = SpecialTriggeredAbilityManager.NewSpecialTriggers.IndexOf(special);
             int iconIndex = StatIconManager.NewStatIcons.IndexOf(icon);
 
-            Unregister(guid, name);
-            data.GenerateNew();
+            Change(() =>
+            {
+                Remove(guid, name);
+                data.GenerateNew();
 
-            // Back in the same place, because the order of the sigils decides which ones a seed gives
-            MoveLast(AbilityManager.NewAbilities, a => a.Id == ability.Id, abilityIndex);
-            MoveLast(SpecialTriggeredAbilityManager.NewSpecialTriggers, a => a.Id == special.Id, specialIndex);
-            MoveLast(StatIconManager.NewStatIcons, a => a.Id == icon.Id, iconIndex);
-
-            // What is set after adding a sigil is only in the list that the game uses after this
-            AbilityManager.SyncAbilityList();
+                // Back in the same place, because the order of the sigils decides which ones a seed gives
+                MoveLast(AbilityManager.NewAbilities, a => a.Id == ability.Id, abilityIndex);
+                MoveLast(SpecialTriggeredAbilityManager.NewSpecialTriggers, a => a.Id == special.Id, specialIndex);
+                MoveLast(StatIconManager.NewStatIcons, a => a.Id == icon.Id, iconIndex);
+            });
         }
 
         /// <summary>
         /// Takes a sigil out of the game. One that is made in code stays.
         /// </summary>
-        public static void Unregister(string guid, string name)
+        public static void Unregister(string guid, string name) => Change(() => Remove(guid, name));
+
+        /// <summary>
+        /// The API copies all sigils each time that one is added, removed or moved, and Unity never lets go of the old copies. After some hundred changes
+        /// the table took a quarter of a minute to load. So they are copied once per change, and the copies of the last change are destroyed.
+        /// </summary>
+        private static void Change(Action change)
+        {
+            changing = true;
+            try
+            {
+                change();
+            }
+            finally
+            {
+                changing = false;
+                AbilityManager.SyncAbilityList();
+                foreach (AbilityInfo old in copies.Except(AbilityManager.AllAbilityInfos))
+                {
+                    Object.Destroy(old);
+                }
+                copies = AbilityManager.AllAbilityInfos.ToList();
+            }
+        }
+
+        [HarmonyPatch(typeof(AbilityManager), nameof(AbilityManager.SyncAbilityList))]
+        [HarmonyPrefix]
+        private static bool SyncAbilityList() => !changing;
+
+        private static void Remove(string guid, string name)
         {
             AbilityManager.FullAbility ability = FindAbility(guid, name);
             if (ability != null)

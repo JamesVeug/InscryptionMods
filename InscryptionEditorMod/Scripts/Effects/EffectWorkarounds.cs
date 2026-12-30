@@ -37,19 +37,36 @@ namespace InscryptionEditorMod.Effects
         {
             ["damageSlots"] = "slot",
             ["attackSlots"] = "attackerSlot",
-            ["moveCards"] = "moveFromSlot"
+            [MoveCards] = MoveFrom
         };
 
         /// <summary>
-        /// Cards and slots that may not be there, like the attacker of a card that died by an item. Without them an action would stop the battle with an error.
+        /// Cards and slots that may not be there, like the attacker of a card that died by an item. Without them an effect would stop the battle with an error.
         /// </summary>
-        private const string Unsure = @"\[((?:AttackerCard|VictimCard|TriggerCard|LastDrawnCard|SacrificeTargetCard|ChosenSlot\(\d+\))(?:\.Slot|\.Card)?)\b[^\]]*\]";
+        private const string Unsure = @"(?:AttackerCard|VictimCard|TriggerCard|LastDrawnCard|SacrificeTargetCard|ChosenSlot\(\d+\))(?:\.Slot|\.Card)?";
+
+        /// <summary>A card in the hand has none, but its sigils also hear the bell, cards that move and cards that are drawn.</summary>
+        private const string OwnSlotName = @"BaseCard\.Slot";
 
         private const string IsThere = "[{0}] != null && ";
 
-        private static readonly Regex UnsureValue = new Regex(Unsure.Replace(@"\b", @"(?![\w(])"));
-        private static readonly Regex UnsureCondition = new Regex(@"\bHas\w+\(\s*" + Unsure.Replace(@"\b", @"(?![\w(])"));
-        private static readonly Regex WrittenGuard = new Regex(@"^\((?:\[[\w().]+\] != null && )+(true|\(.*\))\)$", RegexOptions.Singleline);
+        private static readonly Regex UnsureValue = new Regex($@"\[({Unsure}(?![\w(])|{OwnSlotName}(?=\.))[^\]]*\]");
+
+        /// <summary>In a condition only what is asked about them: whether they are there is a condition too.</summary>
+        private static readonly Regex UnsureCondition = new Regex($@"\bHas\w+\(\s*\[({Unsure})(?![\w(])|\[({Unsure}|{OwnSlotName})\.(?!(?:Slot|Card)\])");
+
+        private static readonly Regex SlotValue = new Regex(@"^(\d+|true|false|\[RandomSlot\.Index\]|\(.*\))$");
+        private static readonly Regex WrittenGuard = new Regex(@"^\((?:\[([\w().]+)\] != null && )+(true|\(.*\))\)$", RegexOptions.Singleline);
+
+        private const string MoveCards = "moveCards";
+        private const string MoveFrom = "moveFromSlot";
+        private const string MoveTo = "moveToSlot";
+        private const string Replace = "replace";
+        private const string SlotIndex = "index";
+        private const string OnLeshysSide = "isOpponentSlot";
+
+        private static readonly Dictionary<string, object> OwnSlot = new Dictionary<string, object> { [SlotIndex] = "([BaseCard.Slot.Index])", [OnLeshysSide] = "([BaseCard.OpponentCard])" };
+        private static readonly Dictionary<string, object> RandomSlot = new Dictionary<string, object> { [SlotIndex] = "[RandomSlot.Index]", [OnLeshysSide] = "(![RandomSlot.IsPlayerSlot])" };
 
         /// <summary>
         /// The tree of a sigil or an item as it goes into the file.
@@ -62,9 +79,10 @@ namespace InscryptionEditorMod.Effects
             {
                 ChangeTexts(behaviour, AddNumbers);
                 AddSlotNumbers(behaviour);
+                ChangeMoves(behaviour, owner, AddOtherSlot);
                 foreach (Dictionary<string, object> action in GetActions(behaviour))
                 {
-                    AddGuard(action);
+                    AddGuard(action, RunOnCondition);
                 }
 
                 Dictionary<string, object> trigger = behaviour.GetObject(Trigger);
@@ -72,6 +90,10 @@ namespace InscryptionEditorMod.Effects
                 if (owner.HasCard && IsClick(behaviour) && !string.IsNullOrEmpty(condition) && !condition.Contains("[TriggerCard"))
                 {
                     trigger.Set(Condition, $"({OnlyThisCard}{condition})");
+                }
+                if (owner.HasCard && !IsClick(behaviour) && trigger != null)
+                {
+                    AddGuard(trigger, Condition);
                 }
                 if (!owner.HasCard)
                 {
@@ -109,6 +131,10 @@ namespace InscryptionEditorMod.Effects
                 {
                     trigger.Set(Condition, condition.Substring(OnlyThisCard.Length + 1, condition.Length - OnlyThisCard.Length - 2));
                 }
+                if (owner.HasCard && !IsClick(behaviour) && trigger != null)
+                {
+                    RemoveGuard(trigger, Condition);
+                }
                 if (!owner.HasCard)
                 {
                     foreach (Dictionary<string, object> action in GetActionsWithoutSlot(behaviour).Where(a => a.GetText(RunOnCondition) == Never))
@@ -118,8 +144,9 @@ namespace InscryptionEditorMod.Effects
                 }
                 foreach (Dictionary<string, object> action in GetActions(behaviour))
                 {
-                    RemoveGuard(action);
+                    RemoveGuard(action, RunOnCondition);
                 }
+                ChangeMoves(behaviour, owner, RemoveOtherSlot);
                 ChangeTexts(behaviour, RemoveNumbers);
             }
         }
@@ -131,37 +158,119 @@ namespace InscryptionEditorMod.Effects
                 .SelectMany(a => behaviour.Get(a.Name) is List<object> list ? list : new List<object> { behaviour.Get(a.Name) }).OfType<Dictionary<string, object>>().ToList();
         }
 
-        private static void AddGuard(Dictionary<string, object> action)
+        /// <param name="field">The condition that decides whether the rest of the node is used.</param>
+        private static void AddGuard(Dictionary<string, object> node, string field)
         {
-            string condition = action.GetText(RunOnCondition);
-            bool hasCondition = !string.IsNullOrEmpty(condition);
-            if (hasCondition && !(condition.StartsWith("(") && condition.EndsWith(")")))
+            string condition = node.GetText(field);
+            if (!string.IsNullOrEmpty(condition) && !(condition.StartsWith("(") && condition.EndsWith(")")))
             {
                 return;
             }
 
+            List<string> needed = GetUnsure(node, field, condition);
+            if (needed.Count > 0)
+            {
+                node.Set(field, $"({string.Concat(needed.Select(a => string.Format(IsThere, a)))}{(string.IsNullOrEmpty(condition) ? "true" : condition)})");
+            }
+        }
+
+        private static void RemoveGuard(Dictionary<string, object> node, string field)
+        {
+            Match match = WrittenGuard.Match(node.GetText(field) ?? string.Empty);
+            if (!match.Success)
+            {
+                return;
+            }
+
+            // The player can have written one too, about something that would not be guarded
+            string condition = match.Groups[2].Value == "true" ? null : match.Groups[2].Value;
+            List<string> needed = GetUnsure(node, field, condition);
+            if (match.Groups[1].Captures.Cast<Capture>().All(a => needed.Contains(a.Value)))
+            {
+                node.Set(field, condition);
+            }
+        }
+
+        /// <returns>What has to be there for this node, if its condition is this.</returns>
+        private static List<string> GetUnsure(Dictionary<string, object> node, string field, string condition)
+        {
             List<string> texts = new List<string>();
-            Dictionary<string, object> values = JsonTree.Copy(action);
-            values.Set(RunOnCondition, null);
+            Dictionary<string, object> values = JsonTree.Copy(node);
+            values.Set(field, null);
             ChangeTexts(values, a =>
             {
                 texts.Add(a);
                 return a;
             });
-            List<string> needed = texts.SelectMany(a => UnsureValue.Matches(a).Cast<Match>()).Concat(UnsureCondition.Matches(condition ?? string.Empty).Cast<Match>())
-                .Select(a => a.Groups[1].Value).Distinct().ToList();
-            if (needed.Count > 0)
+            condition ??= string.Empty;
+            IEnumerable<string> asked = UnsureCondition.Matches(condition).Cast<Match>().Select(a => a.Groups[1].Success ? a.Groups[1].Value : a.Groups[2].Value)
+                .Where(a => !condition.Contains($"[{a}] = null") && !condition.Contains($"[{a}] != null"));
+            return texts.SelectMany(a => UnsureValue.Matches(a).Cast<Match>()).Select(a => a.Groups[1].Value).Concat(asked).Distinct().ToList();
+        }
+
+        /// <summary>
+        /// JSONLoader takes away the card in the slot that a card moves to. If that is the card itself, the battle stops with an error. So its own slot
+        /// never counts: a random slot is another one, and nothing is replaced in a fixed one. With two random slots there is no way to tell.
+        /// </summary>
+        /// <param name="change">Gets the object, the field of its condition, and the condition that it is another slot.</param>
+        private static void ChangeMoves(Dictionary<string, object> behaviour, EffectOwner owner, Action<Dictionary<string, object>, string, string> change)
+        {
+            foreach (Dictionary<string, object> move in (behaviour.GetList(MoveCards) ?? new List<object>()).OfType<Dictionary<string, object>>())
             {
-                action.Set(RunOnCondition, $"({string.Concat(needed.Select(a => string.Format(IsThere, a)))}{(hasCondition ? condition : "true")})");
+                Dictionary<string, object> from = move.GetObject(MoveFrom) ?? (owner.HasCard ? OwnSlot : null);
+                Dictionary<string, object> to = move.GetObject(MoveTo);
+                if (from == null || to == null)
+                {
+                    continue;
+                }
+
+                bool isFromRandom = !string.IsNullOrEmpty(from.GetText(EffectPresets.RandomSlotField));
+                bool isToRandom = !string.IsNullOrEmpty(to.GetText(EffectPresets.RandomSlotField));
+                if (isFromRandom && isToRandom)
+                {
+                    continue;
+                }
+
+                string other = GetOtherSlot(isFromRandom || isToRandom ? RandomSlot : from, isFromRandom ? to : isToRandom ? from : to);
+                if (other != null)
+                {
+                    change(isToRandom ? to : isFromRandom ? from : move, isToRandom || isFromRandom ? EffectPresets.RandomSlotField : Replace, other);
+                }
             }
         }
 
-        private static void RemoveGuard(Dictionary<string, object> action)
+        /// <returns>The condition that these are two slots. Null if one of them is not a number or an expression.</returns>
+        private static string GetOtherSlot(Dictionary<string, object> a, Dictionary<string, object> b)
         {
-            Match match = WrittenGuard.Match(action.GetText(RunOnCondition) ?? string.Empty);
-            if (match.Success)
+            string[] values = { a.GetText(SlotIndex), b.GetText(SlotIndex), a.GetText(OnLeshysSide), b.GetText(OnLeshysSide) };
+            values = values.Select((value, i) => i > 1 && string.IsNullOrEmpty(value) ? "false" : value).ToArray();
+            return values.All(value => value != null && SlotValue.IsMatch(value)) ? $"({values[0]} != {values[1]} || {values[2]} != {values[3]})" : null;
+        }
+
+        private static void AddOtherSlot(Dictionary<string, object> node, string field, string other)
+        {
+            string condition = node.GetText(field);
+            if (string.IsNullOrEmpty(condition))
             {
-                action.Set(RunOnCondition, match.Groups[1].Value == "true" ? null : match.Groups[1].Value);
+                node.Set(field, other);
+            }
+            else if (condition == "true" || condition.StartsWith("(") && condition.EndsWith(")"))
+            {
+                node.Set(field, $"({other} && {condition})");
+            }
+        }
+
+        private static void RemoveOtherSlot(Dictionary<string, object> node, string field, string other)
+        {
+            string condition = node.GetText(field);
+            string start = $"({other} && ";
+            if (condition == other)
+            {
+                node.Set(field, null);
+            }
+            else if (condition != null && condition.StartsWith(start) && condition.EndsWith(")"))
+            {
+                node.Set(field, condition.Substring(start.Length, condition.Length - start.Length - 1));
             }
         }
 

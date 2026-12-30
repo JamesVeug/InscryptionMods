@@ -125,6 +125,10 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - A part of a clicked sigil or an item that has a condition runs once for each card on the table for which it is true. Whether an item can be used only depends on its first part, and is asked without a card.
 - "It is hit" (`OnStruck`) only comes when a card did it, not an item. A card that dies by an item has no `[AttackerCard]`.
 - An error in an effect stops the battle: the view stays locked.
+- A card that moves to the slot it is already in is taken off the board first, and then that error comes. `EffectWorkarounds` keeps its own slot out of it, except when both slots are random.
+- `chooseSlots` of an item gives that error too, so the editor does not offer it for items.
+- An item without a card and without `abilityBehaviour` stops the loading, so an empty list is written.
+- A hidden ability that is made with JSONLoader gives a NullReferenceException on a card that only lies on a table (`ConfigurableSpecial.Start`). It does no harm.
 - Its variables, also `[TurnsInPlay]`, are shared by all cards with the sigil.
 - A bottle is always called `<name of the card> Bottle`. A starter deck or an item without an icon stops the loading, so an empty icon is written.
 - An encounter of a region of a mod depends on which mod loads first.

@@ -64,8 +64,8 @@ namespace InscryptionEditorMod.Effects
             new EffectTrigger { Id = "OnPlayerEndOfTurn", Label = "your turn ends", Details = "After the attacks. Also when Leshy has the card." },
             new EffectTrigger { Id = "OnOpponentStartOfTurn", Label = "Leshy's turn starts", Details = "Also when you have the card." },
             new EffectTrigger { Id = "OnOpponentEndOfTurn", Label = "Leshy's turn ends", Details = "After the attacks. Also when you have the card." },
-            new EffectTrigger { Id = "OnCombatStart", Label = "you ring the bell", Details = "Before your cards attack." },
-            new EffectTrigger { Id = "OnEnemyCombatStart", Label = "Leshy's cards are going to attack", Details = "Before the first one does." },
+            new EffectTrigger { Id = "OnCombatStart", Label = "you ring the bell", Details = "Before your cards attack. Also for a card in your hand, unless you add the condition that it is on the board." },
+            new EffectTrigger { Id = "OnEnemyCombatStart", Label = "Leshy's cards are going to attack", Details = "Before the first one does. Also for a card in your hand, unless you add the condition that it is on the board." },
             new EffectTrigger { Id = "OnLoad", Label = "the card is made", Details = "When the card appears, also in your hand." },
             new EffectTrigger
             {
