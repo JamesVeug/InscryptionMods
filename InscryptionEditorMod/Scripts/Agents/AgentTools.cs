@@ -26,6 +26,7 @@ namespace InscryptionEditorMod.Agents
         private const string MenuScene = "Ascension_Configure";
         private const float OpenTimeout = 25f;
         private const int DefaultLimit = 100;
+        private const string TestIsPlayed = "A test battle is being played. editor_test_stop ends it";
 
         private const string NoArguments = "{\"type\":\"object\",\"properties\":{}}";
         private const string Discard = "\"discard\":{\"type\":\"boolean\",\"description\":\"Lose changes that are not saved\"}";
@@ -42,7 +43,7 @@ namespace InscryptionEditorMod.Agents
             {
                 if (TestBench.Playing)
                 {
-                    throw new InvalidOperationException("A test battle is being played. editor_test_stop ends it");
+                    throw new InvalidOperationException(TestIsPlayed);
                 }
                 return IsReady ? EditorController.Instance : throw new InvalidOperationException("The editor is not open. Use editor_open first");
             }
@@ -163,6 +164,10 @@ namespace InscryptionEditorMod.Agents
                     throw new InvalidOperationException("The editor opens from the Kaycee's Mod menu. Go there first (menu_open)");
                 }
                 EditorSession.Open();
+            }
+            else if (TestBench.Playing)
+            {
+                throw new InvalidOperationException(TestIsPlayed);
             }
 
             EditorType type = arguments.Has("type") ? FindType(arguments) : null;

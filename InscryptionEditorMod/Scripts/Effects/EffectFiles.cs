@@ -29,6 +29,9 @@ namespace InscryptionEditorMod.Effects
     /// </summary>
     internal static class EffectFiles
     {
+        /// <summary>The lists are made again and again, and a file of a mod stays as it is.</summary>
+        private static readonly HashSet<string> reported = new HashSet<string>();
+
         /// <summary>
         /// Everything that is in the file.
         /// </summary>
@@ -76,7 +79,11 @@ namespace InscryptionEditorMod.Effects
             }
             catch (Exception e)
             {
-                Plugin.Log.LogWarning($"Could not read {path}: {e.Message}");
+                string problem = $"Could not read {path}: {e.Message}";
+                if (reported.Add(problem))
+                {
+                    Plugin.Log.LogWarning(problem);
+                }
                 return null;
             }
         }

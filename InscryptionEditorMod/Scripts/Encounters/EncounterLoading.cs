@@ -24,6 +24,9 @@ namespace InscryptionEditorMod.Encounters
             EncounterData.EncounterInfo data = new EncounterData.EncounterInfo();
             EncounterData.Process(encounter, data, false, GetLogPath(encounter.name));
 
+            // Some of the game's own are also in a region that is only there to test, which no run goes to
+            data.regions?.RemoveAll(a => !GameLists.Regions.Exists(b => b.name == a));
+
             List<EncounterBlueprintData.CardBlueprint> cards = encounter.turns.Where(a => a != null).SelectMany(a => a).ToList();
             foreach ((EncounterData.TurnCardInfo card, EncounterBlueprintData.CardBlueprint original) in data.turns.SelectMany(a => a.cardInfo).Zip(cards, (a, b) => (a, b)))
             {

@@ -101,6 +101,8 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - Saving a card or a starter deck under another name writes new files and leaves the old ones, so the game has both.
 - `GetFairHand` always gives a card that can be played, if the deck has one that costs no more than a squirrel gives. So the share of playable hands is mostly 100% or 0%, and the number of playable cards says more.
 - The battery and the gems in a battle come from the API, not from the test bench.
+- The game is a 32-bit program: at about 3.5 GB it hangs. So count what a change leaves behind (`Resources.FindObjectsOfTypeAll`), above all when it makes the API copy its lists. Each change of a sigil copied all of them (`SigilLoading.Change` does it once, and destroys the old copies), and each save of a starter deck left listeners that made the next ones slower (`DeckPatches`).
+- InscryptionMCP reads `Opponent.Queue` for `/state`, which takes dead cards out of that list. When it does so while a battle ends, the game can stop there. It is not the editor: wait a moment after `test_end_battle`, above all at a high speed.
 - The game ends a battle in the middle of what an item does, as soon as the scale tips over: it only waits for triggers of cards. `ItemSandbox` patches that away while it is there.
 - Loading a run while the editor is open (Debug Menu does that at F5 and F9, next to the F8 that ends a test) goes back to the editor instead: `EditorSession.KeepTable` stops every scene that the editor does not load itself. Otherwise the session goes on in that run: nothing is saved, and the camera stays at the cards of the editor.
 - A part of an attack (`SlotAttackSequence`) locks the view and leaves it at the scale. Only a whole combat phase unlocks it, so `EffectSandbox.ReturnView` does that after every button.
@@ -126,10 +128,12 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - "It is hit" (`OnStruck`) only comes when a card did it, not an item. A card that dies by an item has no `[AttackerCard]`.
 - An error in an effect stops the battle: the view stays locked.
 - A card that moves to the slot it is already in is taken off the board first, and then that error comes. `EffectWorkarounds` keeps its own slot out of it, except when both slots are random.
+- A card in the hand hears the bell, cards that move, direct damage and cards that are drawn, and does what its sigil says then. It has no slot, so what needs `[BaseCard.Slot]` gives that error there. `EffectWorkarounds` guards it.
 - `chooseSlots` of an item gives that error too, so the editor does not offer it for items.
 - An item without a card and without `abilityBehaviour` stops the loading, so an empty list is written.
 - A hidden ability that is made with JSONLoader gives a NullReferenceException on a card that only lies on a table (`ConfigurableSpecial.Start`). It does no harm.
 - Its variables, also `[TurnsInPlay]`, are shared by all cards with the sigil.
 - A bottle is always called `<name of the card> Bottle`. A starter deck or an item without an icon stops the loading, so an empty icon is written.
 - An encounter of a region of a mod depends on which mod loads first.
+- An effect on `OnAttack` that attacks, or on `OnMove` that moves its card, never ends. The sandbox stops it, a real battle does not.
 - The game only asks for a starter deck from the challenge level that unlocks its own second deck. Decks of mods are on the second page of that screen.

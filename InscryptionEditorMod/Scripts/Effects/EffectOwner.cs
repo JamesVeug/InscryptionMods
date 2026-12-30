@@ -57,5 +57,13 @@ namespace InscryptionEditorMod.Effects
             }
             return variables;
         }
+
+        /// <summary>
+        /// What expressions can use in one action. The slots that a card attacks are worked out all the time, so nothing has happened then.
+        /// </summary>
+        public HashSet<string> GetVariables(Dictionary<string, object> behaviour, string action)
+        {
+            return action == "extraAttacks" ? new HashSet<string> { "BaseCard", "TriggerCard" } : GetVariables(behaviour);
+        }
     }
 }

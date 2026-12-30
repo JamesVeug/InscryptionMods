@@ -74,7 +74,8 @@ namespace InscryptionEditorMod.Effects.Pages
             }
             for (int i = 0; i < actions.Count; i++)
             {
-                AddAction(content, rows, behaviour, actions[i], i, $"{key}/{actions[i].Name}/{i}", actions.Count);
+                EffectRows actionRows = new EffectRows(content, Book, Document, Owner.GetVariables(behaviour, actions[i].Name));
+                AddAction(content, actionRows, behaviour, actions[i], i, $"{key}/{actions[i].Name}/{i}", actions.Count);
             }
             content.Buttons(
                 new PageButton("Do something...", () => ShowActions(behaviour, trigger, index), "What happens then"),
@@ -231,7 +232,7 @@ namespace InscryptionEditorMod.Effects.Pages
             }
 
             EffectAction action = null;
-            Document.Change(Refresh.Everything, () => action = EffectActions.Add(behaviour, field, Owner.Guide.CreateAction(field.Name, Owner.GetVariables(behaviour))));
+            Document.Change(Refresh.Everything, () => action = EffectActions.Add(behaviour, field, Owner.Guide.CreateAction(field.Name, Owner.GetVariables(behaviour, field.Name))));
             string key = GetKey(behaviour, action);
             if (!Book.IsExpanded(key))
             {
