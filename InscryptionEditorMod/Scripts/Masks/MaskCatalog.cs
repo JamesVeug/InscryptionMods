@@ -31,9 +31,9 @@ namespace InscryptionEditorMod.Masks
         public static List<PickerOption> GetMasks()
         {
             IEnumerable<PickerOption> own = MaskStorage.GetOwnNames().Select(a => new PickerOption(a, $"{a} (yours)"));
-            IEnumerable<PickerOption> game = MaskManager.BaseMasks.Select(a => new PickerOption(a.Name, GetTitle(a.Name), "Make a copy of this mask", () => GetPrefab(a.ModelType)) { Modded = false });
+            IEnumerable<PickerOption> game = MaskManager.BaseMasks.Select(a => new PickerOption(a.Name, GetTitle(a.Name), "Make a copy of this mask", () => GetPreview(a.ModelType)) { Modded = false });
             IEnumerable<PickerOption> mods = MaskManager.CustomMasks.Where(a => !IsOwn(a))
-                .Select(a => new PickerOption(a.ToString(), Names.Spaced(a.Name), "Make a copy of this mask", () => GetPicture(a) ?? (object)GetPrefab(a.ModelType)) { Modded = true });
+                .Select(a => new PickerOption(a.ToString(), Names.Spaced(a.Name), "Make a copy of this mask", () => GetPicture(a) ?? (object)GetPreview(a.ModelType)) { Modded = true });
             return own.Concat(game).Concat(mods).ToList();
         }
 
@@ -53,7 +53,7 @@ namespace InscryptionEditorMod.Masks
         /// </summary>
         public static List<PickerOption> GetWorn()
         {
-            IEnumerable<PickerOption> game = OfGame.Keys.Select(a => new PickerOption(a.ToString(), GetTitle(a.ToString()), GetWhere(a.ToString()), () => GetPrefab(FindModel(a.ToString()))) { Modded = false });
+            IEnumerable<PickerOption> game = OfGame.Keys.Select(a => new PickerOption(a.ToString(), GetTitle(a.ToString()), GetWhere(a.ToString()), () => GetPreview(FindModel(a.ToString()))) { Modded = false });
             IEnumerable<PickerOption> mods = MaskManager.CustomMasks.Where(a => MaskData.FromMask(a).type == nameof(MaskData.AdditionType.Add) && !IsOwn(a))
                 .Select(a => new PickerOption(a.ToString(), Names.Spaced(a.Name), "A mask that another mod puts on", () => GetPicture(a)) { Modded = true });
             return game.Concat(mods).ToList();
@@ -98,7 +98,7 @@ namespace InscryptionEditorMod.Masks
             return MaskManager.TypeToPrefabLookup.Keys.Select(a =>
             {
                 string id = RegionSerializeInfo.EnumToString(a);
-                return new PickerOption(id, GetModelTitle(id), a == MaskManager.ModelType.FlatMask ? "Your picture is the whole mask" : "Your picture is the paint on it", () => GetPrefab(a))
+                return new PickerOption(id, GetModelTitle(id), a == MaskManager.ModelType.FlatMask ? "Your picture is the whole mask" : "Your picture is the paint on it", () => GetPreview(a))
                 {
                     Modded = a != MaskManager.ModelType.FlatMask && !OfGame.ContainsKey(ToMask(a))
                 };
@@ -118,7 +118,8 @@ namespace InscryptionEditorMod.Masks
 
         private static MaskManager.ModelType FindModel(string id) => MaskData.FindModel(id) ?? MaskManager.ModelType.FlatMask;
 
-        private static UnityEngine.GameObject GetPrefab(MaskManager.ModelType model) => MaskShape.GetPrefab(model);
+        /// <summary>The front of the model, for a list.</summary>
+        private static PreviewModel GetPreview(MaskManager.ModelType model) => new PreviewModel(MaskShape.GetPrefab(model), MaskShape.ToCamera);
 
         /// <summary>The API counts its models from 1, in the order of the masks of the game.</summary>
         private static Mask ToMask(MaskManager.ModelType model) => Enum.TryParse(model.ToString(), out Mask mask) && Enum.IsDefined(typeof(Mask), mask) ? mask : (Mask)(-1);

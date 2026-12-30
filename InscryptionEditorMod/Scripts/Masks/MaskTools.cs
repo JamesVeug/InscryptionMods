@@ -90,7 +90,7 @@ namespace InscryptionEditorMod.Masks
             status["picture"] = Document.Paint != null ? "Drawn here" : Document.Picture == null && !Document.Shape.IsFlat ? "The one of the model" : EditorPicture.Describe(Document.Picture, Document.Info.texturePath);
             status["sheet"] = $"{Document.Shape.SheetSize.x} x {Document.Shape.SheetSize.y}";
             status["when"] = Document.IsNew ? "Only when a mod with code puts it on" : MaskCatalog.GetWhere(Document.Info.maskType);
-            status["onLeshy"] = table.Worn;
+            status["onLeshy"] = table.Worn && !table.TakingOff;
             List<string> others = Document.IsNew ? new List<string>() : MaskCatalog.GetReplacing(Document);
             if (others.Count > 0)
             {

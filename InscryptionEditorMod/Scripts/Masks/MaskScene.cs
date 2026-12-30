@@ -58,7 +58,7 @@ namespace InscryptionEditorMod.Masks
 
         public void Prepare(TestBattle battle) => prepare(battle);
 
-        private static MaskScene CreateFight(Opponent.Type boss, string name, string label, string hint = "From the start, with the deck below")
+        private static MaskScene CreateFight(Opponent.Type boss, string name, string label, string hint = "From the start")
         {
             return new MaskScene { Label = label, Hint = hint, prepare = battle => (battle.Boss, battle.BossName) = (boss, name) };
         }

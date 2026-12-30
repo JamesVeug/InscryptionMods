@@ -86,7 +86,11 @@ namespace InscryptionEditorMod.Masks
 
             if (book.CurrentPage != tryPage)
             {
-                table.TakeOff();
+                table.Remove();
+            }
+            else if (table.Update())
+            {
+                book.Rebuild();
             }
             table.SetLayout(book.Open && book.CurrentPage == drawPage);
             if (Current.TakeRefresh() != Refresh.None)
@@ -130,6 +134,10 @@ namespace InscryptionEditorMod.Masks
             }
 
             EditorController.Instance.Book.Turn(tryPage);
+            if (table.TakingOff)
+            {
+                table.Remove();
+            }
             if (!table.Worn)
             {
                 table.PutOn();
@@ -151,7 +159,7 @@ namespace InscryptionEditorMod.Masks
 
             TestBattle battle = new TestBattle { Title = Current.Name };
             scene.Prepare(battle);
-            table.TakeOff();
+            table.Remove();
             ShownMask.Mask = Current.RegisterForTest();
             return battle;
         }

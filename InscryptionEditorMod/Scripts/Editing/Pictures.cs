@@ -32,6 +32,9 @@ namespace InscryptionEditorMod.Editing
 
         public static Texture2D Copy(Texture texture) => Copy(texture, new Rect(0f, 0f, texture.width, texture.height), texture.name);
 
+        /// <param name="part">From the lower left corner.</param>
+        public static Texture2D Crop(Texture2D texture, RectInt part) => Copy(texture, new Rect(part.x, part.y, part.width, part.height), texture.name);
+
         public static Texture2D Resize(Texture2D texture, int width, int height)
         {
             // Halved until it is close, because one large step would skip most of the pixels

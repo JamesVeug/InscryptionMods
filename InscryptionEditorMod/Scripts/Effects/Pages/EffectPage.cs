@@ -132,7 +132,7 @@ namespace InscryptionEditorMod.Effects.Pages
                     return;
                 }
 
-                Document.AddBehaviour(new Dictionary<string, object> { [Trigger] = EffectPresets.Node(TriggerType, EffectTriggers.ToType(trigger)) });
+                Document.AddBehaviour(EffectTriggers.CreateBehaviour(trigger));
             });
             Book.Rebuild();
         }
@@ -160,7 +160,12 @@ namespace InscryptionEditorMod.Effects.Pages
                 return;
             }
 
-            if (field.Kind == EffectFieldKind.CustomActions)
+            EffectDialoguePage dialogue = EffectDialoguePage.IsLine(action) ? Book.Pages.OfType<EffectDialoguePage>().FirstOrDefault() : null;
+            if (dialogue != null)
+            {
+                content.Button("Change it on the page Dialogue", () => Book.Turn(dialogue), "That page has everything that is said");
+            }
+            else if (field.Kind == EffectFieldKind.CustomActions)
             {
                 rows.AddCustomActions(action.Node, key, 1);
             }

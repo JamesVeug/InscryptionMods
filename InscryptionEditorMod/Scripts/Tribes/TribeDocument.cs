@@ -23,14 +23,7 @@ namespace InscryptionEditorMod.Tribes
     {
         public const string BlankTitle = "My Tribe";
 
-        /// <summary>The sizes that the game's own pictures have.</summary>
-        public static readonly Vector2Int IconSize = new Vector2Int(109, 149);
-        public static readonly Vector2Int BackSize = new Vector2Int(125, 190);
-
-        /// <summary>Where the animals of the game are on their icons, from the upper left corner. Left of it is the edge of the card, which covers and cuts off what is there.</summary>
-        public static readonly RectInt IconArea = new RectInt(18, 4, 88, 142);
-
-        private Texture2D backFromIcon;
+        private EditorPicture backFromIcon;
         private EditorPicture backIcon;
 
         /// <summary>The cards that had the tribe when this was last compared with their files.</summary>
@@ -44,8 +37,8 @@ namespace InscryptionEditorMod.Tribes
         /// <summary>What lies on every card of the tribe, or null.</summary>
         public EditorPicture Icon { get; private set; }
 
-        /// <summary>It does not fit on a card and on the back as those of the game do.</summary>
-        public bool IsIconTooWide => Icon != null && TribeBack.GetInk(Icon.Texture).width > IconArea.width;
+        /// <summary>A card may not show all of it. Never so for what was drawn or picked here.</summary>
+        public bool IsIconCutOff => Icon != null && !TribeIcon.IsWhole(Icon.Texture);
 
         /// <summary>The back of the card that stands for the tribe in a choice. Null for one that is made from the icon, also after another icon.</summary>
         public EditorPicture Back { get; private set; }
@@ -123,7 +116,7 @@ namespace InscryptionEditorMod.Tribes
                 Icon = LoadPicture(tribes[0].tribeIcon),
                 Back = LoadPicture(tribes[0].choiceCardBackTexture)
             };
-            if (document.Back != null && document.Icon != null && TribeBack.IsSame(document.Back.Texture, document.GetBackFromIcon()))
+            if (document.Back != null && document.Icon != null && TribeBack.IsSame(document.Back.Texture, document.GetBackFromIcon().Texture))
             {
                 document.Back = null;
                 document.Info.choiceCardBackTexture = null;
@@ -210,11 +203,6 @@ namespace InscryptionEditorMod.Tribes
         }
 
         /// <summary>
-        /// Goes on with the back that would be made from the icon, to draw on it.
-        /// </summary>
-        public void SetBackFromIcon() => SetBack(new EditorPicture(Pictures.Copy(GetBackFromIcon())) { Drawn = true });
-
-        /// <summary>
         /// Changes what players read. Until the tribe is saved its id goes along with that.
         /// </summary>
         public void SetTitle(string title)
@@ -262,8 +250,8 @@ namespace InscryptionEditorMod.Tribes
         /// <returns>Whether there was one.</returns>
         public bool ReloadChanged()
         {
-            EditorPicture icon = Icon?.Reload(a => EditorPicture.Load(a, IconSize));
-            EditorPicture back = Back?.Reload(a => EditorPicture.Load(a, BackSize));
+            EditorPicture icon = Icon?.Reload(TribeIcon.Load);
+            EditorPicture back = Back?.Reload(TribeBack.Load);
             bool changed = icon != Icon || back != Back;
             Icon = icon;
             Back = back;
@@ -283,19 +271,19 @@ namespace InscryptionEditorMod.Tribes
         }
 
         /// <summary>
-        /// The back that the game shows in a choice.
+        /// The back that the game shows in a choice. Never null.
         /// </summary>
-        public Texture GetShownBack() => Back != null ? Back.Texture : GetBackFromIcon();
+        public EditorPicture ShownBack => Back ?? GetBackFromIcon();
 
         /// <summary>
         /// The back that is saved when there is no other.
         /// </summary>
-        public Texture2D GetBackFromIcon()
+        private EditorPicture GetBackFromIcon()
         {
             if (backFromIcon == null || backIcon != Icon)
             {
-                Object.Destroy(backFromIcon);
-                backFromIcon = TribeBack.Create(Icon?.Texture);
+                Object.Destroy(backFromIcon?.Texture);
+                backFromIcon = new EditorPicture(TribeBack.Create(Icon?.Texture));
                 backIcon = Icon;
             }
             return backFromIcon;
@@ -368,11 +356,7 @@ namespace InscryptionEditorMod.Tribes
                 return null;
             }
 
-            // Not the one that is on the table, because a picture of the editor does not repeat
-            EditorPicture back = new EditorPicture(TribeBack.Create(Icon.Texture));
-            string file = WritePicture(folder, "back", back);
-            Object.Destroy(back.Texture);
-            return file;
+            return WritePicture(folder, "back", GetBackFromIcon());
         }
 
         private string WritePicture(string folder, string id, EditorPicture picture)

@@ -26,18 +26,18 @@ namespace InscryptionEditorMod.Tribes.Pages
             content.Heading("Icon");
             content.Value("Picture", EditorPicture.Describe(Document.Icon, Document.Info.tribeIcon), "Pick a picture", () => ShowFiles(drawPage.Icon));
             content.Button("Draw it here...", () => drawPage.Open(drawPage.Icon.Id), "Pixel by pixel, or go on with an image of your own");
-            content.Note($"Lies on every card of the tribe, behind the name and the portrait. PNG with a transparent background, {TribeDocument.IconSize.x} x {TribeDocument.IconSize.y} pixels.");
+            content.Note($"Lies on every card of the tribe, behind the name and the portrait. Up to {TribeIcon.Size.x} x {TribeIcon.Size.y} pixels, with a transparent background.");
 
-            if (Document.IsIconTooWide)
+            if (Document.IsIconCutOff)
             {
-                content.Note($"This one is wider than any icon of the game ({TribeDocument.IconArea.width} pixels), so the edge of the card cuts it off.");
+                content.Note("This one is too large or too close to the edge for a card to show all of it. Pick its file again or draw on it, and it is made to fit.");
             }
 
             content.Heading("Card back");
             content.Value("Picture", Document.Back == null && string.IsNullOrEmpty(Document.Info.choiceCardBackTexture) ? "Made from the icon" : EditorPicture.Describe(Document.Back, Document.Info.choiceCardBackTexture),
                 "Pick a picture", () => ShowFiles(drawPage.Back));
-            content.Button("Draw it here...", () => drawPage.Open(drawPage.Back.Id), "Starts empty, or with the one that is made from the icon");
-            content.Note($"Stands for the tribe in a choice between tribes. {TribeDocument.BackSize.x} x {TribeDocument.BackSize.y} pixels.");
+            content.Button("Draw it here...", () => drawPage.Open(drawPage.Back.Id), "The middle or the whole card. It starts with the one that is made from the icon");
+            content.Note($"Stands for the tribe in a choice between tribes. A picture of {TribeBack.Size.x} x {TribeBack.Size.y} pixels is the whole back. Any other goes in its middle, like the icon.");
 
             content.Heading("Your own images");
             content.Note("Larger ones are made to fit. Save a picture again in your paint program and it changes here too.");
@@ -47,7 +47,7 @@ namespace InscryptionEditorMod.Tribes.Pages
             content.Value("Card", Names.OfCard(table.GetShownCard(Document)), "Show the icon on another card. This is not saved", ShowCards);
         }
 
-        private void ShowFiles(DrawSlot slot) => PictureFiles.Show(Book, slot.Label, slot.Folder(), path => EditorPicture.Load(path, slot.Size), slot.Picture, slot.SetPicture);
+        private void ShowFiles(DrawSlot slot) => PictureFiles.Show(Book, slot.Label, slot.Folder(), slot.LoadFile, slot.Picture, slot.SetPicture);
 
         private void ShowCards()
         {

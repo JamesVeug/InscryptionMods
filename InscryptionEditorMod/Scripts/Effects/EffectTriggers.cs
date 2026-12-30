@@ -36,6 +36,8 @@ namespace InscryptionEditorMod.Effects
     {
         public const string Activate = "OnActivate";
         public const string Number = "GetStatValues";
+        private const string Trigger = "trigger";
+        private const string TriggerType = "triggerType";
         private const string HealthLevel = "OnHealthLevel";
         private const int UsualHealthLevel = 1;
 
@@ -116,6 +118,14 @@ namespace InscryptionEditorMod.Effects
         public static string ToType(EffectTrigger trigger) => trigger.HasNumber ? WithNumber(trigger, UsualHealthLevel) : trigger.Id;
 
         /// <param name="behaviour">An item of abilityBehaviour.</param>
-        public static string GetTriggerType(Dictionary<string, object> behaviour) => behaviour.GetObject("trigger")?.GetText("triggerType");
+        public static string GetTriggerType(Dictionary<string, object> behaviour) => behaviour.GetObject(Trigger)?.GetText(TriggerType);
+
+        /// <summary>
+        /// A new item of abilityBehaviour, in which nothing happens yet.
+        /// </summary>
+        public static Dictionary<string, object> CreateBehaviour(EffectTrigger trigger)
+        {
+            return new Dictionary<string, object> { [Trigger] = EffectPresets.Node(TriggerType, ToType(trigger)) };
+        }
     }
 }

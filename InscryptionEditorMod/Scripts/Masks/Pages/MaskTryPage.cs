@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Pages;
 using InscryptionEditorMod.Testing;
@@ -29,7 +28,7 @@ namespace InscryptionEditorMod.Masks.Pages
             }
 
             content.Heading("On Leshy");
-            content.Button(table.Worn ? "Take it off" : "Leshy puts it on", Switch, "Right here, across the table");
+            content.Button(table.TakingOff ? "He takes it off..." : table.Worn ? "Take it off" : "Leshy puts it on", Switch, "Right here, across the table");
             content.Note("He always takes this one here, also a mask that he only wears sometimes.");
 
             IReadOnlyList<MaskScene> scenes = MaskScene.Get(Document.Worn);
@@ -44,12 +43,6 @@ namespace InscryptionEditorMod.Masks.Pages
                 content.Button(scene.Label, () => Start(scene), scene.Hint);
             }
             AddStopNote(content);
-
-            if (scenes.Any(a => a.Id == null))
-            {
-                AddDeck(content, "For the fight");
-            }
-            AddLuck(content);
         }
 
         private void Switch()

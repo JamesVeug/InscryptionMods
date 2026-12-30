@@ -23,8 +23,8 @@ namespace InscryptionEditorMod.Masks
         private const float Height = 6.2f;
         private const float SmallHeight = 2.3f;
 
-        /// <summary>The front of a mask is at -y and its top at z, and the camera looks along z.</summary>
-        private static readonly Quaternion ToCamera = Quaternion.LookRotation(Vector3.up, Vector3.forward);
+        /// <summary>From when Leshy starts to take it off until his hand is out of sight.</summary>
+        private const float TakeOffTime = 2.3f;
 
         // Right in front of Leshy's face. The camera turns a little to have him next to the book
         private static readonly Vector3 LeshyPosition = new Vector3(0f, 7.75f, -1.5f);
@@ -45,8 +45,14 @@ namespace InscryptionEditorMod.Masks
         private float tilt;
         private float zoom = 1f;
 
-        /// <summary>Leshy wears it.</summary>
+        private Coroutine takeOff;
+        private float takeOffEnd;
+
+        /// <summary>Leshy wears it. Also while he puts it on or takes it off.</summary>
         public bool Worn { get; private set; }
+
+        /// <summary>He is taking it off, or will as soon as he has put it on.</summary>
+        public bool TakingOff { get; private set; }
 
         public void Create()
         {
@@ -59,7 +65,7 @@ namespace InscryptionEditorMod.Masks
 
         public void Clear()
         {
-            TakeOff();
+            Remove();
             stage.Clear();
         }
 
@@ -101,7 +107,13 @@ namespace InscryptionEditorMod.Masks
             if (Worn)
             {
                 ShownMask.Mask = mask;
-                LeshyAnimationController.Instance.SpawnMask(mask.ID, true);
+                LeshyAnimationController leshy = LeshyAnimationController.Instance;
+                leshy.SpawnMask(mask.ID);
+                if (!leshy.puttingOnMask && !TakingOff)
+                {
+                    // Also the one that he holds when he takes it off
+                    leshy.LeftArm.SetHidden(true);
+                }
             }
         }
 
@@ -149,8 +161,8 @@ namespace InscryptionEditorMod.Masks
 
             Quaternion rotation = model.transform.rotation;
             model.transform.SetParent(holder, false);
-            model.transform.localRotation = ToCamera * rotation;
-            model.transform.localPosition = ToCamera * -bounds.center;
+            model.transform.localRotation = MaskShape.ToCamera * rotation;
+            model.transform.localPosition = MaskShape.ToCamera * -bounds.center;
             Arrange();
         }
 
@@ -187,16 +199,64 @@ namespace InscryptionEditorMod.Masks
             LeshyAnimationController.Instance.PutOnMask(mask.ID);
         }
 
-        public void TakeOff()
+        /// <summary>
+        /// Leshy takes it off, as at the end of an event. <see cref="Update"/> says when he is done.
+        /// </summary>
+        public void TakeOff() => TakingOff = Worn;
+
+        /// <summary>
+        /// Called every frame while he can wear it.
+        /// </summary>
+        /// <returns>Whether he has just taken it off.</returns>
+        public bool Update()
+        {
+            if (!TakingOff)
+            {
+                return false;
+            }
+
+            LeshyAnimationController leshy = LeshyAnimationController.Instance;
+            if (takeOff == null)
+            {
+                if (leshy.puttingOnMask)
+                {
+                    return false;
+                }
+                takeOff = leshy.StartCoroutine(leshy.TakeOffMask());
+                takeOffEnd = Time.time + TakeOffTime;
+            }
+            if (Time.time < takeOffEnd)
+            {
+                return false;
+            }
+            Remove();
+            return true;
+        }
+
+        /// <summary>
+        /// Takes it off his face at once, for when something else is shown.
+        /// </summary>
+        public void Remove()
         {
             if (!Worn)
             {
                 return;
             }
 
-            Worn = false;
-            ShownMask.Mask = null;
             LeshyAnimationController leshy = LeshyAnimationController.Instance;
+            if (takeOff != null)
+            {
+                leshy.StopCoroutine(takeOff);
+                takeOff = null;
+            }
+            Worn = false;
+            TakingOff = false;
+            ShownMask.Mask = null;
+
+            // The animation of his arm shows what is on his face, when his hand is there. If that stays on, he already wears the next mask while he is still bringing it
+            leshy.LeftArm.ResetAnimation();
+            leshy.LeftArm.SetHidden(true);
+            leshy.SetMaskShown(false);
             Object.Destroy(leshy.CurrentMask);
             Object.Destroy(leshy.currentHeldMask);
             leshy.CurrentMask = null;

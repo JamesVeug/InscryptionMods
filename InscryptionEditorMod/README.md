@@ -73,11 +73,12 @@ Plays a battle with the card as it is now, saved or not. No candle is lost, and 
 
 ## Sigils
 
-A sigil is a list of *when this happens, do that*. It lies on the table on a card, with its page of the rulebook. Next to it you see how it looks when a card gets it from the sacrificial stones or a totem.
+A sigil is a list of *when this happens, do that*. It lies on the table on a card, with its page of the rulebook. Next to it you see how it looks when a card gets it from the sacrificial stones or a totem, on the totem itself, and on a card of Act 2.
 
 - **Sigil**: name, what the rulebook says, and what kind it is: a sigil, a hidden ability, or a number that changes in the game like that of the Ant.
 - **Effect**: pick when something happens, for which cards, and what the sigil does then: give cards, damage a slot, change power and health, move, attack, let the player pick a slot... Every field has ready-made choices. **( )** next to it takes any expression, like `([BaseCard.Attack] * 2)`, and there is a list of what can be in one.
 - **Use**: where it can be found, how strong it is, and what a click on it costs.
+- **Dialogue**: what Leshy says the first time it does something, and everything that is said during its effect.
 - **Icons** and **Draw**: draw the icon, or import a PNG of 49x49. Cards of Act 2 have a small one of 17x17, or 22x10 for a sigil that you click. The card shows an icon in black.
 - **Sandbox**: a table with the card and a button for everything that can happen to it: draw, play, attack, be hit, die, be sacrificed, a turn that starts or ends, a click. Next to it stands what the sigil did, which condition was not true, and what each expression gave.
 - **Try it**: a battle with the sigil on a card, like that of a card.
@@ -88,10 +89,10 @@ A saved sigil can be picked for your cards on their Sigils page.
 
 ## Tribes
 
-A card with the icon and the card back lie on the table, both large and as small as in the game.
+A card with the icon and the card back lie on the table, both large and as small as in the game, next to the top of the tribe's totem.
 
 - **Tribe**: name, and whether it is offered in a choice between tribes and as a totem top. You can always change the name. The id is what cards know the tribe by, so it stays once the tribe is saved.
-- **Pictures** and **Draw**: draw the icon and the card back, or use your own PNG. The icon is 109x149 with a see-through background, the card back 125x190. The frame on the Draw page is where the game has its animals: up to 88 wide, because the edge of the card cuts off more. Without a card back, one is made from the icon.
+- **Pictures** and **Draw**: draw the icon and the card back, or use your own PNG. The sheet for the icon is 88x142, exactly what fits on a card, so you can use all of it. Your own PNG needs a see-through background, and is moved and made smaller until it fits. The saved icon is 109x149 like those of the game, with an empty edge. The card back is made from the icon until you draw on it: only the middle, which is as large as the icon, or with **Whole card** all of its 125x190, with the frame. Your own PNG of 125x190 is the whole back, any other goes in the middle.
 - **Cards**: which of your own cards have the tribe. They change when you save it. You can also pick the tribe for a card on its Kind page in **Cards**.
 - **Try it**: a choice that offers the tribe, or a battle with its totem and a deck of cards that have it. Cards of the game can have the tribe only in the test.
 
@@ -155,7 +156,7 @@ What Leshy puts on his face for a fight or an event. The mask hangs above the ta
   - **Sometimes**: each time he picks one of the mask of the game and all masks that are worn sometimes. If another mask always replaces it, this one never comes.
   - **Only from code** is a new mask next to those of the game. Nothing puts it on by itself, and no JSONLoader file can: that takes a mod with code, see below.
 - **Look**: a flat mask, or the carved model of one of the game's masks.
-- **Draw**: the mask as you see it from the front, so what you draw is where you see it. On a flat mask the eraser makes a hole. On a model it brings back the wood. With a low opacity the grain of the wood stays visible, and what you draw next to the mask is left out.
+- **Draw**: the mask as you see it from the front, so what you draw is where you see it. On a flat mask the eraser makes a hole, and with a low opacity it is see-through. On a model the eraser brings back the wood, with a low opacity its grain stays visible, and what you draw next to the mask is left out.
 - **Try it**: Leshy puts it on, right across the table. Or play the fight or the event where he wears it, saved or not.
 
 | Mask | Worn |
@@ -168,7 +169,7 @@ What Leshy puts on his face for a fight or an event. The mask hangs above the ta
 
 ### Pictures of masks
 
-- For a flat mask, a PNG of 1000x1350 with a see-through background has the right shape. Another shape is stretched to it. Everything see-through is a hole, so leave holes for his eyes: a new mask has them in the right place. What is half see-through is either there or not.
+- For a flat mask, a PNG of 1000x1350 with a see-through background has the right shape. Another shape is stretched to it. Everything see-through is a hole, so leave holes for his eyes: a new mask has them in the right place. What is half see-through shows his face behind it.
 - On the Draw page a flat mask is 222x300. You can also import a larger picture and draw on that: only what you change gets coarser.
 - For a model, a picture that you import on the Draw page goes on the front of it. The sides and the back keep the wood.
 - **Picture** on the Look page takes the whole texture of a model, for those who paint it in another program. Save a mask that you have drawn something on to get a PNG to start from.

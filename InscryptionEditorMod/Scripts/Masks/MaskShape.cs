@@ -14,6 +14,9 @@ namespace InscryptionEditorMod.Masks
     /// </summary>
     public abstract class MaskShape
     {
+        /// <summary>For something that looks along z. The front of a mask is at -y and its top at z.</summary>
+        public static readonly Quaternion ToCamera = Quaternion.LookRotation(Vector3.up, Vector3.forward);
+
         /// <summary>Models never change, and working out where a picture goes takes a moment.</summary>
         private static readonly Dictionary<MaskManager.ModelType, MaskShape> Shapes = new Dictionary<MaskManager.ModelType, MaskShape>();
 
@@ -75,7 +78,7 @@ namespace InscryptionEditorMod.Masks
             {
                 if (pixels[i].a > 0 && !IsSame(pixels[i], old[i]))
                 {
-                    Color32 finished = Finish(i, pixels[i], old[i]);
+                    Color32 finished = Finish(i, pixels[i]);
                     changed |= !IsSame(finished, pixels[i]);
                     pixels[i] = finished;
                 }
@@ -84,7 +87,7 @@ namespace InscryptionEditorMod.Masks
         }
 
         /// <param name="place">Which pixel of the sheet.</param>
-        protected abstract Color32 Finish(int place, Color32 drawn, Color32 before);
+        protected virtual Color32 Finish(int place, Color32 drawn) => drawn;
 
         protected static bool IsSame(Color32 a, Color32 b) => a.a == 0 && b.a == 0 || a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
 
@@ -110,16 +113,6 @@ namespace InscryptionEditorMod.Masks
             public override Texture2D CreateSheet(Texture2D picture)
             {
                 return picture.width == Size.x && picture.height == Size.y ? Pictures.Copy(picture) : Pictures.Resize(picture, Size.x, Size.y);
-            }
-
-            /// <summary>
-            /// The game shows a pixel or a hole, nothing in between. So thin paint mixes with what is there.
-            /// </summary>
-            protected override Color32 Finish(int place, Color32 drawn, Color32 before)
-            {
-                Color32 color = before.a < 128 ? drawn : Color32.Lerp(before, drawn, drawn.a / 255f);
-                color.a = 255;
-                return color;
             }
 
             public override Texture2D Apply(Texture2D picture, Texture2D before, Texture2D sheet)
@@ -309,7 +302,7 @@ namespace InscryptionEditorMod.Masks
         /// <summary>
         /// Takes off what is next to the mask.
         /// </summary>
-        protected override Color32 Finish(int place, Color32 drawn, Color32 before) => bare[place].a == 0 ? default : drawn;
+        protected override Color32 Finish(int place, Color32 drawn) => bare[place].a == 0 ? default : drawn;
 
         #endregion
 

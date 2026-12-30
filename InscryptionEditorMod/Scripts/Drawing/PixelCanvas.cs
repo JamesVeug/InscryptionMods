@@ -36,6 +36,9 @@ namespace InscryptionEditorMod.Drawing
 
         private Color32[] pixels = new Color32[0];
 
+        /// <summary>The pixels as they were when the stroke began.</summary>
+        private Color32[] before = new Color32[0];
+
         /// <summary>What to show. It follows every change.</summary>
         public Texture2D Texture { get; private set; }
 
@@ -116,7 +119,9 @@ namespace InscryptionEditorMod.Drawing
         /// <summary>
         /// Draws a line without gaps, however fast the mouse moved.
         /// </summary>
-        public void DrawLine(Vector2Int from, Vector2Int to, int size, Color32 color)
+        public void DrawLine(Vector2Int from, Vector2Int to, int size, Color32 color) => ChangeLine(from, to, size, _ => color);
+
+        private void ChangeLine(Vector2Int from, Vector2Int to, int size, Func<int, Color32> getColor)
         {
             List<Vector2Int> brush = GetBrush(size);
             int steps = CountSteps(from, to);
@@ -125,10 +130,10 @@ namespace InscryptionEditorMod.Drawing
                 Vector2Int center = Vector2Int.RoundToInt(Vector2.Lerp(from, to, i / (float)steps));
                 foreach (Vector2Int position in brush.Select(a => a + center).Where(Contains))
                 {
-                    pixels[position.y * Width + position.x] = color;
-                    foreach (Vector2Int other in GetMirrored(position))
+                    foreach (Vector2Int other in GetMirrored(position).Prepend(position))
                     {
-                        pixels[other.y * Width + other.x] = color;
+                        int index = other.y * Width + other.x;
+                        pixels[index] = getColor(index);
                     }
                 }
             }
@@ -138,7 +143,21 @@ namespace InscryptionEditorMod.Drawing
         /// <summary>How many pixels a line is long, at least 1.</summary>
         public static int CountSteps(Vector2Int from, Vector2Int to) => Mathf.Max(1, Mathf.Max(Mathf.Abs(to.x - from.x), Mathf.Abs(to.y - from.y)));
 
-        public void EraseLine(Vector2Int from, Vector2Int to, int size) => DrawLine(from, to, size, Empty);
+        /// <summary>
+        /// Called before the first line of a stroke, for what may only happen once to a pixel however often the stroke comes past.
+        /// </summary>
+        public void BeginStroke() => before = (Color32[])pixels.Clone();
+
+        /// <param name="strength">1 takes everything away, less leaves a part of what was there when the stroke began.</param>
+        public void EraseLine(Vector2Int from, Vector2Int to, int size, float strength)
+        {
+            ChangeLine(from, to, size, index =>
+            {
+                Color32 color = before[index];
+                color.a = (byte)(color.a * (1f - strength));
+                return color.a == 0 ? Empty : color;
+            });
+        }
 
         /// <summary>
         /// Gives an area of one color another color.

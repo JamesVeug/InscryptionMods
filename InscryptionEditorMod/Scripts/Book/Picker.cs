@@ -18,7 +18,7 @@ namespace InscryptionEditorMod.Book
         /// <summary>A longer text that is shown below the picture.</summary>
         public string Details;
 
-        /// <summary>A Texture2D, a Sprite or a prefab to show while the mouse is on the option.</summary>
+        /// <summary>A Texture2D, a Sprite, a prefab or a <see cref="PreviewModel"/> to show while the mouse is on the option.</summary>
         public Func<object> Preview;
 
         /// <summary>Whether it comes from a mod. Null if the list does not tell them apart.</summary>

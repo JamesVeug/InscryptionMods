@@ -29,7 +29,7 @@ namespace InscryptionEditorMod.Sigils.Pages
             content.Heading("Small icon, for Act 2");
             Vector2Int size = Document.PixelSize;
             AddPicture(content, Document.PixelIcon, $"Only for cards in Act 2. {size.x} x {size.y} pixels", "pixelTexture", size, Document.SetPixelIcon, "pixel");
-            content.Note(Document.IsButton ? "It is wider than others, because Act 2 shows a sigil that you click as a button." : "You can leave it out if your cards are not for Act 2.");
+            content.Note(Document.IsButton ? "It is wider than others, because Act 2 shows a sigil that you click as a button." : "You can leave it out if your cards are not for Act 2. The card on the table next to the others shows how it looks there.");
 
             content.Space();
             content.Button("Open the import folder", OwnFiles.OpenFolder, "Put your own pictures in there");
