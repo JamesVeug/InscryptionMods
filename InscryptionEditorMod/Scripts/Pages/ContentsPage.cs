@@ -37,13 +37,13 @@ namespace InscryptionEditorMod.Pages
         }
 
         /// <summary>
-        /// The menus with something open are marked.
+        /// Only the menu that was picked last is marked, not every one with something open.
         /// </summary>
         private static PageButton CreateButton(EditorType type)
         {
             bool started = type.IsOpen && (type != EditorSession.Types[0] || type.Document.HasUnsavedChanges);
             string hint = started ? $"Go on with {type.Document.Name}. {type.Description}" : type.Description;
-            return new PageButton(type.Title, () => EditorController.Instance.Select(type), hint) { Active = started };
+            return new PageButton(type.Title, () => EditorController.Instance.Select(type), hint) { Active = type == EditorSession.Current };
         }
 
         private static string Path => "BepInEx/plugins/" + System.IO.Path.GetFileName(Plugin.ModFolder);

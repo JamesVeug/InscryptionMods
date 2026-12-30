@@ -1,10 +1,29 @@
+using System;
 using System.Linq;
 using UnityEngine;
 
 namespace InscryptionEditorMod.Book
 {
     /// <summary>
-    /// Shows the option under the mouse: pictures flat on the page, props as a turning model.
+    /// A model with a front, which stays in sight.
+    /// </summary>
+    public class PreviewModel
+    {
+        public readonly GameObject Prefab;
+
+        /// <summary>Turns the front to someone who looks along z.</summary>
+        public readonly Quaternion ToCamera;
+
+        /// <param name="prefab">Null for a model that is missing.</param>
+        public PreviewModel(GameObject prefab, Quaternion toCamera)
+        {
+            Prefab = prefab;
+            ToCamera = toCamera;
+        }
+    }
+
+    /// <summary>
+    /// Shows the option under the mouse: pictures flat on the page, props as a turning model. One with a front only turns a little to both sides.
     /// </summary>
     public class PickerPreview : MonoBehaviour
     {
@@ -12,9 +31,19 @@ namespace InscryptionEditorMod.Book
 
         private const float Margin = 0.4f;
         private const float TurnSpeed = 40f;
+        private const float Tilt = -15f;
+
+        /// <summary>How far a model with a front turns, in degrees, and how long it takes to be back.</summary>
+        private const float SwayAngle = 35f;
+        private const float SwayTime = 5f;
+
+        /// <summary>The one that shows the book.</summary>
+        public Camera Camera { get; set; }
 
         private GameObject shown;
         private bool turning;
+        private bool swaying;
+        private float started;
 
         public void SetPosition(Vector2 center)
         {
@@ -33,7 +62,13 @@ namespace InscryptionEditorMod.Book
                     ShowPicture(sprite.texture, sprite.rect);
                     break;
                 case GameObject prefab:
-                    ShowModel(prefab);
+                    ShowModel(prefab, Quaternion.identity, a => a.magnitude);
+                    turning = true;
+                    break;
+                case PreviewModel model when model.Prefab != null:
+                    ShowModel(model.Prefab, model.ToCamera, a => Mathf.Max(a.x, a.y));
+                    swaying = true;
+                    started = Time.unscaledTime;
                     break;
             }
         }
@@ -44,6 +79,7 @@ namespace InscryptionEditorMod.Book
             shown = null;
             transform.localRotation = Quaternion.identity;
             turning = false;
+            swaying = false;
         }
 
         private void ShowPicture(Texture2D texture, Rect rect)
@@ -57,7 +93,8 @@ namespace InscryptionEditorMod.Book
             shown.transform.localScale = Vector3.one * ((Size - Margin) / Mathf.Max(size.x, size.y));
         }
 
-        private void ShowModel(GameObject prefab)
+        /// <param name="getSize">What has to fit in the frame, of the size of the model.</param>
+        private void ShowModel(GameObject prefab, Quaternion rotation, Func<Vector3, float> getSize)
         {
             // Made inactive, so its scripts never start before they are removed
             GameObject inactive = new GameObject("Model");
@@ -74,6 +111,7 @@ namespace InscryptionEditorMod.Book
             }
 
             model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = rotation * model.transform.localRotation;
             inactive.SetActive(true);
             Renderer[] renderers = model.GetComponentsInChildren<Renderer>();
             if (renderers.Length > 0)
@@ -84,22 +122,31 @@ namespace InscryptionEditorMod.Book
                     bounds.Encapsulate(part.bounds);
                 }
                 model.transform.position -= bounds.center;
-                inactive.transform.localScale = Vector3.one * ((Size - Margin * 3f) / Mathf.Max(bounds.size.magnitude, 0.001f));
+                inactive.transform.localScale = Vector3.one * ((Size - Margin * 3f) / Mathf.Max(getSize(bounds.size), 0.001f));
             }
 
-            // In front of the paper by its own size, so no part of it is inside the book
+            // In front of the paper by its own size, so no part of it is inside the book. Towards the camera, so it stays in the middle of the frame
             inactive.transform.SetParent(transform, false);
-            inactive.transform.localPosition = new Vector3(0f, 0f, -Size * 0.5f);
-            inactive.transform.localRotation = Quaternion.Euler(-15f, 0f, 0f);
+            Vector3 toCamera = transform.InverseTransformPoint(Camera.transform.position);
+            inactive.transform.localPosition = toCamera * (Size * 0.5f / -toCamera.z);
+            inactive.transform.localRotation = Quaternion.Euler(Tilt, 0f, 0f);
             shown = inactive;
-            turning = true;
         }
 
         private void Update()
         {
-            if (turning && shown != null)
+            if (shown == null)
+            {
+                return;
+            }
+            if (turning)
             {
                 shown.transform.Rotate(0f, TurnSpeed * Time.unscaledDeltaTime, 0f, Space.Self);
+            }
+            else if (swaying)
+            {
+                float angle = Mathf.Sin((Time.unscaledTime - started) / SwayTime * 2f * Mathf.PI) * SwayAngle;
+                shown.transform.localRotation = Quaternion.Euler(Tilt, 0f, 0f) * Quaternion.Euler(0f, angle, 0f);
             }
         }
 

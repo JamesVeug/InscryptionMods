@@ -170,6 +170,7 @@ namespace InscryptionEditorMod.Book
             ruler.enabled = false;
 
             preview = new GameObject("Preview").AddComponent<PickerPreview>();
+            preview.Camera = bookCamera;
             preview.transform.SetParent(corner, false);
         }
 

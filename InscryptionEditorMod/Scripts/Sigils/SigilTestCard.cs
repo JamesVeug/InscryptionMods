@@ -15,6 +15,9 @@ namespace InscryptionEditorMod.Sigils
         /// <summary>1 power, 6 health and no sigils, so it lives long enough to see something.</summary>
         public const string Usual = "Snapper";
 
+        /// <summary>For Act 2, where most cards of Act 1 have no picture. It has no sigils either.</summary>
+        private const string UsualOfAct2 = "Stoat";
+
         /// <summary>What it is called in the game.</summary>
         public static string Name => $"{Plugin.ModPrefix}_EditorSigilTest";
 
@@ -25,9 +28,19 @@ namespace InscryptionEditorMod.Sigils
         /// <summary>
         /// A copy of the card that the player picked, with the sigil as it is in the game now.
         /// </summary>
-        public static CardInfo Create(SigilDocument document)
+        public static CardInfo Create(SigilDocument document) => AddSigil(GetTestCard(document), document);
+
+        /// <summary>
+        /// The same for Act 2: another card if the one that the player picked has no picture there.
+        /// </summary>
+        public static CardInfo CreateForAct2(SigilDocument document)
         {
             CardInfo card = GetTestCard(document);
+            return AddSigil(card.pixelPortrait == null ? CardLoader.GetCardByName(UsualOfAct2) : card, document);
+        }
+
+        private static CardInfo AddSigil(CardInfo card, SigilDocument document)
+        {
             switch (document.Kind)
             {
                 case SigilKind.Sigil:

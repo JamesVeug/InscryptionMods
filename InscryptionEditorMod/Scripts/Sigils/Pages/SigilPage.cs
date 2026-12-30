@@ -1,6 +1,7 @@
 using System.Linq;
 using InscryptionEditorMod.Book;
 using InscryptionEditorMod.Editing;
+using InscryptionEditorMod.Effects;
 using InscryptionEditorMod.Pages;
 
 namespace InscryptionEditorMod.Sigils.Pages

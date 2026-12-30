@@ -1,11 +1,11 @@
-Make and edit cards, sigils, tribes, starter decks, encounters, bosses and regions inside the game, and see every change at once. Pick **Editor** in the menu of Kaycee's Mod. Your runs and your save are not touched.
+Make and edit cards, sigils, tribes, starter decks, encounters, items, masks, bosses and regions inside the game, and see every change at once. Pick **Editor** in the menu of Kaycee's Mod. Your runs and your save are not touched.
 
 Everything is saved as [JSONLoader](https://thunderstore.io/c/inscryption/p/MADH95Mods/JSONCardLoader/) files. Players need JSONLoader 2.8.0 or later to use them, but not this editor.
 
 ## Start
 
 1. Fill in the **short name** of your mod on the first page. It goes in front of the names of what you make, so they never clash with those of other mods.
-2. Pick **Regions**, **Cards**, **Sigils**, **Tribes**, **Starter Decks**, **Encounters** or **Bosses**.
+2. Pick **Regions**, **Cards**, **Sigils**, **Tribes**, **Starter Decks**, **Encounters**, **Items**, **Masks** or **Bosses**.
 3. Start with **New**, or **Open...** any that is in the game. Those of the game and of mods open as a copy, the original stays as it is.
 4. **Save**. It is in the game right away.
 
@@ -14,7 +14,7 @@ Everything is saved as [JSONLoader](https://thunderstore.io/c/inscryption/p/MADH
 | Tab | Put the book away, or take it out again |
 | Ctrl + Z | Undo |
 | Ctrl + S | Save |
-| Mouse wheel | Turn the page. Next to the book: the size of the brush or pencil, or in regions the way along the map |
+| Mouse wheel | Turn the page. Next to the book: the size of the brush or pencil, in regions the way along the map, or the size of the mask |
 | Shift + arrow on a slider | Larger steps |
 | R | Regions: another random map |
 | F8 | Stop a test battle |
@@ -74,7 +74,7 @@ Plays a battle with the card as it is now, saved or not. No candle is lost, and 
 
 ## Sigils
 
-A sigil is a list of *when this happens, do that*. It lies on the table on a card, with its page of the rulebook. Next to it you see how it looks when a card gets it from the sacrificial stones or a totem.
+A sigil is a list of *when this happens, do that*. It lies on the table on a card, with its page of the rulebook. Next to it you see how it looks when a card gets it from the sacrificial stones or a totem, on the totem itself, and on a card of Act 2.
 
 - **Sigil**: name, what the rulebook says, and what kind it is: a sigil, a hidden ability, or a number that changes in the game like that of the Ant.
 - **Effect**: pick when something happens, for which cards, and what the sigil does then: give cards, damage a slot, change power and health, move, attack, let the player pick a slot... Every field has ready-made choices. **( )** next to it takes any expression, like `([BaseCard.Attack] * 2)`, and there is a list of what can be in one.
@@ -149,6 +149,57 @@ The Prospector, the Angler, and the Trapper and the Trader open as a copy that i
 
 To meet a boss in a run, save it and pick it on the page **Fights** of a region. Runs that you have already started keep the bosses they have. The last boss of a run is always one of the game.
 
+## Items
+
+What you carry in your pack: an item with an effect, or a card in a bottle. It stands on the table with its model, above its page of the rulebook.
+
+- **Item**: name, which of the two it is, and what the rulebook says.
+- **Effect**: what happens when you use it, made of the same parts as a sigil. An item is not a card, so to do something to a card, let the player pick a slot, or let it happen for each of your cards, of Leshy's, or of a tribe. For a bottle: the card in it.
+- **Leshy**: what he says when you find it for the first time, and the lines in its effect. **Hear it** says a line now.
+- **Use**: whether it is only found in some regions, how rare it is, and its sounds.
+- **Look** and **Draw**: one of three stones, and the icon on it. Draw that, or import a PNG of 100x150.
+- **Try it**: a battle with the item in your pack. You get it back each time you have used it, and nobody wins or loses. A panel has buttons to use it and to put cards on the table, and says what the item did, step by step.
+
+Any item of a mod that is made with JSONLoader opens as a copy with all it does, and so do the bottles of the game. Of other items only the name, texts, icon, sounds and numbers can be copied.
+
+A saved item can be picked on the page Cards of a region.
+
+## Masks
+
+What Leshy puts on his face for a fight or an event. The mask hangs above the table: hold the mouse button next to the book to turn it, and use the mouse wheel to make it larger.
+
+- **Mask**: its name, whose mask it is instead of, and how often he wears it:
+  - **Always** replaces the mask of the game. When more masks do that for the same one, only the one that is loaded last is seen.
+  - **Sometimes**: each time he picks one of the mask of the game and all masks that are worn sometimes. If another mask always replaces it, this one never comes.
+  - **Only from code** is a new mask next to those of the game. Nothing puts it on by itself, and no JSONLoader file can: that takes a mod with code, see below.
+- **Look**: a flat mask, or the carved model of one of the game's masks.
+- **Draw**: the mask as you see it from the front, so what you draw is where you see it. On a flat mask the eraser makes a hole, and with a low opacity it is see-through. On a model the eraser brings back the wood, with a low opacity its grain stays visible, and what you draw next to the mask is left out.
+- **Try it**: Leshy puts it on, right across the table. Or play the fight or the event where he wears it, saved or not.
+
+| Mask | Worn |
+|---|---|
+| Prospector | In his fight, and when you choose a boulder |
+| Angler | In his fight |
+| Trapper, Trader | The first and the second half of the fight in the snow. Also when you buy or trade pelts, until you have won that fight |
+| Woodcarver | When you build a totem |
+| Doctor | The Mycologists, when they make one card of two |
+
+### Pictures of masks
+
+- For a flat mask, a PNG of 1000x1350 with a see-through background has the right shape. Another shape is stretched to it. Everything see-through is a hole, so leave holes for his eyes: a new mask has them in the right place. What is half see-through shows his face behind it.
+- On the Draw page a flat mask is 222x300. You can also import a larger picture and draw on that: only what you change gets coarser.
+- For a model, a picture that you import on the Draw page goes on the front of it. The sides and the back keep the wood.
+- **Picture** on the Look page takes the whole texture of a model, for those who paint it in another program. Save a mask that you have drawn something on to get a PNG to start from.
+
+### Masks for mods with code
+
+JSONLoader puts its own name in front of that of a new mask. To have Leshy put on `MyMod_Clown`:
+
+```csharp
+var mask = GuidManager.GetEnumValue<LeshyAnimationController.Mask>("MADH.inscryption.JSONLoader", "MyMod_Clown");
+LeshyAnimationController.Instance.PutOnMask(mask);
+```
+
 ## Your own pictures and models
 
 Put them in `BepInEx/plugins/MyMod/Import`. The book has buttons that open the folder. Save a picture again in your paint program and it changes while you watch.
@@ -159,7 +210,7 @@ Put them in `BepInEx/plugins/MyMod/Import`. The book has buttons that open the f
 
 ## Share your mod
 
-Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Sigils`, `Tribes`, `StarterDecks`, `Encounters`, `Bosses`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
+Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Sigils`, `Tribes`, `StarterDecks`, `Encounters`, `Items`, `Masks`, `Bosses`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
 
 Sigils, props, cards, encounters, masks and bosses of other mods are used by name, so add those mods to the dependencies too. A region, an encounter or a boss leaves out what is missing, with a warning in the log.
 

@@ -2,7 +2,7 @@
     "name": "InscryptionEditorMod",
     "version_number": "0.1.0",
     "website_url": "https://github.com/JamesVeug/InscryptionMods",
-    "description": "Make and edit cards, sigils, tribes, starter decks, encounters, bosses and regions inside the game, and try them at once. Saves JSONLoader files, so players do not need the editor",
+    "description": "Make and edit cards, sigils, tribes, starter decks, encounters, items, masks, bosses and regions inside the game, and try them at once. Saves JSONLoader files, so players do not need the editor",
     "dependencies": [
         "BepInEx-BepInExPack_Inscryption-5.4.1902",
         "API_dev-API-2.25.0",

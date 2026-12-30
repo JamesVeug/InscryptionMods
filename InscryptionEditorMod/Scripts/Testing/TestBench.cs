@@ -158,6 +158,7 @@ namespace InscryptionEditorMod.Testing
             RunState run = RunState.Run;
             Setup.ApplyLuck();
             run.consumables.Clear();
+            run.currency += battle.Teeth;
             SaveManager.SaveFile.RiggedDraws.Clear();
             if (battle.Deck != null)
             {
@@ -172,7 +173,12 @@ namespace InscryptionEditorMod.Testing
 
             if (battle.Boss != null)
             {
-                return new BossBattleNodeData { bossType = battle.Boss.Value, specialBattleId = BossBattleSequencer.GetSequencerIdForBoss(battle.Boss.Value), difficulty = Setup.Difficulty };
+                return new BossBattleNodeData
+                {
+                    bossType = battle.Boss.Value,
+                    specialBattleId = BossBattleSequencer.GetSequencerIdForBoss(battle.Boss.Value),
+                    difficulty = Setup.Difficulty
+                };
             }
             if (battle.Encounter != null)
             {
@@ -203,7 +209,7 @@ namespace InscryptionEditorMod.Testing
             {
                 TestDecks.AddTo(run, deck, Setup.Stage);
             }
-            for (int i = 0; i < (IsLeshysOnly(type.Document) || battle.Cards != null ? 0 : deck == null ? CopiesOfOnlyCard : 1); i++)
+            for (int i = 0; i < (IsLeshysOnly(type.Document) || battle.Card == null || battle.Cards != null ? 0 : deck == null ? CopiesOfOnlyCard : 1); i++)
             {
                 run.playerDeck.AddCard(CardLoader.GetCardByName(battle.Card.name));
             }
@@ -216,8 +222,8 @@ namespace InscryptionEditorMod.Testing
                 run.totems = new List<TotemDefinition> { battle.Totem };
             }
 
-            run.consumables.AddRange(TestDecks.GetItems(deck, Setup.Stage));
-            if (place == TestPlace.OpeningHand)
+            run.consumables.AddRange(battle.Items ?? TestDecks.GetItems(deck, Setup.Stage));
+            if (place == TestPlace.OpeningHand && battle.Card != null)
             {
                 SaveManager.SaveFile.RiggedDraws.Add(battle.Card.name);
             }
@@ -232,6 +238,7 @@ namespace InscryptionEditorMod.Testing
 
             CardInfo[] board = TestOpponents.GetBoard(Setup.Opponent);
             Array.Copy(board, start.cardsInOpponentSlots, board.Length);
+            battle.Board?.ForEach(a => PlaceInFreeSlot(start.cardsInPlayerSlots, a));
             if (battle.Card == null)
             {
                 return start;

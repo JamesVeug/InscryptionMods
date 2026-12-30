@@ -1,12 +1,13 @@
 using System.Collections.Generic;
+using System.Linq;
 using InscryptionEditorMod.Book;
 
-namespace InscryptionEditorMod.Sigils
+namespace InscryptionEditorMod.Effects
 {
     /// <summary>
     /// The list of what an expression can use, with examples to copy.
     /// </summary>
-    internal static class SigilExpressions
+    internal static class EffectExpressions
     {
         private static readonly (string Text, string Label, string Details)[] All =
         {
@@ -60,10 +61,29 @@ namespace InscryptionEditorMod.Sigils
             ("(Max(1, 2))", "Calculate more", "Also Min, Abs, Round, Floor, Ceiling, Pow and Sqrt.")
         };
 
-        public static List<PickerOption> GetOptions()
+        /// <summary>What only a card that has the effect can give, or something that happens to it.</summary>
+        private static readonly string[] OfTheCard =
+        {
+            "[BaseCard]", "[TriggerCard]", "[AttackerCard]", "[VictimCard]", "[SacrificeTargetCard]", "[HitSlot]", "[DeathSlot]", "[OldSlot]", "([DamageAmount])", "([TurnsInPlay])", "([BaseCard.TemporaryAbilities])"
+        };
+
+        private static readonly (string Text, string Label, string Details)[] OfItems = new[]
+        {
+            ("[TriggerCard]", "Each card that it happens for", "Only if something is picked after Happens. After a dot comes something about the card, like [TriggerCard.Attack].")
+        }.Concat(All.Where(a => !OfTheCard.Contains(a.Text)).Select(a => (ForItem(a.Text), a.Label, ForItem(a.Details)))).ToArray();
+
+        /// <summary>
+        /// The examples are about the card that has the effect. For an item they are about another card.
+        /// </summary>
+        private static string ForItem(string text)
+        {
+            return text.Replace("[BaseCard", "[TriggerCard").Replace("[HitSlot", "[ChosenSlot(1)").Replace("[DamageAmount]", "[BoneAmount]").Replace("in what the card does", "in what the item does");
+        }
+
+        public static List<PickerOption> GetOptions(EffectOwner owner)
         {
             List<PickerOption> options = new List<PickerOption>();
-            foreach ((string text, string label, string details) in All)
+            foreach ((string text, string label, string details) in owner.HasCard ? All : OfItems)
             {
                 options.Add(new PickerOption(text, label) { Details = $"{text}\n\n{details}" });
             }

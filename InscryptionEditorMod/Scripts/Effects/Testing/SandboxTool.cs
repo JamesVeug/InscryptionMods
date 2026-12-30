@@ -8,32 +8,41 @@ using InscryptionEditorMod.Session;
 using InscryptionEditorMod.Testing;
 using UnityEngine;
 
-namespace InscryptionEditorMod.Sigils.Testing
+namespace InscryptionEditorMod.Effects.Testing
 {
     /// <summary>
-    /// The sandbox for agents: starts it when needed, makes one thing happen and answers with what the sigil did.
+    /// A menu with a sandbox.
+    /// </summary>
+    internal interface ISandboxEditor
+    {
+        /// <param name="arguments">What an agent wants to try it with.</param>
+        void StartSandbox(AgentArguments arguments);
+    }
+
+    /// <summary>
+    /// The sandbox for agents: starts it when needed, makes one thing happen and answers with what the effect did.
     /// </summary>
     internal static class SandboxTool
     {
         // Loading the table and drawing the first cards takes a while
         private const float StartTimeout = 25f;
 
-        // Long enough for a few attacks. A sigil that lets the player pick a slot waits for as long as that takes
+        // Long enough for a few attacks. One that lets the player pick a slot waits for as long as that takes
         private const float CauseTimeout = 20f;
 
         public static Task<string> Run(MonoBehaviour runner, AgentArguments arguments)
         {
-            if (SigilSandbox.Instance == null)
+            if (EffectSandbox.Instance == null)
             {
                 Start(arguments);
             }
             if (arguments.Has("onLeshysSide"))
             {
-                SigilSandbox.Instance.OnLeshysSide = arguments.Flag("onLeshysSide");
+                EffectSandbox.Instance.OnLeshysSide = arguments.Flag("onLeshysSide");
             }
 
             TaskCompletionSource<string> done = new TaskCompletionSource<string>();
-            runner.StartCoroutine(Run(SigilSandbox.Instance, arguments.Has("cause") ? arguments.Text("cause") : null, done));
+            runner.StartCoroutine(Run(EffectSandbox.Instance, arguments.Has("cause") ? arguments.Text("cause") : null, done));
             return done.Task;
         }
 
@@ -43,26 +52,17 @@ namespace InscryptionEditorMod.Sigils.Testing
             {
                 throw new InvalidOperationException("A test battle is being played. editor_test_stop ends it");
             }
-            if (!EditorSession.Active || EditorController.Instance?.Ready != true || !(EditorSession.Current is SigilEditor editor))
+            if (!EditorSession.Active || EditorController.Instance?.Ready != true || !(EditorSession.Current is ISandboxEditor editor))
             {
-                throw new InvalidOperationException("The sandbox is for sigils. Open one with editor_load or editor_new first");
+                throw new InvalidOperationException("The sandbox is for sigils and items. Open one with editor_load or editor_new first");
             }
 
-            SigilDocument document = (SigilDocument)editor.Document;
-            if (arguments.Has("card"))
-            {
-                document.SetTestCard(FindCard(arguments.Text("card")));
-            }
-            if (arguments.Has("other"))
-            {
-                document.OtherCard = FindCard(arguments.Text("other"));
-            }
-            editor.StartSandbox();
+            editor.StartSandbox(arguments);
         }
 
-        private static string FindCard(string name) => GameLists.GetCards().Exists(a => a.Id == name) ? name : throw new ArgumentException($"There is no card {name}. editor_list cards has the names");
+        public static string FindCard(string name) => GameLists.GetCards().Exists(a => a.Id == name) ? name : throw new ArgumentException($"There is no card {name}. editor_list cards has the names");
 
-        private static IEnumerator Run(SigilSandbox sandbox, string cause, TaskCompletionSource<string> done)
+        private static IEnumerator Run(EffectSandbox sandbox, string cause, TaskCompletionSource<string> done)
         {
             float end = Time.realtimeSinceStartup + StartTimeout;
             while (sandbox != null && !sandbox.Ready && Time.realtimeSinceStartup < end)

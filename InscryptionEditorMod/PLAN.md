@@ -1,6 +1,6 @@
 # Plan: from Region Editor to InscryptionEditorMod
 
-**Status 2026-12-30: steps 1 to 9 are done. Every other menu waits until James asks for it.**
+**Status 2026-12-30: steps 1 to 9 and the menus Items and Masks are done. Every other menu waits until James asks for it.**
 
 Every menu is its own step, in any order, except where "Needs" says otherwise.
 
@@ -144,9 +144,9 @@ Suggested in this order. The first five already have a loader in JSONLoader.
 
 | # | Menu | Supported by | How it is tested |
 |---|---|---|---|
-| 1 | **Items** | JSONLoader | On the table in your pack: use it in a battle against dummies, as often as you like |
+| 1 | **Items** (done) | JSONLoader | On the table in your pack: use it in a battle against dummies, as often as you like |
 | 2 | **Talking Cards** (done, as two pages of Cards) | JSONLoader | The card in the hand; buttons for each line, face and event |
-| 3 | **Masks** | JSONLoader | Leshy puts it on, across the table; turn it around |
+| 3 | **Masks** (done 2026-12-29) | JSONLoader | Leshy puts it on, across the table; turn it around |
 | 4 | **Music** (gramophone tracks) | JSONLoader | Play, loop point, volume; hear it under a battle |
 | 5 | **Translations** | JSONLoader | Switch the language and see the text on card, rulebook and dialogue; list what is missing |
 | 6 | **Dialogue** | API (`DialogueManager`) | Leshy says each line at the table, with its face, letters and camera |
@@ -167,7 +167,9 @@ In `E:\Git\InscryptionJSONLoader`, which still has the region work uncommitted.
 - [x] Starter decks: `Register` that replaces, and export in the form that loads again.
 - [x] Encounters: the missing difficulty and turn fields, `Register`, and links to regions whichever loads first.
 - [x] Tribes: that export, `Register`, a field for totem tops and one for the displayed name.
+- [x] Masks: `Register`, and the names of masks and models of mods that load later.
 - [x] Sigils: `actionOrder` for one sigil only, `Register`, and a log of what a sigil does (`ConfigilLog`).
+- [x] Items: `Register`, own names for bottles, cards of mods that load later, picking a slot, and export in the form that loads again.
 - [x] A new loader for bosses.
 - [ ] New loaders: dialogue, pelt, death card, boon, challenge.
 

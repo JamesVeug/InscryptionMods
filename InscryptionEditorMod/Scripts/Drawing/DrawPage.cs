@@ -58,6 +58,9 @@ namespace InscryptionEditorMod.Drawing
         private int size = 1;
         private Color color = Color.black;
         private float opacity = 1f;
+
+        /// <summary>Of the eraser. It has its own, so the one of the pencil is still there after it.</summary>
+        private float eraserOpacity = 1f;
         private Rect canvasRect;
 
         /// <summary>What the mouse is doing while its button is held, whatever is picked on the page.</summary>
@@ -79,6 +82,23 @@ namespace InscryptionEditorMod.Drawing
 
         /// <summary>Gives the color of what a ray from the camera hits on the table, to pick that too. Null if nothing there has colors to pick.</summary>
         protected virtual Func<Ray, Color32?> PickFromTable => null;
+
+        /// <summary>That of the eraser while it is picked, and otherwise that of the color.</summary>
+        private float ToolOpacity
+        {
+            get => tool == DrawTool.Eraser ? eraserOpacity : opacity;
+            set
+            {
+                if (tool == DrawTool.Eraser)
+                {
+                    eraserOpacity = value;
+                }
+                else
+                {
+                    opacity = value;
+                }
+            }
+        }
 
         private Color32 DrawnColor => new Color(color.r, color.g, color.b, opacity);
 
@@ -162,11 +182,15 @@ namespace InscryptionEditorMod.Drawing
                 color = a;
                 UseColor();
             }, null, "Click for sliders to make any color");
-            content.Slider("Opacity", () => Mathf.Round(opacity * 100f) / 100f, a =>
+            bool erasing = tool == DrawTool.Eraser;
+            content.Slider(erasing ? "Eraser opacity" : "Opacity", () => Mathf.Round(ToolOpacity * 100f) / 100f, a =>
             {
-                opacity = a;
-                UseColor();
-            }, 0.05f, 1f, 0.05f, null, "Less lets more of the paper through. The game's portraits use it for grey");
+                ToolOpacity = a;
+                if (!erasing)
+                {
+                    UseColor();
+                }
+            }, 0.05f, 1f, 0.05f, null, erasing ? "Less only takes a part away. Every stroke takes away more" : "Less lets more of the paper through. The game's portraits use it for grey");
 
             content.Heading("Colors");
             AddColors(content, PaletteLabels.Black, Strengths.Select(a => (Color32)new Color(0f, 0f, 0f, a)));
@@ -236,7 +260,7 @@ namespace InscryptionEditorMod.Drawing
                 case DrawTool.Pencil:
                     return "Draws with the color below";
                 case DrawTool.Eraser:
-                    return "Makes pixels see-through";
+                    return "Makes pixels see-through. The opacity below is then that of the eraser";
                 case DrawTool.Fill:
                     return "Click on an area to give it the color below";
                 case DrawTool.Replace:
@@ -269,6 +293,7 @@ namespace InscryptionEditorMod.Drawing
                 // What nearly every picture of the game of this kind uses
                 color = slot.FirstColor;
                 opacity = 1f;
+                eraserOpacity = 1f;
             }
         }
 
@@ -452,7 +477,11 @@ namespace InscryptionEditorMod.Drawing
         private void Draw(Vector2Int position)
         {
             bool first = stroke == null;
-            stroke ??= tool;
+            if (first)
+            {
+                stroke = tool;
+                canvas.BeginStroke();
+            }
             Vector2Int from = first ? position : last;
             last = position;
             switch (stroke)
@@ -461,7 +490,7 @@ namespace InscryptionEditorMod.Drawing
                     canvas.DrawLine(from, position, size, DrawnColor);
                     break;
                 case DrawTool.Eraser:
-                    canvas.EraseLine(from, position, size);
+                    canvas.EraseLine(from, position, size, eraserOpacity);
                     break;
                 case DrawTool.Fill when first && canvas.Contains(position):
                     canvas.Fill(position, DrawnColor);
@@ -536,7 +565,7 @@ namespace InscryptionEditorMod.Drawing
             tool = next.Tool;
             size = Mathf.Clamp(next.Size ?? size, 1, MaxSize);
             color = next.Color ?? color;
-            opacity = next.Opacity ?? opacity;
+            ToolOpacity = next.Opacity ?? ToolOpacity;
             canvas.Mirror = next.Mirror ?? canvas.Mirror;
             Book.Rebuild();
         }
