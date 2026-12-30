@@ -1,11 +1,11 @@
-Make and edit cards, sigils, tribes, starter decks, encounters and regions inside the game, and see every change at once. Pick **Editor** in the menu of Kaycee's Mod. Your runs and your save are not touched.
+Make and edit cards, sigils, tribes, starter decks, encounters, bosses and regions inside the game, and see every change at once. Pick **Editor** in the menu of Kaycee's Mod. Your runs and your save are not touched.
 
 Everything is saved as [JSONLoader](https://thunderstore.io/c/inscryption/p/MADH95Mods/JSONCardLoader/) files. Players need JSONLoader 2.8.0 or later to use them, but not this editor.
 
 ## Start
 
 1. Fill in the **short name** of your mod on the first page. It goes in front of the names of what you make, so they never clash with those of other mods.
-2. Pick **Regions**, **Cards**, **Sigils**, **Tribes**, **Starter Decks** or **Encounters**.
+2. Pick **Regions**, **Cards**, **Sigils**, **Tribes**, **Starter Decks**, **Encounters** or **Bosses**.
 3. Start with **New**, or **Open...** any that is in the game. Those of the game and of mods open as a copy, the original stays as it is.
 4. **Save**. It is in the game right away.
 
@@ -134,18 +134,34 @@ What Leshy plays in the battles of the map. The table shows the plan: a column f
 
 A saved encounter can also be picked on the page Fights of a region.
 
+## Bosses
+
+The boss at the end of a region. The table shows what players see: the mask, the candles, the light, what stands around the table, and the cards at the start.
+
+- **Boss**: its name, its icon on the map (PNGs of 49x49, one or more that follow each other), and the regions that have it.
+- **Look**: for each phase the mask, what is around the table, the music and a second loop below it, the light, the fog, and light like under water. In a later phase everything is as before until you change it.
+- **Phases**: one to three candles. Each phase has its own encounter, or goes on with the one before. Below it is what happens when the phase starts, from top to bottom: clear the board, clear the cards behind Leshy's, replace cards, add cards, or change the scales.
+- **Cards**: what lies on the table when the battle starts.
+- **Leshy**: what he says before the mask is on, at the start, when a candle goes out, when the new phase is ready, and when you lose or win. **Hear it** says the lines now.
+- **Try it**: the whole battle, from any phase, only the introduction, or only the change to a phase. With one of the 10 decks or your own, as large as it is at that point of a run.
+
+The Prospector, the Angler, and the Trapper and the Trader open as a copy that is as close as these parts allow. What the game has only for them stays with them: the pickaxe, the hooks that take your cards, and the trade. Leshy, Royal and bosses that a mod has in code can't be copied.
+
+To meet a boss in a run, save it and pick it on the page **Fights** of a region. Runs that you have already started keep the bosses they have. The last boss of a run is always one of the game.
+
 ## Your own pictures and models
 
 Put them in `BepInEx/plugins/MyMod/Import`. The book has buttons that open the folder. Save a picture again in your paint program and it changes while you watch.
 
 - **Map**: a PNG of 1024x1024.
 - **Props**: a PNG with a see-through background that stands up on the map, or an AssetBundle made with Unity 2019.4.
+- **Music of a boss**: OGG, WAV or MP3.
 
 ## Share your mod
 
-Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Sigils`, `Tribes`, `StarterDecks`, `Encounters`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
+Everything is in `BepInEx/plugins/MyMod`: `Cards`, `Sigils`, `Tribes`, `StarterDecks`, `Encounters`, `Bosses`, and a folder for each region in `Regions`. Put those in the plugins folder of your mod and add JSONLoader to its dependencies. `Import` and `TestDecks` are only for you.
 
-Sigils, props, cards, encounters and bosses of other mods are used by name, so add those mods to the dependencies too. A region or an encounter leaves out what is missing, with a warning in the log.
+Sigils, props, cards, encounters, masks and bosses of other mods are used by name, so add those mods to the dependencies too. A region, an encounter or a boss leaves out what is missing, with a warning in the log.
 
 ## AI agents
 

@@ -53,6 +53,9 @@ namespace InscryptionEditorMod.Testing
         /// <summary>What is played instead of a battle, for a menu that has that. Null for a battle.</summary>
         public string Event;
 
+        /// <summary>The phase that a boss starts with, from 1.</summary>
+        public int Phase = 1;
+
         public static int GetRandomSeed() => Random.Range(0, MaxSeed + 1);
 
         /// <summary>
@@ -74,7 +77,7 @@ namespace InscryptionEditorMod.Testing
     }
 
     /// <summary>
-    /// What a menu puts into the battle: a card, a deck or an encounter.
+    /// What a menu puts into the battle: a card, a deck, an encounter or a boss.
     /// </summary>
     public class TestBattle
     {
@@ -98,6 +101,12 @@ namespace InscryptionEditorMod.Testing
 
         /// <summary>What Leshy plays, to try that encounter.</summary>
         public EncounterBlueprintData Encounter;
+
+        /// <summary>The boss to fight, instead of a normal battle.</summary>
+        public Opponent.Type? Boss;
+
+        /// <summary>For the result.</summary>
+        public string BossName;
 
         /// <summary>The player's totem, instead of the one of the deck.</summary>
         public TotemDefinition Totem;

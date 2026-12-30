@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using DiskCardGame;
+using InscryptionAPI.Encounters;
 using InscryptionEditorMod.Editing;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -65,6 +67,7 @@ namespace InscryptionEditorMod.Regions
         {
             Seed = Mathf.Clamp(seed, 0, MaxSeed);
 
+            PickBoss(RunState.CurrentMapRegion, Seed);
             Random.State state = Random.state;
             Random.InitState(Seed);
             RunState.Run.GenerateMapDataForCurrentRegion();
@@ -72,6 +75,24 @@ namespace InscryptionEditorMod.Regions
 
             Progress = Mathf.Min(Progress, MaxProgress);
             SpawnMap();
+        }
+
+        /// <summary>
+        /// The API picks the bosses when a run starts. A region that the run gets later would have the boss of the one before it.
+        /// </summary>
+        public static void PickBoss(RegionData region, int seed)
+        {
+            if (region.bosses == null || region.bosses.Count == 0)
+            {
+                return;
+            }
+            List<Opponent.Type> bosses = OpponentManager.RunStateOpponents;
+            while (bosses.Count <= RunState.CurrentRegionTier)
+            {
+                bosses.Add(Opponent.Type.ProspectorBoss);
+            }
+            bosses[RunState.CurrentRegionTier] = region.bosses[seed % region.bosses.Count];
+            OpponentManager.RunStateOpponents = bosses;
         }
 
         public static void SetProgress(float progress)
