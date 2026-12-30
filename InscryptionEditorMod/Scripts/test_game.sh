@@ -3,6 +3,7 @@
 #
 #   scripts/test_game.sh start [mod...]        builds the editor, and starts the game with it, the released API and JSONLoader, and the given mods of the profile
 #   scripts/test_game.sh start --no-editor     the same without the editor, to see what was saved the way players do
+#   scripts/test_game.sh start --play          the same to play it yourself: with sound, what Leshy says, and the screen settings of your own game
 #   scripts/test_game.sh call <tool> [json]    calls a tool of the game: call editor_get '{"fields":["abilities"]}'
 #   scripts/test_game.sh shot <file.png>       saves a picture of the game
 #   scripts/test_game.sh folder                prints the folder that the editor saves to. Import in it is for the user's own files
@@ -53,9 +54,22 @@ copy_released() {
   mv "$PLUGINS/MADH95Mods-JSONCardLoader/plugins/"* "$PLUGINS/MADH95Mods-JSONCardLoader/" && rmdir "$PLUGINS/MADH95Mods-JSONCardLoader/plugins"
 }
 
+# InscryptionMCP leaves out everything that Leshy says, which is faster. For a player that would be an editor in which "Hear it" does nothing
+show_lines() { # true or false
+  local config="$MCP/Run/BepInEx_P$INSTANCE/config/a.inscryption.control.cfg"
+  mkdir -p "$(dirname "$config")"
+  if grep -q '^Show = ' "$config" 2>/dev/null; then sed -b -i "s/^Show = [a-z]*/Show = $1/" "$config"; else printf '[Dialogue]\n\nShow = %s\n' "$1" >> "$config"; fi
+}
+
 start() {
-  local editor=1 mods=() names m
-  for m in "$@"; do if [ "$m" = --no-editor ]; then editor=0; else mods+=("$m"); fi; done
+  local editor=1 mods=() names m options="" lines=false
+  for m in "$@"; do
+    case "$m" in
+      --no-editor) editor=0 ;;
+      --play) options=',"window":"player","sound":true'; lines=true ;;
+      *) mods+=("$m") ;;
+    esac
+  done
 
   stop >/dev/null 2>&1
   build "$EDITOR_DIR" InscryptionEditorMod.csproj -p:DeployToThunderstore=false
@@ -75,10 +89,12 @@ start() {
     names="$names,\"JamesGames-InscryptionEditorMod\""
   fi
 
+  show_lines $lines
+
   # Without BepInEx there is no save isolation, and the game would run on the real save. Its log shows that it is there
   local run_log="$MCP/Run/BepInEx_P$INSTANCE/LogOutput.log" started
   started="$(mktemp)"
-  INSCRYPTION_PROFILE_PATH="$(cygpath -w "$TEST_PROFILE")" "$MCP/scripts/mcp.sh" game_launch "{\"plugins\":[$names],\"instance\":$INSTANCE}" &
+  INSCRYPTION_PROFILE_PATH="$(cygpath -w "$TEST_PROFILE")" "$MCP/scripts/mcp.sh" game_launch "{\"plugins\":[$names],\"instance\":$INSTANCE$options}" &
   local launch=$!
   for _ in $(seq 1 20); do sleep 1; [ "$run_log" -nt "$started" ] && break; done
   if [ ! "$run_log" -nt "$started" ]; then
@@ -102,5 +118,5 @@ case "$1" in
     saved="$("$MCP/scripts/mcp.sh" screenshot '{}' | sed -n 's/.*Saved to //p' | tr -d '\r')"
     cp "$(cygpath -u "$saved")" "$2" && echo "$2" ;;
   folder) mkdir -p "$RUN_PLUGINS/MyMod/Import"; cygpath -m "$(cd "$RUN_PLUGINS/MyMod" && pwd)" ;;
-  *) sed -n '2,11s/^# \{0,1\}//p' "$0" ;;
+  *) sed -n '2,12s/^# \{0,1\}//p' "$0" ;;
 esac

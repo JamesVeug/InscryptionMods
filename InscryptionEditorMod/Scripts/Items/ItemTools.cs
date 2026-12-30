@@ -35,7 +35,7 @@ namespace InscryptionEditorMod.Items
                 }
             }
 
-            Check(ItemDocument.BottledCardField, "The game has no such card. editor_list cards has the names", a => GameLists.GetCards().Exists(b => b.Id == a));
+            Check(ItemDocument.BottledCardField, "The game has no such card. editor_list cards has the names", a => AgentCatalogs.FindUnknown("cards", new[] { a }).Count == 0);
             Check(ItemDocument.ModelField, "The models are " + string.Join(", ", Enumerable.Range(0, ItemModels.Names.Count).Select(ItemModels.GetId)), a => ItemModels.GetIndex(a) >= 0);
             Check(ItemDocument.CategoryField, "The rulebooks are " + string.Join(", ", ItemRulebooks.Ids), a => ItemRulebooks.Ids.Contains(a));
             foreach (string field in ItemDocument.SoundFields)

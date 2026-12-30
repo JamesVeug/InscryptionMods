@@ -9,7 +9,8 @@ New:
 - Draw portraits and emissions in the game, in the usual size or over the whole card, with any color and a mirror: left and right, top and bottom, or both. Pencil and eraser each have their own opacity
 - Giant cards like The Moon. Their portrait is kept in the file, but API 2.24.1 does not show it yet
 - **Starter decks**: make, copy and edit them, with an icon that you draw, import or take from another deck. See opening hands next to those of the game's decks, and play a first battle with what the game adds to a new run
-- What sigils, tribes and traits do is shown where you pick them. Sigils can be limited to those of the game or of mods
+- What sigils, tribes and traits do is shown where you pick them. Sigils and cards can be limited to those of the game or of mods
+- What you make is at the top of the lists in every menu, also before you save it: picking it saves it
 - What Leshy says is on the page **Leshy** of cards, sigils and items: write his lines and hear them at once
 - Try a card in a battle before you save it: in your hand, on the board, on Leshy's side or evolved, against dummies or any encounter
 - 10 decks to test with, each with a version for every region, and your own

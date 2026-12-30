@@ -187,7 +187,7 @@ namespace InscryptionEditorMod.Effects
             }
 
             Func<List<Book.PickerOption>> names = Document.Owner.Guide.GetField(owner, field).Names;
-            return names == null || text.Length == 0 || text == "None" || EffectGuide.IsExpression(text) || names().Exists(a => a.Id == text) ? null : $"The game has no {text}";
+            return names == null || text.Length == 0 || text == "None" || EffectGuide.IsExpression(text) || names().Exists(a => a.Id == text && a.Save == null) ? null : $"The game has no {text}";
         }
 
         #endregion

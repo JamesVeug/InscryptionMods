@@ -25,6 +25,8 @@ namespace InscryptionEditorMod.Cards
 
         public static bool IsOwnCard(string cardName) => File.Exists(GetFilePath(cardName));
 
+        public static IEnumerable<string> GetOwnNames() => EditorStorage.GetNames(Folder, FileSuffix);
+
         /// <summary>
         /// The mod's prefix, and only letters and numbers after it: other cards and files refer to a card by this name.
         /// </summary>

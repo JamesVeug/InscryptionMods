@@ -27,6 +27,7 @@ Git Bash, in this folder:
 ```
 scripts/test_game.sh start [mod...]        # builds the editor, starts a test copy of the game with its own save (about 30 s)
 scripts/test_game.sh start --no-editor     # only the released API and JSONLoader, with what was saved: what players have
+scripts/test_game.sh start --play          # for James to play it: with sound and Leshy's lines, which are silenced otherwise
 scripts/test_game.sh call <tool> [json]    # a tool of the editor or of InscryptionMCP
 scripts/test_game.sh shot picture.png
 scripts/test_game.sh stop
@@ -34,7 +35,7 @@ scripts/test_game.sh stop
 
 - Mods are folder names in the profile. `JamesGames-StarCraftCore JamesGames-ZergMod` give the region Char.
 - `call` answers slowly for `test_end_battle` and `battle_end_turn` when they end a test battle: InscryptionMCP waits for a map that does not come. Go on after a few seconds and read `editor_status`.
-- `INSTANCE=17 scripts/test_game.sh ...` uses another copy, with its own save and files. 6 has files that James made.
+- `INSTANCE=17 scripts/test_game.sh ...` uses another copy, with its own save and files. 6 and 19 have files that James made.
 - `mod_list` has the tools with their arguments. The skills in `.claude/skills` are for regions, so not for this branch.
 - **No tool touches the lists and the sliders.** Check changes to those by hand. `editor_draw` draws on the Draw page, with the code that the mouse uses.
 - The harness hides what Leshy says. For "Hear it", set `Show = true` under `[Dialogue]` in `Run\BepInEx_P6\config\a.inscryption.control.cfg` of InscryptionMCP.
@@ -51,6 +52,7 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - **`EditorDocument`** is what is being edited, in JSONLoader's own class for the file. Names of mods that are not installed stay in it, so opening and saving loses nothing. Every change goes through `Change(refresh, ...)`, or `RememberInfo` and `Changed`: that is what makes undo work and redraws the table. A menu only gives `TakeSnapshot`, which returns what puts everything back; undo takes another one first, and that is redo. `Refresh` says which part, because showing everything is too slow for a slider.
 - **`EditorSession`** makes a throwaway Kaycee's Mod run in memory, only to have a table. `SessionPatches` keeps the game and the API from saving, and achievements from unlocking, while it is open; closing loads the real save again. After a change here, compare the hashes of the `.gwsave` files before and after.
 - **`EditorBook`** draws a `BookPage` with its own camera, far below the table. A page only lists rows in `Build(PageContent)`; the book splits them over sheets, and `Rebuild()` draws them again. Choices use a `Picker`. `QuickButtons` (Save, Undo and Redo at the top of every page) is an experiment that James may not keep: only `EditorBook` uses it.
+- **`GameLists`** has the names to pick from. What the player makes in a menu is also in it before it is saved: a type gives that with `GetOption` and `GetOwnNames`, for the `NameList`s it belongs in. Such a `PickerOption` has `Save`, which the book calls when it is picked. **Code that checks whether a name is in the game has to leave out options with `Save`.**
 - **`AgentTools`** has the tools for agents, on the same document; `DocumentTools` is the part that differs per type. InscryptionMCP finds `Plugin.RegisterControlTools` by name, so there is no reference to it.
 
 **Cards:** `CardTable` shows `Preview`, a real `CardInfo` made again at every change, in seven `CardView`s that are always there. The small ones wait until a slider rests. Styles never take back what they did to a card, so a `CardView` makes a new card object when they change. `CardDrawPage` is their Draw page. For the whole card, `CardLayers` works out what the game draws below and above a portrait (the cost lies above it, the heart below). All cards are in one folder, `Cards`, as `<prefix>_<name>_card.jldr2`.

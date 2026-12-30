@@ -24,6 +24,15 @@ namespace InscryptionEditorMod.Book
         /// <summary>Whether it comes from a mod. Null if the list does not tell them apart.</summary>
         public bool? Modded;
 
+        /// <summary>The player made it. Lists say so behind its name.</summary>
+        public bool Own;
+
+        /// <summary>
+        /// Saves it, for something that is only open in another menu: files refer to it by its name, so the game has to have it before it is used.
+        /// Null if the game has it already.
+        /// </summary>
+        public Action Save;
+
         public PickerOption(string id, string label = null, string hint = null, Func<object> preview = null)
         {
             Id = id;

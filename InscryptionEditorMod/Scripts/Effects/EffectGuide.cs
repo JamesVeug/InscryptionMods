@@ -88,12 +88,12 @@ namespace InscryptionEditorMod.Effects
             numbers = hasCard ? EffectPresets.Numbers : CardlessPresets.Numbers;
             slotField = new EffectFieldGuide
             {
-                Label = "Where", Empty = NotPicked, Presets = slots, Hint = "Which slot. Click for its number and side, or on ... for ready-made ones"
+                Label = "Where", Empty = NotPicked, Presets = slots, Hint = "Which slot. Click for ready-made ones, or on ( ) for its number and side"
             };
             cardField = new EffectFieldGuide
             {
                 Label = "Which card", Empty = NotPicked, Presets = hasCard ? EffectPresets.NewCards : CardlessPresets.NewCards, Names = GameLists.GetCards, FromName = a => EffectPresets.Node("name", a),
-                Hint = "Click on ... for a list of all cards. Click here for copies and random ones"
+                Hint = "Click for a list of all cards, copies and random ones"
             };
             actionGuides = CreateActions();
             fieldGuides = CreateFields();

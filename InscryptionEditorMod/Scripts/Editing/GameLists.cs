@@ -6,10 +6,25 @@ using InscryptionAPI.Card;
 using InscryptionAPI.Encounters;
 using InscryptionAPI.Regions;
 using InscryptionEditorMod.Book;
+using InscryptionEditorMod.Session;
 using UnityEngine;
 
 namespace InscryptionEditorMod.Editing
 {
+    /// <summary>
+    /// The lists of things that the player can make in a menu, so there is more in them than what the game and mods have.
+    /// </summary>
+    public enum NameList
+    {
+        Cards,
+        DeckCards,
+        TerrainCards,
+        Sigils,
+        SpecialAbilities,
+        StatIcons,
+        Tribes
+    }
+
     /// <summary>
     /// What the game and the installed mods have to pick from. The ids are the names that JSONLoader's files use.
     /// </summary>
@@ -18,6 +33,7 @@ namespace InscryptionEditorMod.Editing
         // Part of the game's files, but not a region a run can go to
         private const string TestRegion = "!TEST_PART3";
 
+        private static HashSet<string> vanillaCards;
         private static List<PickerOption> sigils;
         private static List<PickerOption> specialAbilities;
         private static List<PickerOption> statIcons;
@@ -26,20 +42,61 @@ namespace InscryptionEditorMod.Editing
         /// <summary>Every region of the game and of mods.</summary>
         public static List<RegionData> Regions => RegionManager.AllRegionsCopy.FindAll(a => a.name != TestRegion);
 
+        /// <summary>
+        /// Marks the player's own.
+        /// </summary>
+        private static List<PickerOption> MarkOwn(NameList list, List<PickerOption> options)
+        {
+            HashSet<string> own = new HashSet<string>(EditorSession.Types.SelectMany(a => a.GetOwnNames(list)), StringComparer.OrdinalIgnoreCase);
+            options.ForEach(a => a.Own = own.Contains(a.Id));
+            return options.OrderByDescending(a => a.Own).ToList();
+        }
+
+        /// <summary>
+        /// Adds what is open in another menu but not in the game yet, because it was never saved. Without this the player looks in vain for what they have just made.
+        /// </summary>
+        private static List<PickerOption> AddUnsaved(NameList list, List<PickerOption> options)
+        {
+            List<PickerOption> unsaved = new List<PickerOption>();
+            foreach (EditorType type in EditorSession.Types.Where(a => a != EditorSession.Current && a.IsOpen && a.Document.HasUnsavedChanges))
+            {
+                EditorDocument document = type.Document;
+                PickerOption option = options.Exists(a => a.Id == document.Name) ? null : type.GetOption(list);
+                if (option != null)
+                {
+                    option.Own = true;
+                    option.Modded = options.Exists(a => a.Modded != null) ? true : (bool?)null;
+                    option.Hint = $"{document.Name} is not saved yet. Picking it saves it";
+                    option.Save = document.Save;
+                    unsaved.Add(option);
+                }
+            }
+            return unsaved.Concat(options).ToList();
+        }
+
         #region Cards
 
-        public static List<PickerOption> GetCards() => GetCards(_ => true);
+        public static List<PickerOption> GetCards() => GetCards(NameList.Cards);
 
         /// <summary>Cards that a player can have in the deck.</summary>
-        public static List<PickerOption> GetDeckCards() => GetCards(a => !a.HasTrait(Trait.Terrain));
+        public static List<PickerOption> GetDeckCards() => GetCards(NameList.DeckCards);
 
-        public static List<PickerOption> GetTerrainCards() => GetCards(a => a.HasTrait(Trait.Terrain));
+        public static List<PickerOption> GetTerrainCards() => GetCards(NameList.TerrainCards);
 
-        private static List<PickerOption> GetCards(Predicate<CardInfo> filter)
+        /// <returns>Whether a card belongs in this list of cards.</returns>
+        public static bool Has(NameList list, CardInfo card) => list == NameList.Cards || card.HasTrait(Trait.Terrain) == (list == NameList.TerrainCards);
+
+        private static List<PickerOption> GetCards(NameList list)
         {
+            vanillaCards ??= new HashSet<string>(CardManager.BaseGameCards.Select(a => a.name));
+
             // Cards can share a name, so those also show what tells them apart
-            return CardManager.AllCardsCopy.FindAll(filter).GroupBy(GetCardName).OrderBy(a => a.Key)
-                .SelectMany(a => a.Select(b => new PickerOption(b.name, a.Count() == 1 ? a.Key : $"{a.Key} ({b.name})", b.name, () => b.portraitTex))).ToList();
+            List<PickerOption> options = CardManager.AllCardsCopy.FindAll(a => Has(list, a)).GroupBy(GetCardName).OrderBy(a => a.Key)
+                .SelectMany(a => a.Select(b => new PickerOption(b.name, a.Count() == 1 ? a.Key : $"{a.Key} ({b.name})", b.name, () => b.portraitTex)
+                {
+                    Modded = !vanillaCards.Contains(b.name)
+                })).ToList();
+            return AddUnsaved(list, MarkOwn(list, options));
         }
 
         public static string GetCardName(CardInfo card) => string.IsNullOrEmpty(card.DisplayedNameEnglish) ? card.name : card.DisplayedNameEnglish;
@@ -50,13 +107,14 @@ namespace InscryptionEditorMod.Editing
 
         public static List<PickerOption> GetSigils()
         {
-            return sigils ??= AbilityManager.AllAbilities.Where(a => a.Info != null && a.Id != Ability.None && a.Id != Ability.NUM_ABILITIES)
+            sigils ??= MarkOwn(NameList.Sigils, AbilityManager.AllAbilities.Where(a => a.Info != null && a.Id != Ability.None && a.Id != Ability.NUM_ABILITIES)
                 .Select(a => new PickerOption(Id(a.Id), GetSigilName(a.Info), $"Power {a.Info.powerLevel}", () => AbilitiesUtil.LoadAbilityIcon(a.Id.ToString()))
                 {
                     Details = GetSigilDescription(a.Info),
                     Modded = IsModded(a.Id)
                 })
-                .GroupBy(a => a.Id).Select(a => a.First()).OrderBy(a => a.Label).ToList();
+                .GroupBy(a => a.Id).Select(a => a.First()).OrderBy(a => a.Label).ToList());
+            return AddUnsaved(NameList.Sigils, sigils);
         }
 
         private static string GetSigilName(AbilityInfo sigil) => string.IsNullOrEmpty(sigil.rulebookName) ? Names.Spaced(sigil.name) : sigil.rulebookName;
@@ -67,7 +125,7 @@ namespace InscryptionEditorMod.Editing
         }
 
         /// <summary>The game puts the name of a card in this place.</summary>
-        private static string WithoutCreature(string text)
+        public static string WithoutCreature(string text)
         {
             text = text.Replace("[creature]", "this card");
             return text.Length == 0 ? text : char.ToUpper(text[0]) + text.Substring(1);
@@ -81,17 +139,19 @@ namespace InscryptionEditorMod.Editing
         /// <summary>What a card does without showing a sigil for it.</summary>
         public static List<PickerOption> GetSpecialAbilities()
         {
-            return specialAbilities ??= SpecialTriggeredAbilityManager.AllSpecialTriggers.Where(a => a.AbilityBehaviour != null && a.Id != SpecialTriggeredAbility.None)
-                .Select(a => a.Id).Distinct().Select(a => new PickerOption(Id(a), Names.Spaced(Names.WithoutGuid(Id(a))), Id(a)) { Modded = IsModded(a) }).OrderBy(a => a.Label).ToList();
+            specialAbilities ??= MarkOwn(NameList.SpecialAbilities, SpecialTriggeredAbilityManager.AllSpecialTriggers.Where(a => a.AbilityBehaviour != null && a.Id != SpecialTriggeredAbility.None)
+                .Select(a => a.Id).Distinct().Select(a => new PickerOption(Id(a), Names.Spaced(Names.WithoutGuid(Id(a))), Id(a)) { Modded = IsModded(a) }).OrderBy(a => a.Label).ToList());
+            return AddUnsaved(NameList.SpecialAbilities, specialAbilities);
         }
 
         public static List<PickerOption> GetStatIcons()
         {
-            return statIcons ??= StatIconManager.AllStatIcons.Where(a => a.Info != null && a.Id != SpecialStatIcon.None)
+            statIcons ??= MarkOwn(NameList.StatIcons, StatIconManager.AllStatIcons.Where(a => a.Info != null && a.Id != SpecialStatIcon.None)
                 .Select(a => new PickerOption(Id(a.Id), string.IsNullOrEmpty(a.Info.rulebookName) ? Names.Spaced(Names.WithoutGuid(Id(a.Id))) : a.Info.rulebookName, null, () => a.Info.iconGraphic)
                 {
                     Details = WithoutCreature(a.Info.rulebookDescription ?? string.Empty)
-                }).OrderBy(a => a.Label).ToList();
+                }).OrderBy(a => a.Label).ToList());
+            return AddUnsaved(NameList.StatIcons, statIcons);
         }
 
         /// <summary>The special ability that gives the number for a stat icon, or null.</summary>
@@ -109,10 +169,11 @@ namespace InscryptionEditorMod.Editing
 
         public static List<PickerOption> GetTribes()
         {
-            return ((Tribe[])Enum.GetValues(typeof(Tribe))).Where(a => a != Tribe.None && a != Tribe.NUM_TRIBES)
+            List<PickerOption> options = ((Tribe[])Enum.GetValues(typeof(Tribe))).Where(a => a != Tribe.None && a != Tribe.NUM_TRIBES)
                 .Concat(TribeManager.NewTribesTypes)
                 .Distinct()
                 .Select(a => new PickerOption(Id(a), KindTexts.GetName(a, IsModded(a)), Id(a), () => KindTexts.GetIcon(a, IsModded(a))) { Details = KindTexts.Describe(a, IsModded(a)) }).ToList();
+            return AddUnsaved(NameList.Tribes, MarkOwn(NameList.Tribes, options));
         }
 
         /// <returns>Null if it is not known or has no icon.</returns>

@@ -26,6 +26,8 @@ namespace InscryptionEditorMod.Sigils
 
         public static EffectFile FindOwn(string id) => EffectFiles.GetOwn(FileSuffix, Folder, GetNames).Find(a => a.Id == id);
 
+        public static IEnumerable<string> GetOwnIds() => EffectFiles.GetOwn(FileSuffix, Folder, GetNames).Select(a => a.Id);
+
         /// <summary>
         /// Every file with a sigil that JSONLoader can load, the player's own first.
         /// </summary>

@@ -60,7 +60,7 @@ namespace InscryptionEditorMod.Effects.Testing
             editor.StartSandbox(arguments);
         }
 
-        public static string FindCard(string name) => GameLists.GetCards().Exists(a => a.Id == name) ? name : throw new ArgumentException($"There is no card {name}. editor_list cards has the names");
+        public static string FindCard(string name) => AgentCatalogs.FindUnknown("cards", new[] { name }).Count == 0 ? name : throw new ArgumentException($"There is no card {name}. editor_list cards has the names");
 
         private static IEnumerator Run(EffectSandbox sandbox, string cause, TaskCompletionSource<string> done)
         {

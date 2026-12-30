@@ -517,7 +517,7 @@ namespace InscryptionEditorMod.Book
                 {
                     page.Box(new Rect(rect.x, y + 0.3f, 0.4f, 0.4f), PageSurface.Ink);
                 }
-                page.Text(option.Label, new Rect(rect.x + 0.7f, y, rect.width - 0.7f, 1f));
+                page.Text(option.Own ? option.Label + " (yours)" : option.Label, new Rect(rect.x + 0.7f, y, rect.width - 0.7f, 1f));
 
                 HotArea area = page.Area(rect, option.Hint, () => Pick(option));
                 area.Enter = () =>
@@ -573,6 +573,11 @@ namespace InscryptionEditorMod.Book
 
         private void Pick(PickerOption option)
         {
+            if (option.Save != null && !SaveFirst(option))
+            {
+                return;
+            }
+
             Picker current = picker;
             if (!current.Multiple)
             {
@@ -581,6 +586,25 @@ namespace InscryptionEditorMod.Book
             }
             current.Pick(option);
             Rebuild();
+        }
+
+        /// <returns>Whether it worked. If not, the book says why.</returns>
+        private bool SaveFirst(PickerOption option)
+        {
+            try
+            {
+                option.Save();
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogError(e);
+                Notify($"Could not save {option.Label}: {e.Message}");
+                return false;
+            }
+            option.Save = null;
+            option.Hint = option.Id;
+            Notify($"Saved {option.Id} too, so it can be used here");
+            return true;
         }
 
         private void TurnTo(int index)

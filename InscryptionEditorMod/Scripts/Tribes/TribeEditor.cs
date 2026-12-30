@@ -56,14 +56,13 @@ namespace InscryptionEditorMod.Tribes
 
         #region Opening
 
-        public override List<PickerOption> GetNames()
+        public override List<PickerOption> GetNames() => GameLists.GetTribes();
+
+        public override IEnumerable<string> GetOwnNames(NameList list) => list == NameList.Tribes ? TribeStorage.GetOwnIds() : base.GetOwnNames(list);
+
+        public override PickerOption GetOption(NameList list)
         {
-            List<PickerOption> options = GameLists.GetTribes();
-            foreach (PickerOption option in options.Where(a => TribeStorage.IsOwnTribe(a.Id)))
-            {
-                option.Label += " (yours)";
-            }
-            return options.OrderByDescending(a => TribeStorage.IsOwnTribe(a.Id)).ToList();
+            return list == NameList.Tribes ? new PickerOption(Current.Name, Current.Info.name, null, () => Current.Icon?.Texture) : null;
         }
 
         protected override TribeDocument Create(string name) => TribeDocument.CreateBlank(name);

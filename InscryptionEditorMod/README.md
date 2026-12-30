@@ -7,7 +7,7 @@ Everything is saved as [JSONLoader](https://thunderstore.io/c/inscryption/p/MADH
 1. Fill in the **short name** of your mod on the first page. It goes in front of the names of what you make, so they never clash with those of other mods.
 2. Pick **Cards**, **Sigils**, **Tribes**, **Starter Decks**, **Encounters** or **Items**.
 3. Start with **New**, or **Open...** any that is in the game. Those of the game and of mods open as a copy, the original stays as it is.
-4. **Save**. It is in the game right away.
+4. **Save**. It is in the game right away. The lists in the other menus have your own at the top, also what is open and not saved yet: picking that saves it.
 
 | Key | |
 |---|---|
@@ -74,7 +74,7 @@ A sigil is a list of *when this happens, do that*. It lies on the table on a car
 
 Any sigil of a mod that is made with JSONLoader opens as a copy with all it does. Sigils of the game, and those that a mod has in code, can't be read: they only give their name, text and icon.
 
-A saved sigil can be picked for your cards on their Sigils page.
+You can pick the sigil for your cards on their Sigils page.
 
 ## Tribes
 

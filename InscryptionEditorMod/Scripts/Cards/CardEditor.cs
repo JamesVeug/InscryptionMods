@@ -56,17 +56,22 @@ namespace InscryptionEditorMod.Cards
 
         #region Opening
 
-        public override List<PickerOption> GetNames()
+        public override List<PickerOption> GetNames() => GameLists.GetCards();
+
+        public override IEnumerable<string> GetOwnNames(NameList list)
         {
-            List<PickerOption> options = GameLists.GetCards();
-            foreach (PickerOption option in options)
+            return list == NameList.Cards || list == NameList.DeckCards || list == NameList.TerrainCards ? CardStorage.GetOwnNames() : base.GetOwnNames(list);
+        }
+
+        public override PickerOption GetOption(NameList list)
+        {
+            if (list != NameList.Cards && list != NameList.DeckCards && list != NameList.TerrainCards)
             {
-                if (CardStorage.IsOwnCard(option.Id))
-                {
-                    option.Label += " (yours)";
-                }
+                return null;
             }
-            return options.OrderByDescending(a => CardStorage.IsOwnCard(a.Id)).ToList();
+            Current.UpdatePreview();
+            CardInfo card = Current.Preview;
+            return GameLists.Has(list, card) ? new PickerOption(card.name, GameLists.GetCardName(card), null, () => card.portraitTex) : null;
         }
 
         protected override CardDocument Create(string name) => CardDocument.CreateBlank(name);

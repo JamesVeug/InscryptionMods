@@ -66,6 +66,7 @@ namespace InscryptionEditorMod.Session
             Active = true;
             TableLost = false;
             Types = new List<EditorType> { new CardEditor(), new SigilEditor(), new TribeEditor(), new StarterDeckEditor(), new EncounterEditor(), new ItemEditor() };
+            GameLists.ForgetSigils();
             Types[0].CreateNew();
             LoadTable();
         }

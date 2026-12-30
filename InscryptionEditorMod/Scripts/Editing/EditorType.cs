@@ -36,6 +36,16 @@ namespace InscryptionEditorMod.Editing
 
         protected abstract List<BookPage> CreatePages();
 
+        #region In the lists of other menus
+
+        /// <summary>The names of the player's own that belong in a list. They are at the top of it.</summary>
+        public virtual IEnumerable<string> GetOwnNames(NameList list) => new string[0];
+
+        /// <summary>What is open, as something to pick from a list. Null if it does not belong in that list.</summary>
+        public virtual PickerOption GetOption(NameList list) => null;
+
+        #endregion
+
         #region Opening
 
         /// <summary>Everything that can be opened, the player's own first.</summary>

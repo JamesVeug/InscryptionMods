@@ -94,6 +94,21 @@ namespace InscryptionEditorMod.Sigils
             return options;
         }
 
+        /// <summary>Sigils, hidden abilities and numbers are in one folder, and a name is only in the list that it belongs in.</summary>
+        public override IEnumerable<string> GetOwnNames(NameList list)
+        {
+            return list == NameList.Sigils || list == NameList.SpecialAbilities || list == NameList.StatIcons ? SigilStorage.GetOwnIds() : base.GetOwnNames(list);
+        }
+
+        public override PickerOption GetOption(NameList list)
+        {
+            NameList own = Current.Kind == SigilKind.Sigil ? NameList.Sigils : Current.Kind == SigilKind.Hidden ? NameList.SpecialAbilities : NameList.StatIcons;
+            return list != own ? null : new PickerOption(Current.Name, Current.EnglishName, null, () => Current.Icon?.Texture)
+            {
+                Details = GameLists.WithoutCreature(Current.Tree.GetText("description") ?? string.Empty)
+            };
+        }
+
         protected override SigilDocument Create(string name) => SigilDocument.CreateBlank(name);
 
         protected override SigilDocument Load(string name, string copyName) => SigilDocument.Open(name, copyName);

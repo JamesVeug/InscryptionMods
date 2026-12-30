@@ -50,7 +50,7 @@ namespace InscryptionEditorMod.Agents
         public static List<PickerOption> Get(string name)
         {
             return Catalogs.TryGetValue(name, out Func<List<PickerOption>> getOptions)
-                ? getOptions()
+                ? getOptions().FindAll(a => a.Save == null)
                 : throw new ArgumentException($"There is no list {name}. The lists are {string.Join(", ", Catalogs.Keys)}");
         }
 

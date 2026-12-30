@@ -220,7 +220,7 @@ namespace InscryptionEditorMod.Agents
             EditorController editor = Editor;
             EditorType type = FindType(arguments);
             string name = arguments.Text("name");
-            if (!type.GetNames().Exists(a => a.Id == name))
+            if (!type.GetNames().Exists(a => a.Id == name && a.Save == null))
             {
                 throw new ArgumentException($"There is no {type.Id} {name}. editor_list has the names");
             }

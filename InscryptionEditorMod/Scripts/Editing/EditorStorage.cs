@@ -23,6 +23,15 @@ namespace InscryptionEditorMod.Editing
         }
 
         /// <summary>
+        /// The names of all files in a folder that end like this, without that end. Asking for every name of the game whether it has a file would take long.
+        /// </summary>
+        public static IEnumerable<string> GetNames(string folder, string suffix)
+        {
+            string[] files = Directory.Exists(folder) ? Directory.GetFiles(folder, "*" + suffix) : new string[0];
+            return files.Select(a => Path.GetFileName(a)).Select(a => a.Substring(0, a.Length - suffix.Length));
+        }
+
+        /// <summary>
         /// Without the characters that a file or folder can't have in its name.
         /// </summary>
         public static string ToFileName(string text)

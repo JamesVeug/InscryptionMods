@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using InscryptionAPI.Card;
+using InscryptionEditorMod.Editing;
 
 namespace InscryptionEditorMod.Tribes
 {
@@ -22,6 +24,8 @@ namespace InscryptionEditorMod.Tribes
         public static string GetFilePath(string folder, string id) => Path.Combine(folder, id + FileSuffix);
 
         public static bool IsOwnTribe(string id) => File.Exists(GetFilePath(id));
+
+        public static IEnumerable<string> GetOwnIds() => EditorStorage.GetNames(Folder, FileSuffix);
 
         /// <summary>
         /// The mod's prefix, and only letters and numbers after it: JSONLoader takes everything after the last underscore or dot for the name.

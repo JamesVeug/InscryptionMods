@@ -12,7 +12,7 @@ namespace InscryptionEditorMod.Cards
     /// </summary>
     public static class OwnCards
     {
-        public static List<PickerOption> GetOptions() => GameLists.GetCards().FindAll(a => CardStorage.IsOwnCard(a.Id));
+        public static List<PickerOption> GetOptions() => GameLists.GetCards().FindAll(a => a.Own);
 
         public static List<string> GetWithTribe(string tribe)
         {
