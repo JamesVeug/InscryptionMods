@@ -94,7 +94,7 @@ AscensionMenuEntry -> EditorSession.Open -> table scene -> EditorController -> E
 - The name of a card file has to end in `_card`: JSONLoader takes files that end in words like `_deck`, `_item` or `_sigil` for something else.
 - Refreshing a card must not send translations to JSONLoader, because it keeps every one it gets. `CardDocument.UpdatePreview` only passes the English text.
 - The strength of the 10 test decks was never tuned by playing.
-- The game throws on a card with a sigil, hidden ability, style or special number of a mod that is not installed. Only the unreleased API leaves those off. The document keeps the names.
+- The game throws on a card with a sigil, hidden ability, style or special number of a mod that is not installed. Only the unreleased API leaves those off. The document keeps the names, and `CardView.WithoutMissing` leaves them off the cards on the table.
 - The icon of a starter deck is a `SpriteMask` that cuts it out of one color. The API cuts exactly 35x44 out of the picture, so a smaller one has to be padded.
 - JSONLoader puts `MADH.inscryption.JSONLoader_` in front of the name of a deck. Saves know the deck by that whole name.
 - A deck can be gone when a run with it is retried: the button did nothing then. The unreleased API starts the run with the first deck instead.

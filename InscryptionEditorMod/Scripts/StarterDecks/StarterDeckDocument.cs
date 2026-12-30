@@ -9,7 +9,6 @@ using InscryptionEditorMod.Drawing;
 using InscryptionEditorMod.Editing;
 using JLPlugin.Data;
 using UnityEngine;
-using Object = UnityEngine.Object;
 using StarterDeckData = JLPlugin.Data.StarterDeckList.StarterDeckInfo;
 
 namespace InscryptionEditorMod.StarterDecks
@@ -75,7 +74,7 @@ namespace InscryptionEditorMod.StarterDecks
             return new StarterDeckDocument(info)
             {
                 Source = title,
-                Icon = icon == null ? null : new EditorPicture(ToIconSize(Pictures.Copy(icon)))
+                Icon = icon == null ? null : new EditorPicture(EditorPicture.Pad(Pictures.Copy(icon), IconSize))
             };
         }
 
@@ -118,23 +117,7 @@ namespace InscryptionEditorMod.StarterDecks
         #region The icon
 
         /// <returns>Null if the file is not an image.</returns>
-        public static EditorPicture LoadIcon(string path)
-        {
-            EditorPicture picture = EditorPicture.Load(path, IconSize);
-            return picture == null ? null : new EditorPicture(ToIconSize(picture.Texture), path);
-        }
-
-        /// <summary>
-        /// The game cuts exactly this much out of a picture, so a smaller one gets an empty border.
-        /// </summary>
-        private static Texture2D ToIconSize(Texture2D texture)
-        {
-            PixelCanvas canvas = new PixelCanvas();
-            canvas.Load(texture, IconSize.x, IconSize.y);
-            Texture2D icon = canvas.Copy(texture.name);
-            Object.Destroy(canvas.Texture);
-            return icon;
-        }
+        public static EditorPicture LoadIcon(string path) => EditorPicture.Load(path, IconSize);
 
         /// <param name="picture">Null for none.</param>
         public void SetIcon(EditorPicture picture)
@@ -149,7 +132,7 @@ namespace InscryptionEditorMod.StarterDecks
         /// <summary>
         /// Takes the icon of another deck.
         /// </summary>
-        public void CopyIcon(StarterDeckManager.FullStarterDeck deck) => SetIcon(new EditorPicture(ToIconSize(Pictures.Copy(deck.Info.iconSprite))));
+        public void CopyIcon(StarterDeckManager.FullStarterDeck deck) => SetIcon(new EditorPicture(EditorPicture.Pad(Pictures.Copy(deck.Info.iconSprite), IconSize)));
 
         /// <summary>
         /// Loads the icon again if it was saved in a paint program.

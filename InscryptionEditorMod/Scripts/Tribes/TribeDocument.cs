@@ -112,7 +112,10 @@ namespace InscryptionEditorMod.Tribes
                 Icon = LoadPicture(tribes[0].tribeIcon),
                 Back = LoadPicture(tribes[0].choiceCardBackTexture)
             };
-            if (document.Back != null && document.Icon != null && TribeBack.IsSame(document.Back.Texture, document.GetBackFromIcon().Texture))
+
+            // Also the empty one of a tribe that was saved before it had an icon. If the icon is only missing, nobody can tell
+            bool isIconKnown = document.Icon != null || string.IsNullOrEmpty(document.Info.tribeIcon);
+            if (document.Back != null && isIconKnown && TribeBack.IsSame(document.Back.Texture, document.GetBackFromIcon().Texture))
             {
                 document.Back = null;
                 document.Info.choiceCardBackTexture = null;

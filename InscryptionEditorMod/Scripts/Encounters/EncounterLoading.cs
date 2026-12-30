@@ -78,6 +78,9 @@ namespace InscryptionEditorMod.Encounters
             data.regions = null;
             EncounterData.Process(encounter, data, true, GetLogPath(data.name));
             data.regions = regions;
+
+            // JSONLoader leaves an empty place for a card of a mod that is not installed, and the game stops at that
+            encounter.randomReplacementCards.RemoveAll(a => a == null);
             return encounter;
         }
 

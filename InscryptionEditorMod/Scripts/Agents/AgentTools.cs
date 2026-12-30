@@ -242,7 +242,7 @@ namespace InscryptionEditorMod.Agents
         private static string CheckName(EditorType type, string text)
         {
             string name = type.Document.ToValidName(text);
-            string problem = type.Document.CheckNewName(name);
+            string problem = type.Document.FindNameProblem(name);
             return problem == null ? name : throw new ArgumentException(problem);
         }
 

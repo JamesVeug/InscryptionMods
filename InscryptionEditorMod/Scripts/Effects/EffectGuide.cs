@@ -344,7 +344,7 @@ namespace InscryptionEditorMod.Effects
         /// </summary>
         public IEnumerable<(string Field, EffectPreset[] Presets)> GetPresets()
         {
-            return fieldGuides.Where(a => a.Value.Presets != null && (hasCard || !FieldsOfACard.Contains(a.Key) && !Array.Exists(ActionsOfACard, b => a.Key.StartsWith(b))))
+            return fieldGuides.Where(a => a.Value.Presets != null && (hasCard || !FieldsOfACard.Contains(a.Key) && !Array.Exists(ActionsOfACard, b => a.Key.StartsWith(b.TrimEnd('s')))))
                 .Select(a => (a.Key, a.Value.Presets)).Append(("activatesForCardsWithCondition", hasCard ? EffectPresets.Causes : CardlessPresets.Causes));
         }
 

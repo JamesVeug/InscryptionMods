@@ -128,9 +128,24 @@ namespace InscryptionEditorMod.Sigils
             EffectWorkarounds.Remove(tree, EffectOwner.Sigil);
             SigilDocument document = new SigilDocument(tree);
             document.Icon = document.LoadPicture(document.Tree, Texture, folder);
-            document.PixelIcon = document.LoadPicture(document.Tree, PixelTexture, folder);
+            document.PixelIcon = ToLoadableSize(document.LoadPicture(document.Tree, PixelTexture, folder));
             document.FindActionPictures(folder);
             return document;
+        }
+
+        /// <summary>
+        /// JSONLoader does not load a sigil with a smaller icon than this for Act 2, so the editor could not show it either.
+        /// </summary>
+        private static EditorPicture ToLoadableSize(EditorPicture picture)
+        {
+            if (picture == null)
+            {
+                return null;
+            }
+            // The API goes by the width too
+            Vector2Int size = picture.Texture.width == ButtonPixelSize.x ? ButtonPixelSize : UsualPixelSize;
+            bool isLargeEnough = picture.Texture.width >= size.x && picture.Texture.height >= size.y;
+            return isLargeEnough ? picture : new EditorPicture(EditorPicture.Pad(EditorPicture.Fit(picture.Texture, size.x, size.y), size));
         }
 
         /// <summary>

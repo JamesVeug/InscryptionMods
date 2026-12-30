@@ -12,6 +12,9 @@ namespace InscryptionEditorMod.Editing
     {
         private const int MaxUndoSteps = 40;
 
+        /// <summary>Windows does not take a longer path than 260 characters, and the folder of a profile can already have half of that.</summary>
+        private const int MaxNameLength = 80;
+
         private readonly List<UndoStep> undoSteps = new List<UndoStep>();
         private readonly List<UndoStep> redoSteps = new List<UndoStep>();
 
@@ -136,7 +139,7 @@ namespace InscryptionEditorMod.Editing
                 return null;
             }
 
-            string problem = CheckNewName(name);
+            string problem = FindNameProblem(name);
             if (problem == null)
             {
                 Change(Refresh.Contents, () => SetName(name));
@@ -144,10 +147,13 @@ namespace InscryptionEditorMod.Editing
             return problem;
         }
 
+        /// <returns>What is wrong with the name, or null if something new can have it.</returns>
+        public string FindNameProblem(string name) => name.Length > MaxNameLength ? $"That name is too long. It can have {MaxNameLength} characters" : CheckNewName(name);
+
         /// <summary>The name that is used when the player types this.</summary>
         public abstract string ToValidName(string text);
 
-        /// <returns>What is wrong with the name, or null if something new can have it.</returns>
+        /// <returns>What is wrong with a name of this type, or null.</returns>
         public abstract string CheckNewName(string name);
 
         public abstract void SetName(string name);

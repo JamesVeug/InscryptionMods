@@ -69,7 +69,7 @@ namespace InscryptionEditorMod.Cards
         /// <param name="remark">A second line for the caption.</param>
         public void Show(CardInfo info, string remark = null)
         {
-            card.SetInfo(CardView.WithoutTalk(info));
+            card.SetInfo(CardView.WithoutTalk(CardView.WithoutMissing(info)));
             card.SetEnabled(false);
             caption.Show(remark);
         }

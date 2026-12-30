@@ -410,6 +410,11 @@ namespace InscryptionEditorMod.Items
             {
                 WriteActionPictures(folder);
                 WriteBlankPicture(folder, written, IconField, IconSize, iconFile);
+                if (written.GetList("abilityBehaviour") == null)
+                {
+                    // JSONLoader stops at an item without this, like a bottle that lost its card
+                    written.Set("abilityBehaviour", new List<object>());
+                }
             }
             EffectWorkarounds.Add(written, EffectOwner.Item);
             File.WriteAllText(path, JsonTree.Write(written));
@@ -430,6 +435,12 @@ namespace InscryptionEditorMod.Items
             foreach (KeyValuePair<string, object> value in usual.Where(a => string.IsNullOrEmpty(tree.GetText(a.Key))))
             {
                 tree.Set(value.Key, value.Value);
+            }
+
+            // In the model of a bottle there has to be a card: without one JSONLoader stops with an error
+            if (bottle == null && string.Equals(tree.GetText(ModelField), nameof(ConsumableItemManager.ModelType.CardInABottle), StringComparison.OrdinalIgnoreCase))
+            {
+                tree.Set(ModelField, usual[ModelField]);
             }
         }
 

@@ -115,7 +115,7 @@ What Leshy plays in the battles of the map. The table shows the plan: a column f
 What you carry in your pack: an item with an effect, or a card in a bottle. It stands on the table with its model, above its page of the rulebook.
 
 - **Item**: name, which of the two it is, and what the rulebook says.
-- **Effect**: what happens when you use it, made of the same parts as a sigil. An item is not a card, so to do something to a card, let the player pick a slot, or let it happen for each of your cards, of Leshy's, or of a tribe. For a bottle: the card in it.
+- **Effect**: what happens when you use it, made of the same parts as a sigil. An item is not a card, so to do something to a card, let it happen for each of your cards, of Leshy's, or of a tribe, or for a random card. The player can't pick a slot for it yet: JSONLoader 2.7.2 stops with an error there. For a bottle: the card in it.
 - **Leshy**: what he says when you find it for the first time, and the lines in its effect. **Hear it** says a line now.
 - **Use**: whether it is only found in some regions, how rare it is, and its sounds.
 - **Look** and **Draw**: one of three stones, and the icon on it. Draw that, or import a PNG of 100x150.

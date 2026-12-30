@@ -4,6 +4,7 @@ using System.IO;
 using InscryptionAPI.Helpers;
 using InscryptionEditorMod.Editing;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace InscryptionEditorMod.Drawing
 {
@@ -60,13 +61,29 @@ namespace InscryptionEditorMod.Drawing
         public bool IsBlank => System.Array.TrueForAll(Texture.GetPixels32(), a => a.a == 0);
 
         /// <summary>
-        /// A picture that the player picked. A larger one is made to fit.
+        /// A picture that the player picked, in exactly this size. A larger one is made to fit.
         /// </summary>
         /// <returns>Null if the file is not an image.</returns>
         public static EditorPicture Load(string path, Vector2Int size)
         {
             Texture2D texture = Pictures.Load(path);
-            return texture == null ? null : new EditorPicture(Fit(texture, size.x, size.y), path);
+            return texture == null ? null : new EditorPicture(Pad(Fit(texture, size.x, size.y), size), path);
+        }
+
+        /// <summary>
+        /// The game cuts exactly the size of an icon out of a picture, so a smaller one gets an empty border.
+        /// </summary>
+        public static Texture2D Pad(Texture2D texture, Vector2Int size)
+        {
+            if (texture.width == size.x && texture.height == size.y)
+            {
+                return texture;
+            }
+            PixelCanvas canvas = new PixelCanvas();
+            canvas.Load(texture, size.x, size.y);
+            Texture2D padded = canvas.Copy(texture.name);
+            Object.Destroy(canvas.Texture);
+            return padded;
         }
 
         /// <summary>

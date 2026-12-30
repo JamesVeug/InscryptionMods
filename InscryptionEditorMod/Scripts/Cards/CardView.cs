@@ -63,7 +63,7 @@ namespace InscryptionEditorMod.Cards
         /// <param name="adjust">Changes how it is drawn, before its styles do.</param>
         public void Show(CardInfo info, string remark = null, Action<CardRenderInfo> adjust = null)
         {
-            info = WithFaceForPaper(info);
+            info = WithFaceForPaper(WithoutMissing(info));
 
             // Most styles never take back what they did to a card, so other styles need a new one
             string newStyles = string.Join(",", info.appearanceBehaviour);
@@ -101,6 +101,31 @@ namespace InscryptionEditorMod.Cards
             CardInfo card = WithoutTalk(info);
             card.appearanceBehaviour = info.appearanceBehaviour.Where(a => a != CardAppearanceBehaviour.Appearance.DynamicPortrait)
                 .Append(CardAppearanceBehaviour.Appearance.AnimatedPortrait).Distinct().ToList();
+            return card;
+        }
+
+        /// <summary>
+        /// The card without what comes from mods that are not installed: the game throws on the first name it does not know, and shows nothing.
+        /// </summary>
+        public static CardInfo WithoutMissing(CardInfo info)
+        {
+            List<Ability> abilities = info.abilities.FindAll(a => AbilityManager.AllAbilities.Exists(b => b.Id == a && b.Info != null));
+            List<SpecialTriggeredAbility> specials = info.specialAbilities.FindAll(a =>
+                SpecialTriggeredAbilityManager.AllSpecialTriggers.Exists(b => b.Id == a && b.AbilityBehaviour != null));
+            List<CardAppearanceBehaviour.Appearance> styles = info.appearanceBehaviour.FindAll(a =>
+                CardAppearanceBehaviourManager.AllAppearances.Exists(b => b.Id == a && b.AppearanceBehaviour != null));
+            bool isStatKnown = info.specialStatIcon == SpecialStatIcon.None || StatIconManager.AllStatIcons.Exists(a => a.Id == info.specialStatIcon && a.Info != null);
+            if (isStatKnown && abilities.Count == info.abilities.Count && specials.Count == info.specialAbilities.Count && styles.Count == info.appearanceBehaviour.Count)
+            {
+                return info;
+            }
+
+            CardInfo card = (CardInfo)info.Clone();
+            card.Mods = info.Mods;
+            card.abilities = abilities;
+            card.specialAbilities = specials;
+            card.appearanceBehaviour = styles;
+            card.specialStatIcon = isStatKnown ? info.specialStatIcon : SpecialStatIcon.None;
             return card;
         }
 

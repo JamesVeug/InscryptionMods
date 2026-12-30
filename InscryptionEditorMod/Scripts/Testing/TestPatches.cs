@@ -63,6 +63,21 @@ namespace InscryptionEditorMod.Testing
             return !TestBench.AgainstDummies;
         }
 
+        /// <summary>
+        /// The region of the final boss has no boulders or trees, because only a boss is fought there. The game stops with an error when it wants to place one.
+        /// </summary>
+        [HarmonyPatch(typeof(EncounterBuilder), nameof(EncounterBuilder.BuildTerrainCondition))]
+        [HarmonyPrefix]
+        private static bool BuildTerrainCondition(ref EncounterData.StartCondition __result)
+        {
+            if (!TestBench.Playing || RunState.CurrentMapRegion.terrainCards.Exists(a => a.HasTrait(Trait.Terrain)))
+            {
+                return true;
+            }
+            __result = new EncounterData.StartCondition();
+            return false;
+        }
+
         [HarmonyPatch(typeof(LifeManager), nameof(LifeManager.ShowDamageSequence))]
         [HarmonyPrefix]
         private static void ShowDamageSequence(int damage, bool toPlayer) => TestBench.CountDamage(damage, toPlayer);
